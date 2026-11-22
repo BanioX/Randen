@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../../app/test-helpers';
 import { fileMessages } from '../../ui/messages.files';
+import { readPdf } from '../../ui/pdf/test-helpers';
 import { pretendInstalledIphone } from '../../ui/test-helpers';
 import { JournalPage } from './JournalPage';
 
@@ -124,18 +125,38 @@ describe('JournalPage', () => {
     expect(screen.getByText('Testküche · 16.10.2026 bis 14.11.2026')).toBeTruthy();
   });
 
-  it('in the app installed on an iPhone, says the PDF follows instead of doing nothing', async () => {
+  it('in the app installed on an iPhone, shares the PDF of the journal instead of the dead dialog', async () => {
+    const share = vi.fn((_data: ShareData) => Promise.resolve());
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
-    const undo = pretendInstalledIphone();
+    const undo = pretendInstalledIphone({ share, canShare: () => true });
     try {
-      const { user } = await renderApp(<JournalPage />, { route: '/stock/journal' });
+      const { user } = await renderApp(<JournalPage />, {
+        route: '/stock/journal?period=30&type=receipt',
+      });
       await journal();
-      await user.click(screen.getByRole('button', { name: 'Drucken' }));
-      const dialog = await screen.findByRole('dialog', { name: fileMessages.print.sheetTitle });
-      expect(within(dialog).getByText(fileMessages.print.pending)).toBeTruthy();
+      const button = screen.getByRole('button', { name: 'Drucken' });
+      await waitFor(
+        () => {
+          expect(button.getAttribute('aria-busy')).toBeNull();
+        },
+        { timeout: 10_000 },
+      );
+      await user.click(button);
+      await waitFor(() => {
+        expect(share).toHaveBeenCalledTimes(1);
+      });
+      const file = share.mock.calls[0]?.[0].files?.[0];
+      expect(file?.name).toBe('lagerjournal-wareneingang-2026-10-16-bis-2026-11-14.pdf');
+      expect(file?.type).toBe('application/pdf');
+      const { lines } = await readPdf(file ?? new Blob());
+      expect(lines).toContain('Testküche · 16.10.2026 bis 14.11.2026');
+      expect(lines).toContain('Gezeigt wird nur «Wareneingang».');
+      expect(lines).toContain('CHF 537.00');
+      expect(lines).toContain('Rindsentrecôte');
+      expect(screen.queryByText(fileMessages.print.pending)).toBeNull();
       expect(print).not.toHaveBeenCalled();
     } finally {
       undo();
     }
-  });
+  }, 20_000);
 });

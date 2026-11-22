@@ -6,6 +6,7 @@ import {
   movementTypeLabel,
   type LocalDate,
 } from '@randen/core';
+import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { useBusiness, useMoney, useQuery, useToday } from '../../app/hooks';
 import { paths } from '../../app/paths';
@@ -15,6 +16,7 @@ import { PageHeader } from '../../ui/PageHeader';
 import { Section } from '../../ui/Section';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { StatTile } from '../../ui/StatTile';
+import { journalFileName } from './file-names';
 import { useKept } from './hooks';
 import { stockMessages } from './messages';
 import { MovementList } from './MovementList';
@@ -52,6 +54,34 @@ export function JournalPage() {
     useQuery('stock.journal', { from, to: today, ...(type === undefined ? {} : { type }) }),
   );
 
+  // The PDF for the app installed on an iPhone or iPad (ADR-0019), from the same query, period
+  // and type as the page. A browser prints the page itself.
+  const businessName = business.name;
+  const buildPdf = useMemo(() => {
+    if (data === undefined) {
+      return undefined;
+    }
+    const input = {
+      businessName,
+      from,
+      to: today,
+      type,
+      journal: data,
+      money,
+      printedOn: today,
+    };
+    return () => import('./journal-pdf').then((pdf) => pdf.buildJournalPdf(input));
+  }, [data, businessName, from, today, type, money]);
+  const pdf = {
+    buildPdf,
+    fileName: journalFileName(
+      from,
+      today,
+      type === undefined ? undefined : movementTypeLabel(type),
+    ),
+    title: t.title,
+  };
+
   function setParam(name: string, value: string | null) {
     setParams(
       (current) => {
@@ -75,7 +105,7 @@ export function JournalPage() {
         back={{ to: paths.stock(), label: stockMessages.back }}
         actions={
           <span className="print:hidden">
-            <PrintButton variant="secondary" label={t.print} />
+            <PrintButton variant="secondary" label={t.print} pdf={pdf} />
           </span>
         }
       />

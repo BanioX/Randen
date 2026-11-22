@@ -409,6 +409,8 @@ export const stockMessages = {
       `Gezeigt sind die neusten ${shown} von ${total} Bewegungen. Grenze Zeitraum oder Art ein.`,
     empty: 'In diesem Zeitraum gibt es keine Bewegung.',
     printMeta: (business: string, from: string, to: string) => `${business} · ${from} bis ${to}`,
+    /** On paper the chips are gone: the PDF says which type the lines are narrowed to. */
+    onlyType: (type: string) => `Gezeigt wird nur «${type}».`,
   },
 
   movements: {
