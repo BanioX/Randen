@@ -1,14 +1,16 @@
 import { dietLabel, IdSchema, type AllergenState, type Id } from '@randen/core';
 import { ClipboardList } from 'lucide-react';
+import { useMemo } from 'react';
 import { useParams } from 'react-router';
-import { errorText, isNotFound, useQueryResult } from '../../app/hooks';
+import { errorText, isNotFound, useQueryResult, useToday } from '../../app/hooks';
 import { NotFoundPage } from '../../app/NotFoundPage';
 import { paths } from '../../app/paths';
 import { PrintButton } from '../../ui/PrintButton';
 import { EmptyState } from '../../ui/EmptyState';
 import { PageHeader } from '../../ui/PageHeader';
+import type { PrintPdf } from '../../ui/print';
 import { menuMessages } from './messages';
-import { useLast } from './shared';
+import { allergensPdfFileName, useLast } from './shared';
 
 const t = menuMessages.allergens;
 const NO_CARD = IdSchema.parse('00000000-0000-7000-8000-000000000000');
@@ -44,6 +46,21 @@ export function MenuAllergensPage() {
   const cardId: Id = parsed.success ? parsed.data : NO_CARD;
   const result = useQueryResult('menu.allergenSheet', { cardId }, { enabled: parsed.success });
   const data = useLast(result.data);
+  const today = useToday();
+
+  // The PDF of the list (ADR-0019), from the same query as the page; undefined while it loads.
+  const current = result.status === 'ready' ? result.data : undefined;
+  const pdf = useMemo((): PrintPdf => {
+    if (current === undefined) {
+      return { buildPdf: undefined, fileName: '' };
+    }
+    const input = { sheet: current, printedOn: today };
+    return {
+      buildPdf: () => import('./allergens-pdf').then((module) => module.buildAllergensPdf(input)),
+      fileName: allergensPdfFileName(current.card.name, today),
+      title: `${t.title} · ${current.card.name}`,
+    };
+  }, [current, today]);
 
   if (!parsed.success || (result.status === 'error' && isNotFound(result.error))) {
     return <NotFoundPage />;
@@ -64,7 +81,7 @@ export function MenuAllergensPage() {
         back={{ to: paths.menuCard(card.id), label: card.name }}
         actions={
           <div className="print:hidden">
-            <PrintButton variant="secondary" size="sm" label={t.print} />
+            <PrintButton variant="secondary" size="sm" label={t.print} pdf={pdf} />
           </div>
         }
       />
