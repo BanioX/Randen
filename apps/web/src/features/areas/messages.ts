@@ -234,6 +234,8 @@ export const areasMessages = {
     print: 'Drucken',
     printMeta: (business: string, date: string) => `${business} · Stand ${date}`,
     printPhotoMissing: 'kein Foto',
+    /** The heads of the columns in the PDF of the handout (ADR-0019); the third is «Hier liegt». */
+    pdfColumns: { photo: 'Foto', spot: 'Platz' },
     emptyTitle: 'Noch kein Rundgang',
     emptyText:
       'Ein Rundgang zeigt neuen Mitarbeitenden jeden Platz mit Foto. Erfasse zuerst Lagerbereiche und Plätze.',

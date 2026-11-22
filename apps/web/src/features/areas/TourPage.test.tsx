@@ -1,6 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderApp, type AppView } from '../../app/test-helpers';
+import { readPdf } from '../../ui/pdf/test-helpers';
+import { pretendInstalledIphone } from '../../ui/test-helpers';
 import { areasMessages } from './messages';
 import { TourPage, tourStops } from './TourPage';
 
@@ -135,6 +137,38 @@ describe('TourPage', () => {
     expect(screen.getByRole('table', { name: 'Tiefkühlzelle · höchstens -18 °C' })).toBeTruthy();
     expect(screen.getByText('Testküche · Stand 14.11.2026')).toBeTruthy();
   });
+
+  it('in the app installed on an iPhone, shares the handout as a PDF instead of the dead dialog', async () => {
+    const share = vi.fn((_data: ShareData) => Promise.resolve());
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    const undo = pretendInstalledIphone({ share, canShare: () => true });
+    try {
+      const { user } = await renderTour();
+      const button = await screen.findByRole('button', { name: t.print });
+      await waitFor(
+        () => {
+          expect(button.getAttribute('aria-busy')).toBeNull();
+        },
+        { timeout: 10_000 },
+      );
+      await user.click(button);
+      await waitFor(() => {
+        expect(share).toHaveBeenCalledTimes(1);
+      });
+      const file = share.mock.calls[0]?.[0].files?.[0];
+      expect(file?.name).toBe('rundgang-2026-11-14.pdf');
+      expect(file?.type).toBe('application/pdf');
+      const { lines } = await readPdf(file ?? new Blob());
+      expect(lines).toContain('Testküche · Stand 14.11.2026');
+      expect(lines).toContain('Schublade Fleisch');
+      expect(lines).toContain('Rindsentrecôte');
+      expect(screen.queryByText(/Für diese Seite folgt das PDF noch/)).toBeNull();
+      expect(print).not.toHaveBeenCalled();
+    } finally {
+      undo();
+      print.mockRestore();
+    }
+  }, 20_000);
 
   it('says what a tour needs when there is nothing to walk', async () => {
     await renderTour(async ({ t: context, kitchen }) => {

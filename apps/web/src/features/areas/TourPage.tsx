@@ -1,12 +1,6 @@
-import {
-  areaKindLabel,
-  formatSwissDate,
-  type OperationOutput,
-  type TourArea,
-  type TourSpot,
-} from '@randen/core';
+import { formatSwissDate, type OperationOutput, type TourArea, type TourSpot } from '@randen/core';
 import { Camera, CircleCheck, Footprints, MapPin, Plus } from 'lucide-react';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useBusiness, useQuery, useToday } from '../../app/hooks';
 import { paths } from '../../app/paths';
@@ -22,6 +16,7 @@ import { PageHeader } from '../../ui/PageHeader';
 import { ZoomablePhoto } from '../../ui/PhotoViewer';
 import { areasMessages } from './messages';
 import { areaLinks, rangeText } from './shared';
+import { areaCaption, handoutRows, tourFileName } from './tour-handout';
 
 const t = areasMessages.tour;
 const c = areasMessages.counts;
@@ -174,82 +169,35 @@ function PrintView({ tour }: { tour: Tour }) {
   const business = useBusiness();
   const today = useToday();
   const cell = 'border border-black px-2 py-1.5 text-left align-top';
-  const names = (list: readonly string[], count: number) =>
-    count === 0
-      ? t.nothingHere
-      : count > list.length
-        ? `${list.join(', ')} ${t.more(count - list.length)}`
-        : list.join(', ');
   return (
     <div className="hidden text-sm text-black print:block">
       <p className="text-2xl font-semibold">{t.title}</p>
       <p className="mb-4">{t.printMeta(business.name, formatSwissDate(today))}</p>
-      {tour.areas.map((area) => {
-        const range = rangeText(area);
-        const rows = [
-          ...area.spots.map((spot) => ({
-            key: spot.spotId,
-            photo: spot.photo,
-            name: spot.name,
-            note: spot.note,
-            contents: names(spot.articleNames, spot.articleCount),
-          })),
-          ...(area.spots.length === 0 || area.unplacedCount > 0
-            ? [
-                {
-                  key: `${area.id}-rest`,
-                  photo: area.spots.length === 0 ? area.photo : undefined,
-                  name: area.spots.length === 0 ? t.wholeArea : t.unplaced,
-                  note: undefined,
-                  contents: names(area.unplacedNames, area.unplacedCount),
-                },
-              ]
-            : []),
-        ];
-        return (
-          <table
-            key={area.id}
-            className="mb-6 w-full table-fixed border-collapse break-inside-avoid"
-          >
-            <caption className="mb-1 text-left text-base font-semibold">
-              {[
-                area.name,
-                // «Kühlzelle · Kühlzelle» says nothing twice: the kind only where it adds to the name.
-                area.name === areaKindLabel(area.kind) ? undefined : areaKindLabel(area.kind),
-                range,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </caption>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.key} className="break-inside-avoid">
-                  <td className={`${cell} w-28`}>
-                    {row.photo === undefined ? (
-                      t.printPhotoMissing
-                    ) : (
-                      <DishPhoto
-                        photo={row.photo}
-                        alt=""
-                        ratio="card"
-                        radius="md"
-                        className="w-24"
-                      />
-                    )}
-                  </td>
-                  <th scope="row" className={`${cell} w-[35%]`}>
-                    <span className="block font-semibold">{row.name}</span>
-                    {row.note === undefined ? null : (
-                      <span className="block font-normal">{row.note}</span>
-                    )}
-                  </th>
-                  <td className={cell}>{row.contents}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        );
-      })}
+      {tour.areas.map((area) => (
+        <table key={area.id} className="mb-6 w-full table-fixed border-collapse break-inside-avoid">
+          <caption className="mb-1 text-left text-base font-semibold">{areaCaption(area)}</caption>
+          <tbody>
+            {handoutRows(area).map((row) => (
+              <tr key={row.key} className="break-inside-avoid">
+                <td className={`${cell} w-28`}>
+                  {row.photo === undefined ? (
+                    t.printPhotoMissing
+                  ) : (
+                    <DishPhoto photo={row.photo} alt="" ratio="card" radius="md" className="w-24" />
+                  )}
+                </td>
+                <th scope="row" className={`${cell} w-[35%]`}>
+                  <span className="block font-semibold">{row.name}</span>
+                  {row.note === undefined ? null : (
+                    <span className="block font-normal">{row.note}</span>
+                  )}
+                </th>
+                <td className={cell}>{row.contents}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ))}
     </div>
   );
 }
@@ -261,12 +209,25 @@ function PrintView({ tour }: { tour: Tour }) {
  */
 export function TourPage() {
   const data = useQuery('tour.get', {});
+  const business = useBusiness();
+  const today = useToday();
   const [params, setParams] = useSearchParams();
   const stops = data === undefined ? [] : tourStops(data.areas);
   const asked = Number.parseInt(params.get('step') ?? '1', 10);
   // Past the last stop is the end of the tour.
   const step = Math.min(Math.max(Number.isNaN(asked) ? 1 : asked, 1), stops.length + 1);
   const stop = stops[step - 1];
+
+  // The PDF of the handout (ADR-0019), from the same query as the printed page. Only the app
+  // installed on an iPhone or iPad builds it; a browser prints the page itself.
+  const businessName = business.name;
+  const buildPdf = useMemo(() => {
+    if (data === undefined) {
+      return undefined;
+    }
+    const input = { businessName, tour: data, printedOn: today };
+    return () => import('./tour-pdf').then((pdf) => pdf.buildTourPdf(input));
+  }, [data, businessName, today]);
 
   function go(next: number) {
     setParams({ step: String(next) }, { replace: true });
@@ -283,7 +244,12 @@ export function TourPage() {
       back={{ to: paths.areas(), label: t.back }}
       actions={
         data === undefined || stops.length === 0 ? undefined : (
-          <PrintButton variant="secondary" size="sm" label={t.print} />
+          <PrintButton
+            variant="secondary"
+            size="sm"
+            label={t.print}
+            pdf={{ buildPdf, fileName: tourFileName(today), title: t.title }}
+          />
         )
       }
     />
