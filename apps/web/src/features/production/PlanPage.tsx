@@ -9,9 +9,9 @@ import {
   type PlanSlot,
 } from '@randen/core';
 import { ChevronLeft, ChevronRight, Copy, Plus, Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { errorText, useCommand, useMoney, useQuery, useToday } from '../../app/hooks';
+import { errorText, useBusiness, useCommand, useMoney, useQuery, useToday } from '../../app/hooks';
 import { useDetailed } from '../../app/view';
 import { useModule } from '../../app/modules';
 import { Button } from '../../ui/Button';
@@ -25,6 +25,7 @@ import { AddEntrySheet, EntrySheet, FillResultSheet } from './PlanSheets';
 import { DemandCard, SuggestionsCard } from './PlanCards';
 import { LinesSheet } from './LinesSheet';
 import { productionMessages } from './messages';
+import { planFileName, planTitle } from './print-text';
 import { isoWeekNumber, mondayOfDay, shiftWeek } from './shared';
 
 const t = productionMessages;
@@ -122,7 +123,19 @@ export function PlanPage() {
     }
   }
 
-  const slots: readonly PlanSlot[] = week?.slots ?? ['lunch'];
+  const slots: readonly PlanSlot[] = useMemo(() => week?.slots ?? ['lunch'], [week]);
+  const businessName = useBusiness().name;
+  // The PDF of the week (ADR-0019), from the same query as the page. Only the app installed on
+  // an iPhone or iPad builds it; a browser prints the page itself.
+  const buildPdf = useMemo(() => {
+    if (week === undefined) {
+      return undefined;
+    }
+    const input = { businessName, week, slots, detailed, money, printedOn: today };
+    return () => import('./plan-pdf').then((pdf) => pdf.buildPlanPdf(input));
+  }, [week, slots, businessName, detailed, money, today]);
+  // Named after the week the data holds: while the next week loads, the last one is shown.
+  const pdfWeek = week?.weekStart ?? monday;
 
   return (
     <div className="space-y-6">
@@ -246,7 +259,15 @@ export function PlanPage() {
             </Button>
           </>
         ) : null}
-        <PrintButton variant="ghost" label={t.plan.print} />
+        <PrintButton
+          variant="ghost"
+          label={t.plan.print}
+          pdf={{
+            buildPdf,
+            fileName: planFileName(pdfWeek, isoWeekNumber(pdfWeek)),
+            title: planTitle(isoWeekNumber(pdfWeek)),
+          }}
+        />
       </div>
 
       {planning && week?.entries === 0 ? (

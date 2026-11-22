@@ -172,6 +172,8 @@ export const productionMessages = {
     weekSummary: (entries: number, portions: number) =>
       `${String(entries)} Einträge, ${String(portions)} Portionen`,
     mealsPlanned: 'erwartet',
+    /** The share of goods with its judgement, where no colour says it (the PDF). */
+    marginWords: (share: string, status: string) => `${share}, ${status}`,
   },
 
   entry: {
@@ -328,6 +330,17 @@ export const productionMessages = {
     action: 'Drucken',
     weekTitle: 'Menüplan',
     labelHint: 'Etikett',
+    /** The PDF of the week (ADR-0019): the heads of its tables and its file. */
+    columns: {
+      slot: 'Mahlzeit',
+      dish: 'Gericht',
+      line: 'Menülinie',
+      portions: 'Portionen',
+      status: 'Stand',
+      allergens: 'Allergene',
+    },
+    fileName: (year: string, week: number) =>
+      `menueplan-${year}-kw${String(week).padStart(2, '0')}.pdf`,
   },
 
   errors: {

@@ -1,5 +1,4 @@
 import {
-  allergenLabel,
   formatSwissDate,
   planSlotLabel,
   type PlanDay,
@@ -15,33 +14,25 @@ import { MarginBadge } from '../../ui/badges';
 import { StatusChip } from '../../ui/StatusChip';
 import { productionMessages } from './messages';
 import { useDetailed } from '../../app/view';
+import { dayTotals, lineDeclaration, lineWarning } from './print-text';
 import { shortDay } from './shared';
 
 const t = productionMessages;
 
 /** The lines of a day: their allergens and the warnings about what they promise. */
 function LineSummary({ line }: { line: PlanLineDay }) {
-  const allergens = line.allergens.map(allergenLabel).join(', ');
-  const traces = line.traces.map(allergenLabel).join(', ');
   return (
     <li className="space-y-0.5 text-[0.8125rem]">
       <p>
         <span className="font-semibold">{t.plan.lineAllergens(line.name)}</span>:{' '}
-        {allergens === '' ? t.plan.allergensNone : allergens}
-        {traces === '' ? '' : ` · Spuren: ${traces}`}
+        {lineDeclaration(line)}
       </p>
       {line.warnings.map((warning) => (
         <p
           key={`${warning.kind}-${warning.allergen ?? warning.diet ?? ''}-${String(warning.trace)}`}
         >
           <StatusChip tone="soon" size="sm">
-            {warning.kind === 'diet' &&
-            warning.requiredDiet !== undefined &&
-            warning.diet !== undefined
-              ? t.plan.warningDiet(t.diets[warning.requiredDiet], t.diets[warning.diet])
-              : warning.allergen === undefined
-                ? ''
-                : t.plan.warningAllergen(allergenLabel(warning.allergen), warning.trace === true)}
+            {lineWarning(warning)}
           </StatusChip>
         </p>
       ))}
@@ -192,13 +183,16 @@ export function PlanDayColumn({
         </ul>
       )}
       <footer className="space-y-0.5 text-[0.8125rem] text-ink-muted">
-        <p className="tabular-nums">{t.plan.dayTotals(day.portions)}</p>
-        {detailed ? (
-          <p className="tabular-nums">
-            {t.plan.dayRevenue(formatMoney(day.netRevenueRappen), formatMoney(day.costRappen))}
+        {dayTotals(
+          day,
+          detailed
+            ? t.plan.dayRevenue(formatMoney(day.netRevenueRappen), formatMoney(day.costRappen))
+            : undefined,
+        ).map((line) => (
+          <p key={line} className="tabular-nums">
+            {line}
           </p>
-        ) : null}
-        {day.unpricedEntries > 0 ? <p>{t.plan.unpriced(day.unpricedEntries)}</p> : null}
+        ))}
       </footer>
     </article>
   );

@@ -1,4 +1,15 @@
-import { allergenLabel, formatQuantity, formatSwissDate, type ProductionLabel } from '@randen/core';
+import {
+  addDays,
+  allergenLabel,
+  formatPercent,
+  formatQuantity,
+  formatSwissDate,
+  type LocalDate,
+  type PlanEntryView,
+  type PlanLineDay,
+  type PlanLineWarning,
+  type ProductionLabel,
+} from '@randen/core';
 import { productionMessages } from './messages';
 
 const t = productionMessages;
@@ -65,4 +76,65 @@ export function fileSlug(name: string, fallback: string): string {
 /** The file of a label: the product and the day it was produced, «etikett-rotweinjus-2026-11-14.pdf». */
 export function labelFileName(label: ProductionLabel): string {
   return t.label.fileName(fileSlug(label.name, t.label.fileFallback), label.producedOn);
+}
+
+/** What a line of a day declares: «Fisch, Milch · Spuren: Sellerie», or that it has none. */
+export function lineDeclaration(line: PlanLineDay): string {
+  const allergens = line.allergens.map(allergenLabel).join(', ');
+  const traces = line.traces.map(allergenLabel).join(', ');
+  return `${allergens === '' ? t.plan.allergensNone : allergens}${
+    traces === '' ? '' : ` · ${t.label.traces}: ${traces}`
+  }`;
+}
+
+/** A promise of a line its dishes do not keep, in words; empty for a warning without detail. */
+export function lineWarning(warning: PlanLineWarning): string {
+  if (warning.kind === 'diet' && warning.requiredDiet !== undefined && warning.diet !== undefined) {
+    return t.plan.warningDiet(t.diets[warning.requiredDiet], t.diets[warning.diet]);
+  }
+  return warning.allergen === undefined
+    ? ''
+    : t.plan.warningAllergen(allergenLabel(warning.allergen), warning.trace === true);
+}
+
+/**
+ * How an entry stands, as its badge on the plan says it: «Produziert», or under «Erweitert» the
+ * share of goods with its judgement («28 %, im Ziel») or «Preis fehlt». Empty otherwise.
+ */
+export function entryStatus(entry: PlanEntryView, detailed: boolean): string {
+  if (entry.produced) {
+    return t.plan.producedBadge;
+  }
+  if (!detailed) {
+    return '';
+  }
+  if (entry.marginStatus === 'unknown' || entry.foodCostBps === undefined) {
+    return t.margin[entry.marginStatus];
+  }
+  return t.plan.marginWords(formatPercent(entry.foodCostBps), t.margin[entry.marginStatus]);
+}
+
+/**
+ * The file of a week of the plan: the year and number of its ISO week, «menueplan-2026-kw46.pdf».
+ * The year is the one of the week's Thursday, as the week number counts it.
+ */
+export function planFileName(monday: LocalDate, week: number): string {
+  return t.print.fileName(addDays(monday, 3).slice(0, 4), week);
+}
+
+/** «Menüplan KW 46», the title of the printed week. */
+export function planTitle(week: number): string {
+  return `${t.print.weekTitle} ${t.plan.week(week)}`;
+}
+
+/** The foot of a day: its portions, under «Erweitert» revenue and goods, and what has no price. */
+export function dayTotals(
+  day: { portions: number; unpricedEntries: number },
+  revenue: string | undefined,
+): string[] {
+  return [
+    t.plan.dayTotals(day.portions),
+    ...(revenue === undefined ? [] : [revenue]),
+    ...(day.unpricedEntries > 0 ? [t.plan.unpriced(day.unpricedEntries)] : []),
+  ];
 }

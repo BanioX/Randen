@@ -1,8 +1,10 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { writeDetailed } from '../../app/view';
 import { paths } from '../../app/paths';
 import { renderApp } from '../../app/test-helpers';
+import { readPdf } from '../../ui/pdf/test-helpers';
+import { pretendInstalledIphone } from '../../ui/test-helpers';
 import { ToastProvider } from '../../ui/Toast';
 import { PlanPage } from './PlanPage';
 import { productionMessages } from './messages';
@@ -452,6 +454,53 @@ describe('PlanPage, a double tap on a weighing', () => {
         });
       });
       expect(await view.t.storage.wasteWeighings.ofBusiness(view.t.businessId)).toHaveLength(1);
+    },
+    SLOW,
+  );
+});
+
+describe('PlanPage in the app installed on an iPhone', () => {
+  it(
+    'shares the week as a PDF instead of the notice',
+    async () => {
+      const share = vi.fn((_data: ShareData) => Promise.resolve());
+      const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+      const undo = pretendInstalledIphone({ share, canShare: () => true });
+      try {
+        const view = await renderPlan();
+        await view.t.useCases['plan.add']({
+          commandId: view.t.cmd(),
+          businessId: view.t.businessId,
+          date: '2026-11-14',
+          slot: 'lunch',
+          recipeId: view.kitchen.recipes.salmonDish.id,
+          portions: 4,
+        });
+        const saturday = await dayColumn(/Sa 14\.11\./);
+        await within(saturday).findByText('Lachs mit Rahmsauce');
+        const button = screen.getByRole('button', { name: t.plan.print });
+        await waitFor(
+          () => {
+            expect(button.getAttribute('aria-busy')).toBeNull();
+          },
+          { timeout: 10_000 },
+        );
+        await view.user.click(button);
+        await waitFor(() => {
+          expect(share).toHaveBeenCalledTimes(1);
+        });
+        const file = share.mock.calls[0]?.[0].files?.[0];
+        expect(file?.name).toBe('menueplan-2026-kw46.pdf');
+        expect(file?.type).toBe('application/pdf');
+        const { lines } = await readPdf(file ?? new Blob());
+        expect(lines).toContain('Menüplan KW 46');
+        expect(lines).toContain('SA 14.11.');
+        expect(lines).toContain('Lachs mit Rahmsauce');
+        expect(screen.queryByText(/Für diese Seite folgt das PDF noch/)).toBeNull();
+        expect(print).not.toHaveBeenCalled();
+      } finally {
+        undo();
+      }
     },
     SLOW,
   );
