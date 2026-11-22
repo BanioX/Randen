@@ -113,6 +113,9 @@ export const productionMessages = {
     labelTitle: 'Etikett',
     labelAction: 'Etikett drucken',
     labelHint: 'Das Etikett druckst du auf einem Etikettendrucker oder einem Papierstreifen.',
+    /** «Etikett drucken» came from the address in the installed iOS app: the share sheet needs a tap. */
+    tapToPrint:
+      'Tippe auf «Etikett drucken» und wähle im Teilen-Menü «Drucken» oder «In Dateien sichern».',
     notFoundTitle: 'Produktion nicht gefunden',
     notFoundText: 'Diese Produktion gibt es nicht mehr.',
   },
@@ -129,6 +132,10 @@ export const productionMessages = {
     incomplete: 'Deklaration unvollständig: vor dem Verkauf prüfen',
     producedBy: 'Hergestellt von',
     code: 'Code',
+    /** The PDF of the label (ADR-0019): its title and its file. */
+    pdfTitle: (name: string) => `Etikett · ${name}`,
+    fileName: (product: string, day: string) => `etikett-${product}-${day}.pdf`,
+    fileFallback: 'produktion',
   },
 
   plan: {

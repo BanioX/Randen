@@ -1,8 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { paths } from '../../app/paths';
 import { renderApp } from '../../app/test-helpers';
 import { writeDetailed } from '../../app/view';
+import { fileMessages } from '../../ui/messages.files';
+import { readPdf } from '../../ui/pdf/test-helpers';
+import { pretendInstalledIphone } from '../../ui/test-helpers';
 import { productionMessages } from './messages';
 import { ProductionRunPage } from './ProductionRunPage';
 
@@ -41,6 +44,54 @@ describe('ProductionRunPage', () => {
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: t.runPage.labelAction })).toBeTruthy();
   });
+
+  it('in the app installed on an iPhone, shares the label as a PDF instead of the notice', async () => {
+    const share = vi.fn((_data: ShareData) => Promise.resolve());
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    const undo = pretendInstalledIphone({ share, canShare: () => true });
+    try {
+      const view = await renderApp(<ProductionRunPage />, {
+        route: '/',
+        path: '/production/:productionId',
+      });
+      const result = await view.t.useCases['production.record']({
+        commandId: view.t.cmd(),
+        businessId: view.t.businessId,
+        recipeId: view.kitchen.recipes.jus.id,
+        portions: 1,
+      });
+      // «Etikett drucken» after a production: the address asks for the print.
+      await view.router.navigate(`${paths.productionRun(result.productionId)}?print=1`);
+      expect(await screen.findByText(t.runPage.tapToPrint)).toBeTruthy();
+      const buttons = screen.getAllByRole('button', { name: t.runPage.labelAction });
+      expect(buttons).toHaveLength(2);
+      const button = buttons[1];
+      if (button === undefined) {
+        throw new Error('No print button next to the hint');
+      }
+      await waitFor(
+        () => {
+          expect(button.getAttribute('aria-busy')).toBeNull();
+        },
+        { timeout: 10_000 },
+      );
+      await view.user.click(button);
+      await waitFor(() => {
+        expect(share).toHaveBeenCalledTimes(1);
+      });
+      const file = share.mock.calls[0]?.[0].files?.[0];
+      expect(file?.name).toBe('etikett-rotweinjus-2026-11-14.pdf');
+      expect(file?.type).toBe('application/pdf');
+      const { lines } = await readPdf(file ?? new Blob());
+      expect(lines).toContain('Rotweinjus');
+      expect(lines).toContain('Milch, Sulfite');
+      expect(screen.queryByText(/Für diese Seite folgt das PDF noch/)).toBeNull();
+      expect(screen.queryByText(fileMessages.print.pending)).toBeNull();
+      expect(print).not.toHaveBeenCalled();
+    } finally {
+      undo();
+    }
+  }, 20_000);
 
   it('says so when the run does not exist', async () => {
     await renderApp(<ProductionRunPage />, {

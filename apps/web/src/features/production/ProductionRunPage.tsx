@@ -8,9 +8,16 @@ import {
   type OperationOutput,
 } from '@randen/core';
 import { Printer } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
-import { isNotFound, useMoney, useQuery, useQueryResult, useToday } from '../../app/hooks';
+import {
+  isNotFound,
+  useBusiness,
+  useMoney,
+  useQuery,
+  useQueryResult,
+  useToday,
+} from '../../app/hooks';
 import { NotFoundPage } from '../../app/NotFoundPage';
 import { paths } from '../../app/paths';
 import { useDetailed } from '../../app/view';
@@ -26,6 +33,7 @@ import { PageHeader } from '../../ui/PageHeader';
 import { Section } from '../../ui/Section';
 import { LabelCard } from './LabelCard';
 import { productionMessages } from './messages';
+import { labelFileName } from './print-text';
 
 const t = productionMessages;
 const NO_RUN: Id = IdSchema.parse('01900000-0000-7000-8000-0000000000fe');
@@ -51,9 +59,29 @@ export function ProductionRunPage() {
   const printRequested = params.get('print') === '1';
   const labelReady = label !== undefined && detail.data?.output !== undefined;
   const printed = useRef(false);
-  // The label has no PDF yet (ADR-0019): in the installed iOS app the print says so.
-  const printing = usePrintAction();
+  const businessName = useBusiness().name;
+  // The PDF of the label (ADR-0019), from the same query as the card. Only the app installed on
+  // an iPhone or iPad builds it; a browser prints the page itself.
+  const buildPdf = useMemo(() => {
+    if (label === undefined || !labelReady) {
+      return undefined;
+    }
+    const input = { businessName, label, printedOn: today };
+    return () => import('./label-pdf').then((pdf) => pdf.buildLabelPdf(input));
+  }, [label, labelReady, businessName, today]);
+  const printing = usePrintAction({
+    buildPdf,
+    fileName:
+      label === undefined ? t.label.fileName(t.label.fileFallback, today) : labelFileName(label),
+    title: label === undefined ? undefined : t.label.pdfTitle(label.name),
+  });
   const { printFromAddress } = printing;
+  // In the installed iOS app the share sheet needs a tap: a print the address asked for waits
+  // for it, and the page says so (the address forgets the request below).
+  const [tapToPrint, setTapToPrint] = useState(false);
+  if (printRequested && printing.mode === 'share' && !tapToPrint) {
+    setTapToPrint(true);
+  }
 
   // «Etikett drucken» on the result of a production: the label prints as soon as it is on the
   // page, once (StrictMode runs effects twice). The address forgets the request, so a reload
@@ -124,6 +152,11 @@ export function ProductionRunPage() {
   ];
 
   const shownColumns = detailed ? columns : columns.filter((column) => column.key !== 'value');
+  const printButton = (
+    <Button variant="primary" icon={Printer} busy={printing.busy} onClick={printing.print}>
+      {t.runPage.labelAction}
+    </Button>
+  );
 
   return (
     <div className="space-y-8">
@@ -131,14 +164,16 @@ export function ProductionRunPage() {
         <PageHeader
           title={title}
           back={{ to: paths.production(), label: t.runPage.back }}
-          actions={
-            label === undefined || data?.output === undefined ? undefined : (
-              <Button variant="primary" icon={Printer} onClick={printing.print}>
-                {t.runPage.labelAction}
-              </Button>
-            )
-          }
+          actions={labelReady ? printButton : undefined}
         />
+        {tapToPrint && labelReady ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3">
+            <p role="status" className="min-w-0 flex-1 text-ink">
+              {t.runPage.tapToPrint}
+            </p>
+            {printButton}
+          </div>
+        ) : null}
         {data === undefined ? null : (
           <KpiGrid>
             {detailed ? (
@@ -218,7 +253,7 @@ export function ProductionRunPage() {
         </Section>
       </div>
 
-      {label === undefined || data?.output === undefined ? null : <LabelCard label={label} />}
+      {label === undefined || !labelReady ? null : <LabelCard label={label} />}
       <PrintNoticeSheet action={printing} />
     </div>
   );
