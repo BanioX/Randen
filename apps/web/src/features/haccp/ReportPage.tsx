@@ -1,4 +1,5 @@
-import { addDays, addMonths, formatDecimal, type LocalDate } from '@randen/core';
+import { addDays, addMonths, type LocalDate } from '@randen/core';
+import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { useBusiness, useQuery, useToday } from '../../app/hooks';
 import { paths } from '../../app/paths';
@@ -13,9 +14,11 @@ import { StatusChip } from '../../ui/StatusChip';
 import { toneClasses } from '../../ui/tones';
 import { haccpMessages as t } from './messages';
 import {
+  cellText,
   clockText,
   dayText,
   degrees,
+  deviationText,
   firstOfMonth,
   kindText,
   lastOfMonth,
@@ -23,6 +26,7 @@ import {
   mondayOf,
   rangeText,
   resultText,
+  storageText,
   weekdayDayText,
 } from './shared';
 import type { ReportView } from './types';
@@ -53,6 +57,8 @@ function periodOf(key: PeriodKey, today: LocalDate): { from: LocalDate; to: Loca
 /**
  * «Bericht für die Kontrolle» (H5): the answer first, then the tables an inspector reads. The
  * period is in the address; the print view (`PrintButton`, ADR-0019) keeps the tables and drops the rest.
+ * In the app installed on an iPhone or iPad the button shares the same report as a PDF, with
+ * every column of every table (`report-pdf.ts`).
  */
 export function ReportPage() {
   const [params, setParams] = useSearchParams();
@@ -61,6 +67,24 @@ export function ReportPage() {
   const key = PERIODS.find((period) => period === params.get('zeitraum')) ?? 'thisWeek';
   const { from, to } = periodOf(key, today);
   const report = useQuery('haccp.report', { from, to });
+  const businessName = business.name;
+
+  // The PDF of the report (ADR-0019), from the same query as the page. Only the app installed on
+  // an iPhone or iPad builds it; a browser prints the page itself.
+  const buildPdf = useMemo(() => {
+    if (report === undefined) {
+      return undefined;
+    }
+    const input = { businessName, report, printedOn: today };
+    return () => import('./report-pdf').then((pdf) => pdf.buildHaccpReportPdf(input));
+  }, [businessName, report, today]);
+  // Named after the period the data holds, so name and content agree while another one loads.
+  const pdfFrom = report?.from ?? from;
+  const pdfTo = report?.to ?? to;
+  const pdf = useMemo(
+    () => ({ buildPdf, fileName: t.report.fileName(pdfFrom, pdfTo), title: t.report.title }),
+    [buildPdf, pdfFrom, pdfTo],
+  );
   return (
     <>
       <PageHeader
@@ -69,7 +93,7 @@ export function ReportPage() {
         back={{ to: paths.haccp(), label: t.back }}
         actions={
           <span className="print:hidden">
-            <PrintButton variant="secondary" label={t.report.print} />
+            <PrintButton variant="secondary" label={t.report.print} pdf={pdf} />
           </span>
         }
       />
@@ -149,7 +173,7 @@ function ReportContent({ report }: { report: ReportView }) {
             {report.deviations.map((log) => (
               <ListRow
                 key={log.id}
-                title={`${log.areaName ?? log.label ?? kindText(log.kind)}, ${degrees(log.deciC)}`}
+                title={`${deviationText(log)}, ${degrees(log.deciC)}`}
                 subtitle={`${dayText(log.on)} ${clockText(log.measuredAt)}, ${log.measuredByName}`}
                 meta={
                   log.action === undefined
@@ -203,9 +227,7 @@ function ReportContent({ report }: { report: ReportView }) {
                       }`}
                     >
                       <span>{weekdayDayText(cell.on)}</span>
-                      <span className="font-semibold">
-                        {cell.initials ?? (cell.state === 'open' ? '–' : '')}
-                      </span>
+                      <span className="font-semibold">{cellText(cell)}</span>
                       <span className="sr-only">
                         {cell.state === 'done'
                           ? t.report.tasks.cell.done(cell.initials ?? '')
@@ -267,21 +289,6 @@ function storageColumns(report: ReportView): DataTableColumn<StorageRow>[] {
       render: (row) => storageText(area, row.on),
     })),
   ];
-}
-
-/** One area on one day: the lowest and the highest reading, and how many were out of range. */
-function storageText(area: ReportView['areas'][number], on: LocalDate): string {
-  const day = area.days.find((entry) => entry.on === on);
-  if (
-    day === undefined ||
-    day.count === 0 ||
-    day.minDeciC === undefined ||
-    day.maxDeciC === undefined
-  ) {
-    return t.report.storage.none;
-  }
-  const span = `${formatDecimal(day.minDeciC / 10, { digits: 1 })} bis ${formatDecimal(day.maxDeciC / 10, { digits: 1 })} °C`;
-  return day.outOfRange === 0 ? span : `${span}, ${t.report.storage.out(day.outOfRange)}`;
 }
 
 function foodColumns(): DataTableColumn<ReportView['food'][number]>[] {

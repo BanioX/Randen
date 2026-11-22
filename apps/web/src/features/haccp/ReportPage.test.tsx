@@ -3,6 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../../app/test-helpers';
 import { paths } from '../../app/paths';
 import { writeDetailed } from '../../app/view';
+import { fileMessages } from '../../ui/messages.files';
+import { readPdf } from '../../ui/pdf/test-helpers';
+import { pretendInstalledIphone } from '../../ui/test-helpers';
 import { ReportPage } from './ReportPage';
 import { haccpMessages as t } from './messages';
 
@@ -79,6 +82,46 @@ describe('ReportPage', () => {
     await view.user.click(await screen.findByRole('button', { name: t.report.print }));
     expect(print).toHaveBeenCalledTimes(1);
   });
+
+  it('in the app installed on an iPhone, shares the report as a PDF instead of the notice', async () => {
+    const share = vi.fn((_data: ShareData) => Promise.resolve());
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    const undo = pretendInstalledIphone({ share, canShare: () => true });
+    try {
+      const view = await renderReport();
+      await view.t.useCases['temperatures.record']({
+        commandId: view.t.cmd(),
+        businessId: view.t.businessId,
+        kind: 'storage',
+        areaId: view.kitchen.areas.cold.id,
+        deciC: 75,
+        action: 'Tür war offen.',
+      });
+      expect(await screen.findByText(t.report.summary(1, 1, 5), { exact: false })).toBeTruthy();
+      const button = screen.getByRole('button', { name: t.report.print });
+      await waitFor(
+        () => {
+          expect(button.getAttribute('aria-busy')).toBeNull();
+        },
+        { timeout: 10_000 },
+      );
+      await view.user.click(button);
+      await waitFor(() => {
+        expect(share).toHaveBeenCalledTimes(1);
+      });
+      const file = share.mock.calls[0]?.[0].files?.[0];
+      expect(file?.name).toBe('selbstkontrolle-2026-11-09-bis-2026-11-15.pdf');
+      expect(file?.type).toBe('application/pdf');
+      const { lines } = await readPdf(file ?? new Blob());
+      expect(lines).toContain(t.report.title);
+      expect(lines).toContain(t.report.period('09.11.2026', '15.11.2026'));
+      expect(lines).toContain('Tür war offen.');
+      expect(screen.queryByText(fileMessages.print.pending)).toBeNull();
+      expect(print).not.toHaveBeenCalled();
+    } finally {
+      undo();
+    }
+  }, 20_000);
 
   it('shows a calm sentence for a period with no task and no receipt', async () => {
     await renderReport();

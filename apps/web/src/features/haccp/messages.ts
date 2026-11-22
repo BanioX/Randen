@@ -240,6 +240,12 @@ export const haccpMessages = {
         notDue: 'nicht fällig',
       },
       monthly: 'monatlich',
+      /** The head of the first column of the cleaning matrix in the PDF. */
+      task: 'Aufgabe',
+      /** The head of the last column of the matrix in the PDF: done of due in the period. */
+      doneTitle: 'Erledigt',
+      /** Below the matrix on paper, where no cell says its state aloud. */
+      legend: 'Initialen: erledigt, von wem. «–»: offen. Leer: nicht fällig.',
     },
     receipts: {
       title: 'Wareneingang',
@@ -261,5 +267,7 @@ export const haccpMessages = {
       title: 'Wer steht hinter den Initialen',
       line: (initials: string, name: string) => `${initials}: ${name}`,
     },
+    /** The PDF of the report (ADR-0019), as the installed iOS app shares it: lowercase ASCII. */
+    fileName: (from: string, to: string) => `selbstkontrolle-${from}-bis-${to}.pdf`,
   },
 } as const;

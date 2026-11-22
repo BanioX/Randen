@@ -8,6 +8,7 @@ import {
   type TemperatureKind,
 } from '@randen/core';
 import { haccpMessages as t } from './messages';
+import type { ReportView } from './types';
 
 /** The Swiss calendar: readings and times are shown as they are on the clock in Zürich. */
 const CLOCK = new Intl.DateTimeFormat('de-CH', {
@@ -103,4 +104,34 @@ export function longDay(day: LocalDate): string {
 export function weekdayDayText(day: LocalDate): string {
   const weekday = WEEKDAY_KEYS[new Date(`${day}T12:00:00Z`).getUTCDay()] ?? 'mon';
   return `${t.weekdayShort[weekday]} ${day.slice(8, 10)}`;
+}
+
+/**
+ * One area on one day of the report: the lowest and the highest reading, and how many were out
+ * of range. The page and the PDF of the report both write it this way (ADR-0019).
+ */
+export function storageText(area: ReportView['areas'][number], on: LocalDate): string {
+  const day = area.days.find((entry) => entry.on === on);
+  if (
+    day === undefined ||
+    day.count === 0 ||
+    day.minDeciC === undefined ||
+    day.maxDeciC === undefined
+  ) {
+    return t.report.storage.none;
+  }
+  const span = `${formatDecimal(day.minDeciC / 10, { digits: 1 })} bis ${formatDecimal(day.maxDeciC / 10, { digits: 1 })} °C`;
+  return day.outOfRange === 0 ? span : `${span}, ${t.report.storage.out(day.outOfRange)}`;
+}
+
+/** What a deviation measured: its area, else its label, else its kind. */
+export function deviationText(
+  log: Pick<ReportView['deviations'][number], 'areaName' | 'label' | 'kind'>,
+): string {
+  return log.areaName ?? log.label ?? kindText(log.kind);
+}
+
+/** A cell of the cleaning matrix: the initials of who did it, «–» when open, empty when not due. */
+export function cellText(cell: ReportView['tasks'][number]['cells'][number]): string {
+  return cell.initials ?? (cell.state === 'open' ? '–' : '');
 }
