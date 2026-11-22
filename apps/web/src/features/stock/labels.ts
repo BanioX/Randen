@@ -2,6 +2,7 @@ import {
   formatSwissDate,
   movementTypeLabel,
   wasteReasonLabel,
+  type CountSheetLot,
   type DateKind,
   type LocalDate,
   type MovementView,
@@ -13,6 +14,15 @@ const t = stockMessages;
 /** The date of a lot in words: «zu verbrauchen bis 15.11.2026», «ohne Datum». */
 export function dateText(expiresOn: LocalDate | undefined, dateKind: DateKind): string {
   return expiresOn === undefined ? t.date.none : t.date[dateKind](formatSwissDate(expiresOn));
+}
+
+/**
+ * What tells two lots of one article apart on the count sheet: the date, and the number of the
+ * lot if it has one. «28.11.2026», «ohne Datum, L-24».
+ */
+export function lotDetail(lot: Pick<CountSheetLot, 'expiresOn' | 'lotCode'>): string {
+  const date = lot.expiresOn === undefined ? t.date.none : formatSwissDate(lot.expiresOn);
+  return lot.lotCode === undefined ? date : `${date}, ${lot.lotCode}`;
 }
 
 /**

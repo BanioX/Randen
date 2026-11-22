@@ -385,6 +385,8 @@ export const stockMessages = {
       expected: 'Soll',
       counted: 'Gezählt',
       signature: 'Gezählt von',
+      /** At the top of a page where the lots of an area go on (PDF). */
+      continued: (area: string) => `${area}, Fortsetzung`,
     },
   },
 

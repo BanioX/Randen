@@ -14,7 +14,7 @@ import {
   type Unit,
 } from '@randen/core';
 import { ClipboardCheck, Plus, X } from 'lucide-react';
-import { useCallback, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   errorText,
@@ -42,8 +42,9 @@ import { Section } from '../../ui/Section';
 import { Sheet } from '../../ui/Sheet';
 import { TextArea } from '../../ui/TextField';
 import { useToast } from '../../ui/Toast';
+import { countSheetFileName } from './file-names';
 import { useEnterKeyHint, useFocusOn, useKept } from './hooks';
-import { dateText } from './labels';
+import { dateText, lotDetail } from './labels';
 import { countDelta } from './math';
 import { stockMessages } from './messages';
 
@@ -73,13 +74,6 @@ interface FoundEntry {
 interface Difference {
   key: string;
   text: string;
-}
-
-/** What tells two lots of one article apart: the date, and the number of the lot if it has one. */
-function lotDetail(lot: CountSheetLot): string {
-  const date =
-    lot.expiresOn === undefined ? stockMessages.date.none : formatSwissDate(lot.expiresOn);
-  return lot.lotCode === undefined ? date : `${date}, ${lot.lotCode}`;
 }
 
 /**
@@ -115,6 +109,24 @@ export function CountPage() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
+
+  // The PDF of the count sheet to fill in with a pen, for the app installed on an iPhone or
+  // iPad (ADR-0019), from the same query and day as the printed sheet. A browser prints the
+  // page itself.
+  const businessName = business.name;
+  const day = countedOn ?? today;
+  const buildPdf = useMemo(() => {
+    if (sheet === undefined) {
+      return undefined;
+    }
+    const input = { businessName, day, sheet, printedOn: today };
+    return () => import('./count-pdf').then((pdf) => pdf.buildCountSheetPdf(input));
+  }, [sheet, businessName, day, today]);
+  const pdf = {
+    buildPdf,
+    fileName: countSheetFileName(day, areas.find((area) => area.id === areaId)?.name),
+    title: t.sheet.title,
+  };
 
   useEnterKeyHint(form, 'next');
   useFocusOn(
@@ -249,7 +261,7 @@ export function CountPage() {
           title={t.title}
           subtitle={t.subtitle}
           back={{ to: paths.stock(), label: stockMessages.back }}
-          actions={<PrintButton variant="secondary" label={t.print} />}
+          actions={<PrintButton variant="secondary" label={t.print} pdf={pdf} />}
         />
         <form
           ref={form}
@@ -388,10 +400,7 @@ export function CountPage() {
       </div>
 
       {sheet === undefined ? null : (
-        <PrintSheet
-          sheet={sheet}
-          meta={t.sheet.meta(business.name, formatSwissDate(countedOn ?? today))}
-        />
+        <PrintSheet sheet={sheet} meta={t.sheet.meta(business.name, formatSwissDate(day))} />
       )}
 
       <Sheet

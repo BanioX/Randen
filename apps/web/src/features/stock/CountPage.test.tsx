@@ -1,6 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../../app/test-helpers';
+import { fileMessages } from '../../ui/messages.files';
+import { readPdf } from '../../ui/pdf/test-helpers';
+import { pretendInstalledIphone } from '../../ui/test-helpers';
 import { CountPage } from './CountPage';
 
 afterEach(() => {
@@ -187,6 +190,46 @@ describe('CountPage', () => {
       within(screen.getByRole('table', { name: 'Trockenlager' })).getByText('Regal 1, oben'),
     ).toBeTruthy();
   });
+
+  it('in the app installed on an iPhone, shares the PDF of the count sheet of the chosen area', async () => {
+    const share = vi.fn((_data: ShareData) => Promise.resolve());
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    const undo = pretendInstalledIphone({ share, canShare: () => true });
+    try {
+      const { user } = await renderApp(<CountPage />, { route: '/stock/count' });
+      await counted(/^Gezählt, Eier/);
+      await user.click(await screen.findByRole('radio', { name: 'Trockenlager' }));
+      await waitFor(() => {
+        expect(screen.queryByRole('region', { name: 'Kühlzelle' })).toBeNull();
+      });
+      const button = screen.getByRole('button', { name: 'Zählblatt drucken' });
+      await waitFor(
+        () => {
+          expect(button.getAttribute('aria-busy')).toBeNull();
+        },
+        { timeout: 10_000 },
+      );
+      await user.click(button);
+      await waitFor(() => {
+        expect(share).toHaveBeenCalledTimes(1);
+      });
+      const file = share.mock.calls[0]?.[0].files?.[0];
+      expect(file?.name).toBe('zaehlblatt-trockenlager-2026-11-14.pdf');
+      expect(file?.type).toBe('application/pdf');
+      const { lines } = await readPdf(file ?? new Blob());
+      expect(lines).toContain('Zählblatt');
+      expect(lines).toContain('Testküche · 14.11.2026');
+      expect(lines).toContain('TROCKENLAGER');
+      expect(lines).toContain('Weissmehl');
+      expect(lines).toContain('Regal 1, oben');
+      expect(lines).toContain('3 kg');
+      expect(lines).not.toContain('Eier');
+      expect(screen.queryByText(fileMessages.print.pending)).toBeNull();
+      expect(print).not.toHaveBeenCalled();
+    } finally {
+      undo();
+    }
+  }, 20_000);
 
   it('says so when an area holds nothing', async () => {
     const { user } = await renderApp(<CountPage />, { route: '/stock/count' });

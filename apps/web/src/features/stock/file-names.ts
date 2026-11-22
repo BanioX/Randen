@@ -31,3 +31,11 @@ function join(parts: readonly string[]): string {
 export function journalFileName(from: LocalDate, to: LocalDate, typeLabel?: string): string {
   return `${join(['lagerjournal', slug(typeLabel ?? ''), from, 'bis', to])}.pdf`;
 }
+
+/**
+ * The count sheet of a day, of one area when the page counts one:
+ * «zaehlblatt-2026-11-14.pdf», «zaehlblatt-trockenlager-2026-11-14.pdf».
+ */
+export function countSheetFileName(day: LocalDate, areaName?: string): string {
+  return `${join(['zaehlblatt', slug(areaName ?? ''), day])}.pdf`;
+}
