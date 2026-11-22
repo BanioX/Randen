@@ -3,6 +3,8 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { paths } from '../../app/paths';
 import { renderApp, type AppView } from '../../app/test-helpers';
+import { readPdf } from '../../ui/pdf/test-helpers';
+import { pretendInstalledIphone } from '../../ui/test-helpers';
 import { recipesMessages } from './messages';
 import { RecipeCookPage } from './RecipeCookPage';
 
@@ -68,6 +70,48 @@ describe('RecipeCookPage', () => {
     await user.click(screen.getByRole('button', { name: t.print }));
     expect(print).toHaveBeenCalledOnce();
   });
+
+  it('in the app installed on an iPhone, shares the PDF of the card for the portions chosen', async () => {
+    const share = vi.fn((_data: ShareData) => Promise.resolve());
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    const undo = pretendInstalledIphone({ share, canShare: () => true });
+    try {
+      const { user, router, kitchen } = await renderCook(
+        (view) => view.kitchen.recipes.entrecoteDish.id,
+      );
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Entrecôte mit Rotweinjus und Kartoffelstock',
+      });
+      await router.navigate(`${paths.recipeCook(kitchen.recipes.entrecoteDish.id)}?portions=4`);
+      const ingredients = screen.getByRole('region', { name: t.ingredients });
+      expect(await within(ingredients).findByText('720 g')).toBeTruthy();
+      const button = screen.getByRole('button', { name: t.print });
+      await waitFor(
+        () => {
+          expect(button.getAttribute('aria-busy')).toBeNull();
+        },
+        { timeout: 10_000 },
+      );
+      await user.click(button);
+      await waitFor(() => {
+        expect(share).toHaveBeenCalledTimes(1);
+      });
+      const file = share.mock.calls[0]?.[0].files?.[0];
+      expect(file?.name).toMatch(
+        /^rezept-entrecote-mit-rotweinjus-und-kartoffelstock-4-portionen-\d{4}-\d{2}-\d{2}\.pdf$/,
+      );
+      expect(file?.type).toBe('application/pdf');
+      const { lines } = await readPdf(file ?? new Blob());
+      expect(lines).toContain('Hauptgang · für 4 Portionen');
+      expect(lines).toContain('720 g');
+      expect(screen.queryByText(/Für diese Seite folgt das PDF noch/)).toBeNull();
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(print).not.toHaveBeenCalled();
+    } finally {
+      undo();
+    }
+  }, 20_000);
 
   it('says when the recipe does not exist', async () => {
     await renderApp(<RecipeCookPage />, {

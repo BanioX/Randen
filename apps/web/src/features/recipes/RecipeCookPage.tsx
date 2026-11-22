@@ -1,12 +1,6 @@
-import {
-  allergenLabel,
-  courseLabel,
-  formatSwissDate,
-  IdSchema,
-  type OperationOutput,
-} from '@randen/core';
+import { allergenLabel, formatSwissDate, IdSchema } from '@randen/core';
 import { Check } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { isNotFound, useQueryResult, useToday } from '../../app/hooks';
 import { NotFoundPage } from '../../app/NotFoundPage';
@@ -17,25 +11,26 @@ import { PrintButton } from '../../ui/PrintButton';
 import { DishPhoto } from '../../ui/DishPhoto';
 import { Notice } from '../../ui/Notice';
 import { PageHeader } from '../../ui/PageHeader';
+import type { PrintPdf } from '../../ui/print';
+import { cookBatches, cookPdfFileName, cookSubtitle, type RecipeCard } from './cook-card';
 import { recipesMessages } from './messages';
 import { asError, PortionStepper, useLast } from './shared';
 
 const t = recipesMessages.cook;
 
-type RecipeCard = OperationOutput<'recipes.card'>;
-
 interface CookViewProps {
   card: RecipeCard;
   onPortions: (portions: number) => void;
+  /** The PDF of the card, for the installed iOS app (ADR-0019). */
+  pdf: PrintPdf;
 }
 
 /** The recipe at the pass: large, scaled, with steps to tick off, and as a printed card. */
-function CookView({ card, onPortions }: CookViewProps) {
+function CookView({ card, onPortions, pdf }: CookViewProps) {
   const today = useToday();
   const [done, setDone] = useState<ReadonlySet<number>>(new Set());
   const component = card.kind === 'component';
-  const batches = Math.max(1, Math.round(card.portions / card.basePortions));
-  const amount = component ? t.forBatches(batches) : t.forPortions(card.portions);
+  const batches = cookBatches(card);
 
   function toggle(index: number) {
     setDone((current) => {
@@ -60,13 +55,7 @@ function CookView({ card, onPortions }: CookViewProps) {
           <h1 className="text-[2.25rem] leading-tight font-bold tracking-tight break-words hyphens-calm md:text-5xl print:text-3xl">
             {card.name}
           </h1>
-          <p className="mt-2 text-xl text-ink-muted print:text-base">
-            {component
-              ? [amount, card.yieldText === undefined ? undefined : t.gives(card.yieldText)]
-                  .filter(Boolean)
-                  .join(' · ')
-              : `${courseLabel(card.course)} · ${amount}`}
-          </p>
+          <p className="mt-2 text-xl text-ink-muted print:text-base">{cookSubtitle(card)}</p>
           <p className="hidden text-sm print:block">
             {t.printedFor(card.businessName, formatSwissDate(today))}
           </p>
@@ -124,7 +113,7 @@ function CookView({ card, onPortions }: CookViewProps) {
           size="large"
         />
         <span className="text-xl text-ink-muted">{component ? t.batches : t.portions}</span>
-        <PrintButton variant="secondary" className="ml-auto" label={t.print} />
+        <PrintButton variant="secondary" className="ml-auto" label={t.print} pdf={pdf} />
       </div>
 
       <div className="flex flex-col gap-8 lg:grid lg:grid-cols-5 lg:items-start lg:gap-10 print:block print:space-y-6">
@@ -217,6 +206,27 @@ export function RecipeCookPage() {
     { enabled: known },
   );
   const last = useLast(result.status === 'ready' ? result.data : undefined);
+  const today = useToday();
+
+  // The PDF of the card (ADR-0019), from the same query as the page and only for the portions
+  // asked for: while another number loads, the last card stays on screen but is not printed.
+  const current =
+    result.status === 'ready' &&
+    result.data.id === recipeId &&
+    result.data.portions === (portions ?? result.data.basePortions)
+      ? result.data
+      : undefined;
+  const pdf = useMemo((): PrintPdf => {
+    if (current === undefined) {
+      return { buildPdf: undefined, fileName: '' };
+    }
+    const input = { card: current, printedOn: today };
+    return {
+      buildPdf: () => import('./cook-pdf').then((module) => module.buildCookPdf(input)),
+      fileName: cookPdfFileName(current, today),
+      title: current.name,
+    };
+  }, [current, today]);
 
   function setPortions(next: number) {
     const search = new URLSearchParams(params);
@@ -243,5 +253,5 @@ export function RecipeCookPage() {
       />
     );
   }
-  return <CookView card={shown} onPortions={setPortions} />;
+  return <CookView card={shown} onPortions={setPortions} pdf={pdf} />;
 }

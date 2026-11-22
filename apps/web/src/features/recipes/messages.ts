@@ -300,5 +300,8 @@ export const recipesMessages = {
     forPortions: (count: number) =>
       count === 1 ? 'für 1 Portion' : `für ${String(count)} Portionen`,
     forBatches: (count: number) => (count === 1 ? '1 Ansatz' : `${String(count)} Ansätze`),
+    /** The head of the ingredients in the PDF of the card (ADR-0019). */
+    pdfQuantity: 'Menge',
+    pdfIngredient: 'Zutat',
   },
 } as const;
