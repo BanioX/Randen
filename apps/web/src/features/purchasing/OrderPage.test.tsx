@@ -1,7 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { paths } from '../../app/paths';
 import { renderApp, type AppView } from '../../app/test-helpers';
+import { readPdf } from '../../ui/pdf/test-helpers';
+import { pretendInstalledIphone } from '../../ui/test-helpers';
 import { OrderPage } from './OrderPage';
 import { purchasingMessages } from './messages';
 import { flourInSacks } from './testdata';
@@ -104,6 +106,48 @@ describe('OrderPage', { timeout: 20_000 }, () => {
       orderId,
     });
     expect(again.status).toBe('sent');
+  });
+
+  it('in the app installed on an iPhone, shares the saved order as a PDF, not while it changes', async () => {
+    const share = vi.fn((_data: ShareData) => Promise.resolve());
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    const undo = pretendInstalledIphone({ share, canShare: () => true });
+    try {
+      const view = await openOrder(draftOrder);
+      const button = await screen.findByRole('button', { name: t.text.print });
+      await waitFor(
+        () => {
+          expect(button.getAttribute('aria-busy')).toBeNull();
+        },
+        { timeout: 10_000 },
+      );
+
+      // A change that is not saved yet: the sheet would not match the order.
+      await view.user.click(screen.getByRole('button', { name: p.moreOf('Weissmehl') }));
+      expect((button as HTMLButtonElement).disabled).toBe(true);
+      await view.user.click(screen.getByRole('button', { name: t.discard }));
+      await waitFor(() => {
+        expect((button as HTMLButtonElement).disabled).toBe(false);
+      });
+
+      await view.user.click(button);
+      await waitFor(() => {
+        expect(share).toHaveBeenCalledTimes(1);
+      });
+      const file = share.mock.calls[0]?.[0].files?.[0];
+      expect(file?.name).toBe('bestellung-grosshandel-beispiel-2026-11-14.pdf');
+      expect(file?.type).toBe('application/pdf');
+      const { lines } = await readPdf(file ?? new Blob());
+      expect(lines).toContain('Bestellung an Grosshandel Beispiel');
+      expect(lines).toContain('2 Sack à 10 kg');
+      expect(lines).toContain('Weissmehl');
+      expect(lines).toContain(`${t.details.expectedOn}: Di, 17.11.`);
+      expect(screen.queryByText(/Für diese Seite folgt das PDF noch/)).toBeNull();
+      expect(print).not.toHaveBeenCalled();
+    } finally {
+      undo();
+      print.mockRestore();
+    }
   });
 
   it('copies the text to the clipboard', async () => {

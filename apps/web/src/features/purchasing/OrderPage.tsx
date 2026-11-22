@@ -13,7 +13,7 @@ import {
   type Unit,
 } from '@randen/core';
 import { Ban, Copy, PackageCheck, Send, Share2, Trash2, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import {
   errorText,
@@ -39,7 +39,7 @@ import { TextArea } from '../../ui/TextField';
 import { useToast } from '../../ui/Toast';
 import { ArticleAdder } from './ArticleAdder';
 import { purchasingMessages } from './messages';
-import { dayLabel, PackStepper, quantityLabel } from './shared';
+import { dayLabel, orderFileName, PackStepper, quantityLabel } from './shared';
 
 const t = purchasingMessages.order;
 
@@ -246,6 +246,13 @@ function OrderDetail({ detail, onLeaving }: OrderDetailProps) {
     draft.map((line) => lineValue(line.quantity ?? 0, line.pricePer1000)),
   );
   const dateOf = order.orderedOn ?? order.createdOn;
+
+  // The PDF of the sheet (ADR-0019), from the saved order like the printed sheet. Only the app
+  // installed on an iPhone or iPad builds it; a browser prints the page itself.
+  const buildPdf = useMemo(() => {
+    const input = { detail, printedOn: today };
+    return () => import('./order-pdf').then((pdf) => pdf.buildOrderPdf(input));
+  }, [detail, today]);
 
   function setQuantity(articleId: Id, quantity: number | null) {
     setDraft((current) =>
@@ -641,7 +648,17 @@ function OrderDetail({ detail, onLeaving }: OrderDetailProps) {
                     {t.text.share}
                   </Button>
                 ) : null}
-                <PrintButton variant="secondary" size="sm" disabled={dirty} label={t.text.print} />
+                <PrintButton
+                  variant="secondary"
+                  size="sm"
+                  disabled={dirty}
+                  label={t.text.print}
+                  pdf={{
+                    buildPdf,
+                    fileName: orderFileName(supplier.name, dateOf),
+                    title: t.print.title(supplier.name),
+                  }}
+                />
               </div>
             </Card>
           </Section>

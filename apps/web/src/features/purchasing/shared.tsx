@@ -55,6 +55,24 @@ export function quantityLabel(quantity: number, unit: Unit, packs?: Packs): stri
     : t.packs(packs.count, packs.label, formatQuantity(packs.size, unit));
 }
 
+/**
+ * The name of an order's PDF (ADR-0019): lowercase ASCII with the supplier and the day of the
+ * order, «bestellung-grosshandel-beispiel-2026-11-14.pdf». Umlauts take their two-letter forms.
+ */
+export function orderFileName(supplierName: string, day: LocalDate): string {
+  const slug = supplierName
+    .toLocaleLowerCase('de-CH')
+    .replace(/ä/g, 'ae')
+    .replace(/ö/g, 'oe')
+    .replace(/ü/g, 'ue')
+    .replace(/ß/g, 'ss')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return `bestellung-${slug === '' ? 'lieferant' : slug}-${day}.pdf`;
+}
+
 const STATUS_TONES: Record<OrderStatus, Tone> = {
   draft: 'neutral',
   sent: 'soon',
