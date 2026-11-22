@@ -1,12 +1,5 @@
-import {
-  formatPercent,
-  formatQuantity,
-  formatSwissDate,
-  rappen,
-  type LocalDate,
-  type MonthReport,
-  type YearMonth,
-} from '@randen/core';
+import { formatSwissDate, type LocalDate, type MonthReport, type YearMonth } from '@randen/core';
+import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { errorText, useMoney, useQueryResult, useToday } from '../../app/hooks';
 import { paths } from '../../app/paths';
@@ -15,17 +8,23 @@ import { DataTable, type DataTableColumn } from '../../ui/DataTable';
 import { Notice } from '../../ui/Notice';
 import { PageHeader } from '../../ui/PageHeader';
 import { Section } from '../../ui/Section';
-import { MonthSwitch, percentText } from './parts';
+import { MonthSwitch } from './parts';
 import { numbersMessages as t } from './messages';
-import { monthName, monthOf, parseMonth, shiftMonth } from './shared';
-
-type Money = ReturnType<typeof useMoney>;
+import {
+  monthReportFigures,
+  type DishLine,
+  type MonthReportFigures,
+  type Pair,
+} from './report-figures';
+import { monthOf, parseMonth, shiftMonth } from './shared';
 
 /**
  * The month report (docs/regeln.md H5, print): business and month, the cost of goods against the
  * revenue, the purchases against the budget, the write-offs in francs and kilograms, the count,
  * the stock, the break-even, the best and the weakest dishes, on white paper with hairlines. The
  * page on the screen has the month and the print button; the print has no navigation (AppShell).
+ * In the app installed on an iPhone or iPad the button shares the same report as a PDF
+ * (ADR-0019), built from the same figures (`report-figures.ts`).
  */
 export function MonthReportPage() {
   const today = useToday();
@@ -33,6 +32,23 @@ export function MonthReportPage() {
   const month = parseMonth(params.get('month'), monthOf(today));
   const result = useQueryResult('numbers.monthReport', { month });
   const money = useMoney();
+  const report = result.data;
+
+  // The PDF of the report (ADR-0019), from the same query as the page. Only the app installed on
+  // an iPhone or iPad builds it; a browser prints the page itself.
+  const buildPdf = useMemo(() => {
+    if (report === undefined) {
+      return undefined;
+    }
+    const input = { report, money, printedOn: today };
+    return () => import('./report-pdf').then((pdf) => pdf.buildMonthReportPdf(input));
+  }, [report, money, today]);
+  // Named after the month the data holds, so name and content agree while another month loads.
+  const pdfMonth = report?.month ?? month;
+  const pdf = useMemo(
+    () => ({ buildPdf, fileName: t.report.fileName(pdfMonth), title: t.report.title }),
+    [buildPdf, pdfMonth],
+  );
 
   const go = (next: YearMonth) => {
     setParams(
@@ -51,7 +67,7 @@ export function MonthReportPage() {
         <PageHeader
           title={t.report.title}
           back={{ to: paths.numbers(), label: t.report.back }}
-          actions={<PrintButton variant="secondary" label={t.report.print} />}
+          actions={<PrintButton variant="secondary" label={t.report.print} pdf={pdf} />}
         />
         <div className="mt-6">
           <MonthSwitch
@@ -64,8 +80,8 @@ export function MonthReportPage() {
       </div>
       {result.status === 'error' ? (
         <Notice tone="danger">{`${t.errorTitle} ${errorText(result.error)}`}</Notice>
-      ) : result.data === undefined ? null : (
-        <Report report={result.data} money={money} printedOn={today} />
+      ) : report === undefined ? null : (
+        <Report report={report} figures={monthReportFigures(report, money)} printedOn={today} />
       )}
     </>
   );
@@ -74,24 +90,19 @@ export function MonthReportPage() {
 /** `printedOn` is the day of printing (today), not the last day of the month the report covers. */
 function Report({
   report,
-  money,
+  figures,
   printedOn,
 }: {
   report: MonthReport;
-  money: Money;
+  figures: MonthReportFigures;
   printedOn: LocalDate;
 }) {
-  const { totals, budget, breakEven, waste, dishes, incomplete, meals } = report;
-  const foodCostText = totals.foodCostBps === undefined ? '–' : formatPercent(totals.foodCostBps);
-  const spent = budget.spentRappen;
-  const left = budget.remainingRappen;
+  const { dishes } = figures;
   return (
     <article className="mt-6 space-y-8 print:mt-0 print:space-y-6 print:text-black">
       <header className="hidden space-y-1 border-b border-line pb-3 print:block print:border-black">
         <p className="text-sm text-ink-muted print:text-black">{report.businessName}</p>
-        <h2 className="text-2xl font-semibold print:text-black">
-          {t.report.heading(monthName(report.month))}
-        </h2>
+        <h2 className="text-2xl font-semibold print:text-black">{figures.heading}</h2>
         <p className="text-sm text-ink-muted print:text-black">
           {t.report.printedOn(formatSwissDate(printedOn))}
         </p>
@@ -102,15 +113,7 @@ function Report({
         titleStyle="group"
         className="print:break-inside-avoid"
       >
-        <Pairs
-          rows={[
-            [t.report.rows.net, money.format(totals.netRevenueRappen)],
-            [t.report.rows.gross, money.format(totals.grossRevenueRappen)],
-            [t.report.rows.goods, money.format(totals.costOfGoodsRappen)],
-            [t.report.rows.foodCost, foodCostText],
-            [t.report.rows.target, percentText(report.targetFoodCostBps)],
-          ]}
-        />
+        <Pairs rows={figures.costs} />
       </Section>
 
       <Section
@@ -118,20 +121,7 @@ function Report({
         titleStyle="group"
         className="print:break-inside-avoid"
       >
-        <Pairs
-          rows={[
-            [
-              t.report.rows.budget,
-              budget.budgetRappen === undefined ? '–' : money.format(rappen(budget.budgetRappen)),
-            ],
-            [t.report.rows.purchases, money.format(spent)],
-            left === undefined
-              ? [t.report.rows.left, '–']
-              : left < 0
-                ? [t.report.rows.over, money.format(rappen(Math.abs(left)))]
-                : [t.report.rows.left, money.format(left)],
-          ]}
-        />
+        <Pairs rows={figures.budget} />
       </Section>
 
       <Section
@@ -142,19 +132,7 @@ function Report({
         <Table
           caption={t.report.sections.waste}
           hideCaption
-          rows={waste.byKind.map((row) => ({
-            key: row.kind,
-            kind: row.label,
-            weight:
-              [
-                row.grams > 0 ? formatQuantity(row.grams, 'g') : '',
-                row.millilitres > 0 ? formatQuantity(row.millilitres, 'ml') : '',
-                row.pieces > 0 ? formatQuantity(row.pieces, 'pcs') : '',
-              ]
-                .filter((part) => part !== '')
-                .join(' · ') || '–',
-            amount: money.format(row.valueRappen),
-          }))}
+          rows={figures.waste.rows}
           columns={[
             { key: 'kind', header: t.report.rows.kind, render: (row) => row.kind },
             {
@@ -171,13 +149,7 @@ function Report({
             },
           ]}
         />
-        <p className="mt-2 text-sm text-ink-muted print:text-black">
-          {`${t.report.rows.total}: ${money.format(waste.totalRappen)}${
-            waste.shareOfPurchasesBps === undefined
-              ? ''
-              : ` · ${formatPercent(waste.shareOfPurchasesBps, { digits: 2 })} der Einkäufe`
-          }`}
-        </p>
+        <p className="mt-2 text-sm text-ink-muted print:text-black">{figures.waste.total}</p>
       </Section>
 
       <Section
@@ -185,16 +157,7 @@ function Report({
         titleStyle="group"
         className="print:break-inside-avoid"
       >
-        <Pairs
-          rows={[
-            totals.countLossRappen > 0
-              ? [t.report.rows.lost, money.format(totals.countLossRappen)]
-              : [t.report.rows.lost, t.report.rows.none],
-            totals.countGainRappen > 0
-              ? [t.report.rows.gained, money.format(totals.countGainRappen)]
-              : [t.report.rows.gained, t.report.rows.none],
-          ]}
-        />
+        <Pairs rows={figures.count} />
       </Section>
 
       <Section
@@ -202,7 +165,7 @@ function Report({
         titleStyle="group"
         className="print:break-inside-avoid"
       >
-        <Pairs rows={[[t.report.rows.stock, money.format(report.stockValueEndRappen)]]} />
+        <Pairs rows={figures.stock} />
       </Section>
 
       <Section
@@ -210,37 +173,7 @@ function Report({
         titleStyle="group"
         className="print:break-inside-avoid"
       >
-        <Pairs
-          rows={[
-            [
-              t.report.rows.fixed,
-              breakEven.fixedCostsRappen === undefined
-                ? '–'
-                : money.format(breakEven.fixedCostsRappen),
-            ],
-            [
-              t.report.rows.contribution,
-              breakEven.contributionBps === undefined
-                ? '–'
-                : percentText(breakEven.contributionBps),
-            ],
-            [
-              t.report.rows.breakEven,
-              breakEven.breakEvenRappen === undefined
-                ? '–'
-                : money.format(breakEven.breakEvenRappen),
-            ],
-            breakEven.reached === true
-              ? [
-                  t.report.rows.reached,
-                  breakEven.reachedOn === undefined ? '' : formatSwissDate(breakEven.reachedOn),
-                ]
-              : [
-                  t.report.rows.missing,
-                  breakEven.neededRappen === undefined ? '–' : money.format(breakEven.neededRappen),
-                ],
-          ]}
-        />
+        <Pairs rows={figures.breakEven} />
       </Section>
 
       <Section
@@ -252,49 +185,21 @@ function Report({
           <p className="text-ink-muted print:text-black">{t.report.emptyDishes}</p>
         ) : (
           <div className="space-y-4">
-            <DishTable caption={t.report.rows.best} rows={dishes.best} money={money} />
+            <DishTable caption={t.report.rows.best} rows={dishes.best} />
             {dishes.weakest.length === 0 ? null : (
-              <DishTable caption={t.report.rows.weakest} rows={dishes.weakest} money={money} />
+              <DishTable caption={t.report.rows.weakest} rows={dishes.weakest} />
             )}
           </div>
         )}
       </Section>
 
-      {meals.servedMeals === 0 ? null : (
+      {figures.meals === undefined ? null : (
         <Section
           title={t.report.sections.meals}
           titleStyle="group"
           className="print:break-inside-avoid"
         >
-          <Pairs
-            rows={[
-              [t.report.rows.meals, String(meals.servedMeals)],
-              [
-                t.report.rows.perMeal,
-                meals.perMealRappen === undefined ? '–' : money.format(meals.perMealRappen),
-              ],
-              [
-                t.report.rows.targetPerMeal,
-                meals.targetPerMealRappen === undefined
-                  ? t.report.rows.notSet
-                  : money.format(meals.targetPerMealRappen),
-              ],
-              [
-                t.report.rows.plate,
-                `${formatQuantity(meals.plateReturnGrams, 'g')}${
-                  meals.plateReturnPerMealGrams === undefined
-                    ? ''
-                    : ` · ${formatQuantity(meals.plateReturnPerMealGrams, 'g')} je Mahlzeit`
-                }`,
-              ],
-              [
-                t.report.rows.plateValue,
-                meals.plateReturnValueRappen === undefined
-                  ? '–'
-                  : money.format(meals.plateReturnValueRappen),
-              ],
-            ]}
-          />
+          <Pairs rows={figures.meals} />
         </Section>
       )}
 
@@ -304,22 +209,9 @@ function Report({
         className="print:break-inside-avoid"
       >
         <ul className="space-y-1 text-sm print:text-black">
-          {incomplete.daysWithoutSales === 0 &&
-          incomplete.consumptionWithoutSalesRappen === 0 &&
-          incomplete.dishesWithoutCost === 0 ? (
-            <li>{t.report.gaps.none}</li>
-          ) : null}
-          {incomplete.daysWithoutSales > 0 ? (
-            <li>{t.report.gaps.sales(incomplete.daysWithoutSales)}</li>
-          ) : null}
-          {incomplete.consumptionWithoutSalesRappen > 0 ? (
-            <li>
-              {t.report.gaps.consumption(money.format(incomplete.consumptionWithoutSalesRappen))}
-            </li>
-          ) : null}
-          {incomplete.dishesWithoutCost > 0 ? (
-            <li>{t.report.gaps.dishes(incomplete.dishesWithoutCost)}</li>
-          ) : null}
+          {figures.gaps.map((gap) => (
+            <li key={gap}>{gap}</li>
+          ))}
         </ul>
       </Section>
     </article>
@@ -327,21 +219,18 @@ function Report({
 }
 
 /** Two columns, label and figure, with hairlines: the look of a printed account. */
-function Pairs({ rows }: { rows: readonly (readonly string[])[] }) {
+function Pairs({ rows }: { rows: readonly Pair[] }) {
   return (
     <table className="w-full border-collapse text-left text-[15px] print:text-black">
       <tbody>
-        {rows.map((row) => {
-          const [label = '', value = ''] = row;
-          return (
-            <tr key={label} className="border-b border-line print:border-black">
-              <th scope="row" className="py-2 pr-4 font-normal">
-                {label}
-              </th>
-              <td className="py-2 text-right font-semibold tabular-nums">{value}</td>
-            </tr>
-          );
-        })}
+        {rows.map(([label, value]) => (
+          <tr key={label} className="border-b border-line print:border-black">
+            <th scope="row" className="py-2 pr-4 font-normal">
+              {label}
+            </th>
+            <td className="py-2 text-right font-semibold tabular-nums">{value}</td>
+          </tr>
+        ))}
       </tbody>
     </table>
   );
@@ -369,41 +258,18 @@ function Table<Row extends { key: string }>({
   );
 }
 
-interface DishRow {
-  recipeId: string;
-  name: string;
-  portions: number;
-  contribution: string;
-  key: string;
-}
-
-function DishTable({
-  caption,
-  rows,
-  money,
-}: {
-  caption: string;
-  rows: MonthReport['dishes']['best'];
-  money: Money;
-}) {
-  const data: DishRow[] = rows.map((row) => ({
-    key: row.recipeId,
-    recipeId: row.recipeId,
-    name: row.name,
-    portions: row.portions,
-    contribution: money.format(row.contributionRappen),
-  }));
+function DishTable({ caption, rows }: { caption: string; rows: readonly DishLine[] }) {
   return (
     <Table
       caption={caption}
-      rows={data}
+      rows={rows}
       columns={[
         { key: 'dish', header: t.report.rows.dish, render: (row) => row.name },
         {
           key: 'portions',
           header: t.report.rows.portions,
           align: 'right',
-          render: (row) => String(row.portions),
+          render: (row) => row.portions,
         },
         {
           key: 'contribution',

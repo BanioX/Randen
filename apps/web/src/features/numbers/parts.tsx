@@ -15,12 +15,7 @@ import { ButtonLink } from '../../ui/Button';
 import { Notice } from '../../ui/Notice';
 import { ProgressBar, type ProgressTone } from '../../ui/charts';
 import { numbersMessages as t } from './messages';
-import { monthName } from './shared';
-
-/** A share in basis points in words: 3000 → «30 %», 3250 → «32.5 %». */
-export function percentText(bps: number): string {
-  return formatPercent(bps, { digits: bps % 100 === 0 ? 0 : 1 });
-}
+import { monthName, percentText } from './shared';
 
 /** A change against the period before, signed: «+12 % gegenüber der Vorperiode». */
 export function changeLabel(current: number, previous: number): string {

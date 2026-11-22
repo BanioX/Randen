@@ -20,9 +20,9 @@ import { PageHeader } from '../../ui/PageHeader';
 import { PercentField } from '../../ui/PercentField';
 import { Section } from '../../ui/Section';
 import { useToast } from '../../ui/Toast';
-import { BudgetProgress, MonthSwitch, percentText } from './parts';
+import { BudgetProgress, MonthSwitch } from './parts';
 import { numbersMessages as t } from './messages';
-import { monthName, monthOf, parseMonth, shiftMonth } from './shared';
+import { monthName, monthOf, parseMonth, percentText, shiftMonth } from './shared';
 
 type BudgetPage = OperationOutput<'budgets.get'>;
 

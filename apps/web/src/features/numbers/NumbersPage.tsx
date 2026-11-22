@@ -25,9 +25,17 @@ import { Section } from '../../ui/Section';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { KpiGrid, StatTile } from '../../ui/StatTile';
 import { BarChart } from '../../ui/charts';
-import { BudgetProgress, IncompleteNotices, changeLabel, percentText, pointsText } from './parts';
+import { BudgetProgress, IncompleteNotices, changeLabel, pointsText } from './parts';
 import { numbersMessages as t } from './messages';
-import { monthName, parsePeriod, periodRange, PERIODS, shortDay, type Period } from './shared';
+import {
+  monthName,
+  parsePeriod,
+  percentText,
+  periodRange,
+  PERIODS,
+  shortDay,
+  type Period,
+} from './shared';
 
 /**
  * «Zahlen», the overview (docs/regeln.md H5): the answer first, the dark card with the cost of

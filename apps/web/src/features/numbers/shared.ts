@@ -1,6 +1,7 @@
 import {
   addDays,
   addMonths,
+  formatPercent,
   localDate,
   YearMonthSchema,
   type LocalDate,
@@ -22,6 +23,11 @@ const MONTHS = [
   'November',
   'Dezember',
 ] as const;
+
+/** A share in basis points in words: 3000 → «30 %», 3250 → «32.5 %». */
+export function percentText(bps: number): string {
+  return formatPercent(bps, { digits: bps % 100 === 0 ? 0 : 1 });
+}
 
 /** «November 2026» for a month. */
 export function monthName(month: YearMonth): string {

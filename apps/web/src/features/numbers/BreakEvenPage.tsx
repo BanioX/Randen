@@ -15,8 +15,7 @@ import { KpiGrid, StatTile } from '../../ui/StatTile';
 import { ProgressBar, type ProgressTone } from '../../ui/charts';
 import { useToast } from '../../ui/Toast';
 import { numbersMessages as t } from './messages';
-import { percentText } from './parts';
-import { dayAndMonth, monthOf } from './shared';
+import { dayAndMonth, monthOf, percentText } from './shared';
 
 type BudgetRow = OperationOutput<'budgets.get'>['budget'];
 

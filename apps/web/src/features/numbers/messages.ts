@@ -278,6 +278,8 @@ export const numbersMessages = {
       plate: 'Tellerrücklauf',
       plateValue: 'Wert des Tellerrücklaufs',
       notSet: 'Ziel nicht gesetzt',
+      shareOfPurchases: (share: string) => `${share} der Einkäufe`,
+      perMealGrams: (grams: string) => `${grams} je Mahlzeit`,
     },
     emptyDishes: 'Noch keine Gerichte mit vollständigen Kosten verkauft.',
     noMeals: 'Keine Mahlzeiten gezählt.',
@@ -289,6 +291,8 @@ export const numbersMessages = {
       none: 'Keine Lücken.',
     },
     back: 'Zahlen',
+    /** The PDF of the report (ADR-0019), as the installed iOS app shares it: lowercase ASCII. */
+    fileName: (month: string) => `monatsbericht-${month}.pdf`,
   },
   /** Every change of the month: pointing at what it means. */
   change: {
