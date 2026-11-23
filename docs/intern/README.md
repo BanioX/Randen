@@ -2,6 +2,7 @@
 
 Was nicht Produkt-Doku ist, aber im privaten Repo liegen darf (CLAUDE.md, Arbeitsweise 5).
 
+- [`auftraege/ausbau-auftrag.md`](auftraege/ausbau-auftrag.md): Albans Auftrag vom 23.11.2026, Randen vom Küchenwerkzeug zum Betriebssystem des Gastrobetriebs auszubauen (Teil A, Arbeitspakete AP-0 bis AP-32, Folge-Prompt), im Wortlaut. Der Masterplan dazu entsteht in `ausbau.md`.
 - [`auftraege/modules.workflow.js.txt`](auftraege/modules.workflow.js.txt): die Aufträge, nach denen die Module gebaut werden (ein Auftrag pro Modul: Ziel, eigene Dateien, Operationen, Seiten, Abnahme). Es ist das Skript des Workflows, mit dem Claude die Module in eigenen Worktrees bauen lässt; als Text abgelegt, damit Lint und Format es in Ruhe lassen.
 - [`firmenname.md`](firmenname.md): Vorschläge für den Namen der Firma über Rettich und Randen, mit einer ersten Prüfung in Handelsregister und Adressen (keine rechtliche Freigabe).
 
