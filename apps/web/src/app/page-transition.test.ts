@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { markSwipeBack, targetPath, transitionKind, withPageTransitions } from './page-transition';
+import {
+  markSwipeBack,
+  takeSwipeArrival,
+  targetPath,
+  transitionKind,
+  withPageTransitions,
+} from './page-transition';
 
 describe('transitionKind', () => {
   it('cross-fades between the tabs', () => {
@@ -43,45 +49,28 @@ describe('withPageTransitions', () => {
     delete document.documentElement.dataset.transition;
     vi.unstubAllGlobals();
     Reflect.deleteProperty(document, 'startViewTransition');
+    window.sessionStorage.clear();
   });
 
   /** The router's own navigate stays reachable as `spy` after the wrapper replaces it. */
   function fakeRouter() {
-    const spy = vi.fn((to: unknown, options?: unknown) => Promise.resolve([to, options]));
+    const spy = vi.fn((_to: unknown, _options?: unknown) => Promise.resolve());
     return { spy, navigate: spy, subscribe: vi.fn(() => () => undefined) };
   }
 
+  /** A browser that animates (or not); its transitions run the update at once, like Chromium. */
   function allowMotion(reduce: boolean) {
-    Object.defineProperty(document, 'startViewTransition', {
-      configurable: true,
-      value: vi.fn(),
+    const start = vi.fn((update: () => Promise<void> | void) => {
+      const updateCallbackDone = Promise.resolve(update());
+      return { updateCallbackDone, finished: updateCallbackDone, ready: updateCallbackDone };
     });
+    Object.defineProperty(document, 'startViewTransition', { configurable: true, value: start });
     vi.stubGlobal(
       'matchMedia',
       vi.fn(() => ({ matches: reduce })),
     );
+    return start;
   }
-
-  it('asks the router for a view transition and marks its kind', async () => {
-    allowMotion(false);
-    const inner = fakeRouter();
-    const router = withPageTransitions(() => inner);
-    await router.navigate('/stock', { replace: false });
-    expect(inner.spy).toHaveBeenCalledWith('/stock', {
-      replace: false,
-      viewTransition: true,
-    });
-    expect(document.documentElement.dataset.transition).toBe('tab');
-  });
-
-  it('leaves the navigation as it is without motion', async () => {
-    allowMotion(true);
-    const inner = fakeRouter();
-    const router = withPageTransitions(() => inner);
-    await router.navigate('/stock/receive');
-    expect(inner.spy).toHaveBeenCalledWith('/stock/receive', undefined);
-    expect(document.documentElement.dataset.transition).toBeUndefined();
-  });
 
   /**
    * A window of its own for each test: the history listener of an earlier test would otherwise
@@ -94,7 +83,8 @@ describe('withPageTransitions', () => {
       document,
       history: window.history,
       location: window.location,
-      matchMedia: window.matchMedia.bind(window),
+      sessionStorage: window.sessionStorage,
+      matchMedia: (query: string) => window.matchMedia(query),
     }) as unknown as Window;
     const step = (to: number) => {
       events.dispatchEvent(new PopStateEvent('popstate', { state: { idx: to } }));
@@ -102,38 +92,67 @@ describe('withPageTransitions', () => {
     return { win, step };
   }
 
-  it('changes the page without a second movement after a step the system made', () => {
-    // The edge swipe of iOS, or the back button of the browser, moved on screen already.
-    allowMotion(false);
-    const { win, step } = ownWindow(3);
-    withPageTransitions(() => fakeRouter(), win);
-    step(2);
-    expect(document.documentElement.dataset.transition).toBe('none');
-    step(3);
-    expect(document.documentElement.dataset.transition).toBe('none');
+  it('starts the transition itself and lets the router render inside it at once', async () => {
+    const start = allowMotion(false);
+    const inner = fakeRouter();
+    const router = withPageTransitions(() => inner);
+    await router.navigate('/stock', { replace: false });
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(inner.spy).toHaveBeenCalledWith('/stock', { replace: false, flushSync: true });
+    expect(document.documentElement.dataset.transition).toBe('tab');
   });
 
-  it('keeps the movement of a step back or forward that Randen makes itself', async () => {
+  it('never asks the router for a view transition, so it never replays one on a step back', async () => {
+    // The router remembers every way it animated and replays it when the history steps back;
+    // on the iPhone that showed the old page once more after the back swipe (L-25).
     allowMotion(false);
+    const inner = fakeRouter();
+    const router = withPageTransitions(() => inner);
+    await router.navigate('/stock/receive', { viewTransition: true });
+    for (const call of inner.spy.mock.calls) {
+      expect(call[1]).not.toHaveProperty('viewTransition');
+    }
+  });
+
+  it('forgets the movements an older version asked the router to replay', () => {
+    window.sessionStorage.setItem('remix-router-transitions', '{"/":["/stock"]}');
+    withPageTransitions(() => fakeRouter());
+    expect(window.sessionStorage.getItem('remix-router-transitions')).toBeNull();
+  });
+
+  it('leaves a step in the history to the router, without a movement', async () => {
+    const start = allowMotion(false);
     const { win, step } = ownWindow(3);
-    const router = withPageTransitions(() => fakeRouter(), win);
+    const inner = fakeRouter();
+    const router = withPageTransitions(() => inner, win);
+    document.documentElement.dataset.transition = 'forward';
     await router.navigate(-1);
+    expect(inner.spy).toHaveBeenCalledWith(-1, undefined);
     step(2);
-    expect(document.documentElement.dataset.transition).toBe('back');
-    await router.navigate(1);
-    step(3);
-    expect(document.documentElement.dataset.transition).toBe('forward');
-    // The next step comes from the system again.
-    step(2);
-    expect(document.documentElement.dataset.transition).toBe('none');
+    expect(start).not.toHaveBeenCalled();
+    expect(document.documentElement.dataset.transition).toBeUndefined();
   });
 
-  it('lets the page behind slide in after the edge swipe of Randen', () => {
+  it('leaves the navigation as it is without motion', async () => {
+    const start = allowMotion(true);
+    const inner = fakeRouter();
+    const router = withPageTransitions(() => inner);
+    await router.navigate('/stock/receive');
+    expect(start).not.toHaveBeenCalled();
+    expect(inner.spy).toHaveBeenCalledWith('/stock/receive', undefined);
+    expect(document.documentElement.dataset.transition).toBeUndefined();
+  });
+
+  it('lets the page behind slide in once after the edge swipe of Randen', () => {
     allowMotion(false);
     const { win, step } = ownWindow(3);
     withPageTransitions(() => fakeRouter(), win);
     markSwipeBack();
     step(2);
-    expect(document.documentElement.dataset.transition).toBe('swipe');
+    expect(takeSwipeArrival()).toBe(true);
+    expect(takeSwipeArrival()).toBe(false);
+    // A step the system made: nothing slides.
+    step(1);
+    expect(takeSwipeArrival()).toBe(false);
   });
 });

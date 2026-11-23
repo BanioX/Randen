@@ -219,8 +219,10 @@
 
 /* Page transitions (after Rettich ADR-0088): deeper pages push in from the right and go back to the
    right, the main areas cross-fade, as on iOS. `<html data-transition>` is set by
-   app/page-transition.ts. The navigation and the status strip keep their place. «Bewegung
-   reduzieren» turns all of it off. */
+   app/page-transition.ts for the navigations Randen starts itself. A step in the history (the back
+   swipe of iOS, the back button of the browser) never animates here: the system has moved the page
+   already (ADR-0021). The navigation and the status strip keep their place. «Bewegung reduzieren»
+   turns all of it off. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 320ms;
@@ -245,27 +247,9 @@ html[data-transition='back']::view-transition-old(root) {
 html[data-transition='back']::view-transition-new(root) {
   animation-name: page-in-left;
 }
-/* After a swipe from the edge the old page is already gone; the page behind only slides in. */
-html[data-transition='swipe']::view-transition-old(root) {
-  animation: none;
-  opacity: 0;
-}
-html[data-transition='swipe']::view-transition-new(root) {
-  animation-name: page-in-left;
-  mix-blend-mode: normal;
-}
 html[data-transition='tab']::view-transition-old(root),
 html[data-transition='tab']::view-transition-new(root) {
   animation-duration: 160ms;
-}
-/* A step the system made (the edge swipe of iOS, the back button of the browser) has already moved
-   on screen; the page changes without a second movement (ADR-0021). */
-html[data-transition='none']::view-transition-old(root) {
-  animation: none;
-  opacity: 0;
-}
-html[data-transition='none']::view-transition-new(root) {
-  animation: none;
 }
 @keyframes page-in-right {
   from {

@@ -66,7 +66,7 @@ Ein zehnter Fund (Mitternacht im Rahmen) ist derselbe Fehler wie F-27.
 | Nr. | Fehler | Stand |
 | --- | --- | --- |
 | G-01 | «Drucken» tut in der installierten App auf iPhone und iPad nichts. Ursache ist ein Fehler von Apple seit iOS 27 (WebKit-Bug 327504): `window.print()` bleibt dort stumm, im Safari-Tab druckt dieselbe Seite. Betroffen sind alle 13 Druckknöpfe (Alban, 16.11.2026) | behoben (23.11.2026, ADR-0019): Alle elf Druckseiten geben ihr PDF ins Teilen-Menü, von dort «Drucken» oder «In Dateien sichern»; seit 17.11.2026 ist kein Knopf mehr stumm. Noch auf einem echten iPhone zu bestätigen |
-| G-02 | Zurückwischen ruckelt: Nach der Zurück-Geste von iOS erschien die alte Seite kurz wieder und glitt ein zweites Mal hinaus (Alban, 17.11.2026, Bildschirmaufnahme) | behoben (17.11.2026, ADR-0021): Ein Schritt des Systems wechselt die Seite ohne zweite Bewegung. Noch auf dem iPhone zu bestätigen |
+| G-02 | Zurückwischen ruckelt: Nach der Zurück-Geste von iOS erschien die alte Seite kurz wieder und glitt ein zweites Mal hinaus (Alban, 17.11.2026, Bildschirmaufnahme) | behoben (23.11.2026, ADR-0021 mit Nachtrag): Am 17.11. verschwand die zweite Bewegung, aber Alban sah am 23.11. die alte Seite nach der Geste noch einmal kurz aufblitzen. Ursache war die View Transition, die React Router beim Schritt zurück nachspielte. Jetzt hat ein Schritt im Verlauf gar keine View Transition mehr. Noch auf dem iPhone zu bestätigen |
 
 ## Noch nicht geprüft
 

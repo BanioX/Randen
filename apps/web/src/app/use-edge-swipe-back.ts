@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, type RefObject } from 'react';
 import { useLocation } from 'react-router';
 import { canStart, historyIndex, isStandalone, onRelease, whileMoving } from './edge-swipe';
-import { isTabRoot, markSwipeBack } from './page-transition';
+import { isTabRoot, markSwipeBack, takeSwipeArrival } from './page-transition';
 
 const SETTLE_MS = 180;
 const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
@@ -28,10 +28,23 @@ function place(element: HTMLElement | null, dx: number, animate: boolean) {
 export function useEdgeSwipeBack(page: RefObject<HTMLElement | null>): void {
   const { key, pathname } = useLocation();
 
-  // A new page starts in place, before the browser takes its picture for the transition.
+  // A new page starts in place. After Randen's own swipe the page behind slides in, as on iOS; a
+  // step of the system (the back swipe of iOS) has moved on screen already and stays still.
   useLayoutEffect(() => {
-    place(page.current, 0, false);
-    page.current?.style.removeProperty('transition');
+    const element = page.current;
+    place(element, 0, false);
+    element?.style.removeProperty('transition');
+    // jsdom and old browsers have no Web Animations: the page then simply stands.
+    const canSlide = element !== null && typeof (element.animate as unknown) === 'function';
+    if (takeSwipeArrival() && canSlide && !reduceMotion()) {
+      element.animate(
+        [
+          { transform: 'translateX(-30%)', filter: 'brightness(0.92)' },
+          { transform: 'none', filter: 'none' },
+        ],
+        { duration: 320, easing: EASE },
+      );
+    }
   }, [key, page]);
 
   useEffect(() => {
