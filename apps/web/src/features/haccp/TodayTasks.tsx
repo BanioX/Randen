@@ -46,17 +46,21 @@ export function TodayTasks({ tasks }: { tasks: TodayTask[] }) {
     <GroupedList label={t.today.tasks}>
       {tasks.map((task) => (
         <GroupedListItem key={task.taskId} inset="check">
-          <Checkbox
-            label={task.name}
-            description={
-              task.done && task.doneAt !== undefined && task.doneByName !== undefined
-                ? t.today.doneBy(clockText(task.doneAt), task.doneByName)
-                : (task.areaName ?? t.frequencies[task.frequency])
-            }
-            checked={task.done}
-            disabled={busy === task.taskId}
-            onChange={(checked) => void tick(task, checked)}
-          />
+          {/* The box stands 16 px inside the group, where the hairline above the text begins,
+              and away from the edge, where iOS takes a touch for its back swipe. */}
+          <div className="px-4">
+            <Checkbox
+              label={task.name}
+              description={
+                task.done && task.doneAt !== undefined && task.doneByName !== undefined
+                  ? t.today.doneBy(clockText(task.doneAt), task.doneByName)
+                  : (task.areaName ?? t.frequencies[task.frequency])
+              }
+              checked={task.done}
+              disabled={busy === task.taskId}
+              onChange={(checked) => void tick(task, checked)}
+            />
+          </div>
         </GroupedListItem>
       ))}
     </GroupedList>

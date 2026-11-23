@@ -80,7 +80,8 @@ export function Checkbox({
             {checked ? <Check size={16} strokeWidth={3} /> : null}
           </span>
         </span>
-        <div className="min-w-0">
+        {/* The text fills the row, so a tap anywhere on it ticks the box. */}
+        <div className="min-w-0 flex-1">
           <label
             htmlFor={inputId}
             className={`block ${disabled ? 'cursor-not-allowed text-ink-muted' : 'cursor-pointer'}`}
