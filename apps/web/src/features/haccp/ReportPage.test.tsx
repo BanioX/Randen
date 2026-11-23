@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../../app/test-helpers';
 import { paths } from '../../app/paths';
 import { writeDetailed } from '../../app/view';
-import { fileMessages } from '../../ui/messages.files';
 import { readPdf } from '../../ui/pdf/test-helpers';
 import { pretendInstalledIphone } from '../../ui/test-helpers';
 import { ReportPage } from './ReportPage';
@@ -116,7 +115,8 @@ describe('ReportPage', () => {
       expect(lines).toContain(t.report.title);
       expect(lines).toContain(t.report.period('09.11.2026', '15.11.2026'));
       expect(lines).toContain('Tür war offen.');
-      expect(screen.queryByText(fileMessages.print.pending)).toBeNull();
+      // No notice: the PDF went to the share sheet.
+      expect(screen.queryByRole('dialog')).toBeNull();
       expect(print).not.toHaveBeenCalled();
     } finally {
       undo();

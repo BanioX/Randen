@@ -152,7 +152,7 @@ Jede Seite von Randen folgt einem von fünf Mustern. Wer eine Seite baut, wählt
 2. Jedes Diagramm hat einen Titel, der die Aussage nennt, und eine Zusammenfassung in Worten (`summary`).
 3. Zeiträume mit `SegmentedControl` («7 Tage», «30 Tage», «Monat»), in der Adresse gehalten.
 4. Unvollständige Grundlagen stehen dabei («3 Gerichte ohne Preis»), nie eine schöne Zahl auf lückenhaften Daten (ADR-0008).
-5. Drucken nur über `PrintButton` oder `usePrintAction`, nie `window.print()` direkt (ADR-0019). Im Browser öffnet der Knopf den Druckdialog mit den `print:`-Klassen: ohne Navigation, schwarz auf weiss, mit Betrieb und Datum. In der installierten App auf iPhone und iPad gibt er das PDF der Seite ins Teilen-Menü; das PDF entsteht mit dem Kit aus `ui/pdf/` und liest dieselbe Abfrage wie die Seite (`pdf={{ buildPdf, fileName }}`). Eine Seite ohne PDF steht in TD-56.
+5. Drucken nur über `PrintButton` oder `usePrintAction`, nie `window.print()` direkt (ADR-0019). Im Browser öffnet der Knopf den Druckdialog mit den `print:`-Klassen: ohne Navigation, schwarz auf weiss, mit Betrieb und Datum. In der installierten App auf iPhone und iPad gibt er das PDF der Seite ins Teilen-Menü; das PDF entsteht mit dem Kit aus `ui/pdf/` und liest dieselbe Abfrage wie die Seite (`pdf={{ buildPdf, fileName }}`). `pdf` ist Pflicht: Eine Seite druckt auf jedem Gerät oder hat keinen Druckknopf.
 
 ### H6. Immer
 

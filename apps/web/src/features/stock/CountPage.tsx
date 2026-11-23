@@ -115,13 +115,15 @@ export function CountPage() {
   // page itself.
   const businessName = business.name;
   const day = countedOn ?? today;
+  // While another area loads, the sheet of the area before stays on screen, never in the PDF.
+  const fresh = result.stale === true ? undefined : result.data;
   const buildPdf = useMemo(() => {
-    if (sheet === undefined) {
+    if (fresh === undefined) {
       return undefined;
     }
-    const input = { businessName, day, sheet, printedOn: today };
+    const input = { businessName, day, sheet: fresh, printedOn: today };
     return () => import('./count-pdf').then((pdf) => pdf.buildCountSheetPdf(input));
-  }, [sheet, businessName, day, today]);
+  }, [fresh, businessName, day, today]);
   const pdf = {
     buildPdf,
     fileName: countSheetFileName(day, areas.find((area) => area.id === areaId)?.name),

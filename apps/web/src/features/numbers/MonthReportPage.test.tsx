@@ -1,7 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../../app/test-helpers';
-import { fileMessages } from '../../ui/messages.files';
 import { readPdf } from '../../ui/pdf/test-helpers';
 import { pretendInstalledIphone } from '../../ui/test-helpers';
 import { MonthReportPage } from './MonthReportPage';
@@ -55,7 +54,8 @@ describe('Monatsbericht', () => {
       const { lines } = await readPdf(file ?? new Blob());
       expect(lines).toContain('Monatsbericht November 2026');
       expect(lines).toContain('CHF 537.00');
-      expect(screen.queryByText(fileMessages.print.pending)).toBeNull();
+      // No notice: the PDF went to the share sheet.
+      expect(screen.queryByRole('dialog')).toBeNull();
       expect(print).not.toHaveBeenCalled();
     } finally {
       undo();

@@ -139,8 +139,10 @@ describe('the week of the plan as a PDF', () => {
 
   it('names the file after the year and number of the week', () => {
     expect(planFileName(localDate('2026-11-09'), 46)).toBe('menueplan-2026-kw46.pdf');
-    // The first week of 2027 begins in December 2026: its year is the one of its Thursday.
+    // A week belongs to the year of its Thursday. KW 53 of 2026 runs from 28.12.2026 to
+    // 3.1.2027; KW 1 of 2026 begins on Monday 29.12.2025, in the year before.
     expect(planFileName(localDate('2026-12-28'), 53)).toBe('menueplan-2026-kw53.pdf');
     expect(planFileName(localDate('2027-01-04'), 1)).toBe('menueplan-2027-kw01.pdf');
+    expect(planFileName(localDate('2025-12-29'), 1)).toBe('menueplan-2026-kw01.pdf');
   });
 });

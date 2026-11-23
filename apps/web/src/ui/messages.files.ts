@@ -11,10 +11,6 @@ export const fileMessages = {
     fromAddress:
       'Tippe auf «Drucken» und wähle im Teilen-Menü «Drucken» oder «In Dateien sichern».',
     sheetTitle: 'Drucken in der installierten App',
-    pending:
-      'Auf iPhone und iPad druckt die installierte App über ein PDF, das du im Teilen-Menü druckst oder in Dateien sicherst. Für diese Seite folgt das PDF noch.',
-    pendingToday:
-      'Bis dahin hilft ein Bildschirmfoto: Du druckst es aus der App Fotos. Die Speisekarte für Gäste gibt es schon als PDF.',
     /** The PDF could not be built from the page's data; «Noch einmal» builds it again. */
     buildFailed:
       'Das PDF liess sich nicht vorbereiten. Tippe auf «Noch einmal», dann erstellt Randen es neu. Geht es wieder nicht, schliesse Randen ganz und öffne es neu.',

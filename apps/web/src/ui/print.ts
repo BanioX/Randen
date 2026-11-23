@@ -8,7 +8,7 @@ import { isInstalledIos, shareOrDownload } from './share-file';
  * the finished file to the share sheet, which offers «Drucken» and «In Dateien sichern».
  */
 
-/** The PDF of a page. A page without one yet leaves it out. */
+/** The PDF of a page. Every print button has one (TD-56 closed): no page prints without it. */
 export interface PrintPdf {
   /**
    * Builds the PDF from the page's data, or `undefined` while the data loads. Keep it stable
@@ -21,10 +21,10 @@ export interface PrintPdf {
 }
 
 /**
- * `pending`: this page has no PDF yet. `buildFailed`: the PDF could not be prepared; `retry`
- * builds it again. `failed`: the finished PDF could be neither shared nor saved.
+ * `buildFailed`: the PDF could not be prepared; `retry` builds it again. `failed`: the finished
+ * PDF could be neither shared nor saved.
  */
-export type PrintNotice = 'pending' | 'buildFailed' | 'failed';
+export type PrintNotice = 'buildFailed' | 'failed';
 
 export interface PrintAction {
   /** How this device prints: the print dialog, or a PDF through the share sheet. */
@@ -33,8 +33,7 @@ export interface PrintAction {
   print: () => void;
   /**
    * A print the address asked for (`?drucken=1`): the dialog at once in a browser. In the
-   * installed iOS app the share sheet needs a tap: the page asks for it; a page without a PDF
-   * yet shows its notice.
+   * installed iOS app the share sheet needs a tap: the page asks for it.
    */
   printFromAddress: () => void;
   /** The PDF is being built or handed out: the button turns and takes no second tap. */
@@ -48,25 +47,26 @@ export interface PrintAction {
 
 interface Built {
   build: () => Promise<Blob>;
+  /** The name it was built for: a new name (another period, another area) builds again. */
+  fileName: string;
   /** Which try this is: a retry builds again from the same data. */
   attempt: number;
   file: File | null;
 }
 
-export function usePrintAction(pdf?: PrintPdf): PrintAction {
+export function usePrintAction(pdf: PrintPdf): PrintAction {
   const [installedIos] = useState(() => isInstalledIos());
   const [built, setBuilt] = useState<Built | null>(null);
   const [sharing, setSharing] = useState(false);
   const [notice, setNotice] = useState<PrintNotice | null>(null);
   const [attempt, setAttempt] = useState(0);
 
-  const build = installedIos ? pdf?.buildPdf : undefined;
-  const fileName = pdf?.fileName;
-  const title = pdf?.title;
+  const build = installedIos ? pdf.buildPdf : undefined;
+  const { fileName, title } = pdf;
 
   // Built while the page is open, so the file is ready before the tap (transient activation).
   useEffect(() => {
-    if (build === undefined || fileName === undefined) {
+    if (build === undefined) {
       return;
     }
     const state = { cancelled: false };
@@ -74,12 +74,12 @@ export function usePrintAction(pdf?: PrintPdf): PrintAction {
       (blob) => {
         if (!state.cancelled) {
           const file = new File([blob], fileName, { type: 'application/pdf' });
-          setBuilt({ build, attempt, file });
+          setBuilt({ build, fileName, attempt, file });
         }
       },
       () => {
         if (!state.cancelled) {
-          setBuilt({ build, attempt, file: null });
+          setBuilt({ build, fileName, attempt, file: null });
         }
       },
     );
@@ -88,20 +88,21 @@ export function usePrintAction(pdf?: PrintPdf): PrintAction {
     };
   }, [build, fileName, attempt]);
 
-  // A PDF built from older data, or a failure before the retry, does not count.
+  // A PDF built from older data or for another name, or a failure before the retry, does not
+  // count.
   const current =
-    built !== null && built.build === build && built.attempt === attempt ? built : null;
+    built !== null &&
+    built.build === build &&
+    built.fileName === fileName &&
+    built.attempt === attempt
+      ? built
+      : null;
   const file = current?.file ?? null;
   const buildFailed = current !== null && current.file === null;
-  const hasPdf = pdf !== undefined;
 
   const print = useCallback(() => {
     if (!installedIos) {
       window.print();
-      return;
-    }
-    if (!hasPdf) {
-      setNotice('pending');
       return;
     }
     if (buildFailed) {
@@ -118,16 +119,13 @@ export function usePrintAction(pdf?: PrintPdf): PrintAction {
         setNotice('failed');
       }
     });
-  }, [installedIos, hasPdf, buildFailed, file, sharing, title]);
+  }, [installedIos, buildFailed, file, sharing, title]);
 
   const printFromAddress = useCallback(() => {
     if (!installedIos) {
       window.print();
-    } else if (!hasPdf) {
-      // The person asked to print on the page before: say why nothing prints, never stay silent.
-      setNotice('pending');
     }
-  }, [installedIos, hasPdf]);
+  }, [installedIos]);
 
   const dismiss = useCallback(() => {
     setNotice(null);
@@ -142,7 +140,7 @@ export function usePrintAction(pdf?: PrintPdf): PrintAction {
     mode: installedIos ? 'share' : 'dialog',
     print,
     printFromAddress,
-    busy: installedIos && hasPdf && !buildFailed && (file === null || sharing),
+    busy: installedIos && !buildFailed && (file === null || sharing),
     notice,
     dismiss,
     retry,

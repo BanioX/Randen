@@ -115,7 +115,7 @@ Eine weisse Rande mit rosa Schulter und drei Blättern auf Rotwein `#6D1F2F` (`a
 
 Im Browser drucken Berichte, Bestellungen, Rezeptkarten und Speisekarten über den Druckdialog (`@media print`, `print:`-Klassen): ohne Navigation, schwarz auf weiss, mit Betrieb und Datum, Tabellen mit Haarlinien. In der installierten App auf iPhone und iPad öffnet sich kein Druckdialog (ADR-0019). Dort baut die Seite ihr PDF auf dem Gerät und gibt es ins Teilen-Menü («Drucken», «In Dateien sichern»). Jeder Druckknopf ist `PrintButton`.
 
-Das PDF entsteht mit dem Kit `apps/web/src/ui/pdf/` in den hellen Werten dieses Dokuments (`PDF_COLOR`, `PDF_SERIES`): A4 hoch, Ränder 18 mm, Helvetica, kleine Überschrift in Rotwein und Versalien, Titel in Traube, eine Linie in Rotwein darunter, Fusszeile mit Seitenzahl und Druckdatum. Es bleibt hell, auch im Dunkelmodus, weil es für Papier ist. Bisher hat die Speisekarte für Gäste ein PDF; die übrigen Seiten sagen in der installierten App, dass ihr PDF folgt (TD-56).
+Das PDF entsteht mit dem Kit `apps/web/src/ui/pdf/` in den hellen Werten dieses Dokuments (`PDF_COLOR`, `PDF_SERIES`): A4 hoch, Ränder 18 mm, Helvetica, kleine Überschrift in Rotwein und Versalien, Titel in Traube, eine Linie in Rotwein darunter, Fusszeile mit Seitenzahl und Druckdatum. Es bleibt hell, auch im Dunkelmodus, weil es für Papier ist. Jede Druckseite hat ein PDF. Das Etikett ist 80 mm breit und so hoch wie sein Text, mit schwarzem Rahmen; die Allergenmatrix stellt die vierzehn Allergene gedreht in den Kopf, damit sie auf A4 hoch passt. «Enthält» ist ein voller Punkt, «Spuren» ein Ring, auch schwarz-weiss lesbar.
 
 ## Gemeinsam mit Rettich
 

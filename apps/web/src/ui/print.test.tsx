@@ -60,9 +60,10 @@ describe('PrintButton in a browser', () => {
     expect(buildPdf).not.toHaveBeenCalled();
   });
 
-  it('prints a page without a PDF the same way', async () => {
+  it('prints a page whose PDF data still loads the same way, without waiting', async () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
-    render(<PrintButton label="Drucken" />);
+    render(<PrintButton label="Drucken" pdf={{ buildPdf: undefined, fileName: 'karte.pdf' }} />);
+    expect(button().getAttribute('aria-busy')).toBeNull();
     await userEvent.click(button());
     expect(print).toHaveBeenCalledTimes(1);
   });
@@ -164,21 +165,33 @@ describe('PrintButton in the app installed on an iPhone', () => {
     expect(buildPdf).toHaveBeenCalledTimes(1);
   });
 
-  it('on a page without a PDF yet, says that it follows and what works today', async () => {
+  it('builds again for another file name, and never shares the file of the name before', async () => {
+    // The same builder, a new name: the period or the area changed, the data is still loading.
     const share = installedIphone(() => Promise.resolve());
-    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
-    render(<PrintButton label="Drucken" />);
-    expect(button().getAttribute('aria-busy')).toBeNull();
-    await userEvent.click(button());
-    const dialog = await screen.findByRole('dialog', { name: t.sheetTitle });
-    expect(within(dialog).getByText(t.pending)).toBeTruthy();
-    expect(within(dialog).getByText(t.pendingToday)).toBeTruthy();
-    await userEvent.click(within(dialog).getByRole('button', { name: t.close }));
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).toBeNull();
+    let release: (blob: Blob) => void = () => undefined;
+    let calls = 0;
+    const buildPdf = vi.fn(() => {
+      calls += 1;
+      return calls === 1
+        ? Promise.resolve(new Blob(['eins']))
+        : new Promise<Blob>((resolve) => {
+            release = resolve;
+          });
     });
-    expect(print).not.toHaveBeenCalled();
+    const { rerender } = render(
+      <PrintButton label="Drucken" pdf={{ buildPdf, fileName: 'journal-7.pdf' }} />,
+    );
+    await ready();
+    rerender(<PrintButton label="Drucken" pdf={{ buildPdf, fileName: 'journal-30.pdf' }} />);
+    expect(button().getAttribute('aria-busy')).toBe('true');
+    await userEvent.click(button());
     expect(share).not.toHaveBeenCalled();
+    release(new Blob(['zwei']));
+    await ready();
+    await userEvent.click(button());
+    const shared = (share.mock.calls[0] as [ShareData])[0].files?.[0];
+    expect(shared?.name).toBe('journal-30.pdf');
+    expect(await shared?.text()).toBe('zwei');
   });
 
   it('builds again when the data changes, and never shares an older PDF', async () => {
@@ -223,22 +236,6 @@ describe('a print the address asks for', () => {
     render(<FromAddress pdf={{ buildPdf: pdfBlob, fileName: 'karte.pdf' }} />);
     expect(print).toHaveBeenCalledTimes(1);
     expect(screen.getByText('dialog')).toBeTruthy();
-  });
-
-  it('says at once that a page without a PDF cannot print in the installed app', async () => {
-    installedIphone(() => Promise.resolve());
-    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
-    function NoPdf() {
-      const action = usePrintAction();
-      const { printFromAddress } = action;
-      useEffect(() => {
-        printFromAddress();
-      }, [printFromAddress]);
-      return <p>{action.notice}</p>;
-    }
-    render(<NoPdf />);
-    expect(await screen.findByText('pending')).toBeTruthy();
-    expect(print).not.toHaveBeenCalled();
   });
 
   it('waits for a tap in the installed app, where the share sheet needs one', () => {

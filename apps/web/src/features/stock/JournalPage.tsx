@@ -8,7 +8,7 @@ import {
 } from '@randen/core';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
-import { useBusiness, useMoney, useQuery, useToday } from '../../app/hooks';
+import { useBusiness, useMoney, useQueryResult, useToday } from '../../app/hooks';
 import { paths } from '../../app/paths';
 import { PrintButton } from '../../ui/PrintButton';
 import { ChoiceChips } from '../../ui/ChoiceChips';
@@ -50,15 +50,20 @@ export function JournalPage() {
   const period = PERIODS.find((each) => each === params.get('period')) ?? '7';
   const type = TYPES.find((each) => each === params.get('type'));
   const from = periodStart(period, today);
-  const data = useKept(
-    useQuery('stock.journal', { from, to: today, ...(type === undefined ? {} : { type }) }),
-  );
+  const result = useQueryResult('stock.journal', {
+    from,
+    to: today,
+    ...(type === undefined ? {} : { type }),
+  });
+  const data = useKept(result.data);
+  // While another period or type loads, the movements before stay on screen, never in the PDF.
+  const fresh = result.stale === true ? undefined : result.data;
 
   // The PDF for the app installed on an iPhone or iPad (ADR-0019), from the same query, period
   // and type as the page. A browser prints the page itself.
   const businessName = business.name;
   const buildPdf = useMemo(() => {
-    if (data === undefined) {
+    if (fresh === undefined) {
       return undefined;
     }
     const input = {
@@ -66,12 +71,12 @@ export function JournalPage() {
       from,
       to: today,
       type,
-      journal: data,
+      journal: fresh,
       money,
       printedOn: today,
     };
     return () => import('./journal-pdf').then((pdf) => pdf.buildJournalPdf(input));
-  }, [data, businessName, from, today, type, money]);
+  }, [fresh, businessName, from, today, type, money]);
   const pdf = {
     buildPdf,
     fileName: journalFileName(

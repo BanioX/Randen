@@ -49,7 +49,9 @@ export function MenuAllergensPage() {
   const today = useToday();
 
   // The PDF of the list (ADR-0019), from the same query as the page; undefined while it loads.
-  const current = result.status === 'ready' ? result.data : undefined;
+  // The query keeps the list of the card before while the next one loads: only this card counts.
+  const current =
+    result.status === 'ready' && result.data.card.id === cardId ? result.data : undefined;
   const pdf = useMemo((): PrintPdf => {
     if (current === undefined) {
       return { buildPdf: undefined, fileName: '' };

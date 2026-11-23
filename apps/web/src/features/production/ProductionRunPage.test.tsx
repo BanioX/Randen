@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { paths } from '../../app/paths';
 import { renderApp } from '../../app/test-helpers';
 import { writeDetailed } from '../../app/view';
-import { fileMessages } from '../../ui/messages.files';
 import { readPdf } from '../../ui/pdf/test-helpers';
 import { pretendInstalledIphone } from '../../ui/test-helpers';
 import { productionMessages } from './messages';
@@ -85,8 +84,8 @@ describe('ProductionRunPage', () => {
       const { lines } = await readPdf(file ?? new Blob());
       expect(lines).toContain('Rotweinjus');
       expect(lines).toContain('Milch, Sulfite');
-      expect(screen.queryByText(/Für diese Seite folgt das PDF noch/)).toBeNull();
-      expect(screen.queryByText(fileMessages.print.pending)).toBeNull();
+      // No notice: the PDF went to the share sheet.
+      expect(screen.queryByRole('dialog')).toBeNull();
       expect(print).not.toHaveBeenCalled();
     } finally {
       undo();

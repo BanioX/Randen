@@ -162,7 +162,8 @@ describe('TourPage', () => {
       expect(lines).toContain('Testküche · Stand 14.11.2026');
       expect(lines).toContain('Schublade Fleisch');
       expect(lines).toContain('Rindsentrecôte');
-      expect(screen.queryByText(/Für diese Seite folgt das PDF noch/)).toBeNull();
+      // No notice: the PDF went to the share sheet.
+      expect(screen.queryByRole('dialog')).toBeNull();
       expect(print).not.toHaveBeenCalled();
     } finally {
       undo();

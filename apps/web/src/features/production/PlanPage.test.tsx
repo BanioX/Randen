@@ -496,7 +496,8 @@ describe('PlanPage in the app installed on an iPhone', () => {
         expect(lines).toContain('Menüplan KW 46');
         expect(lines).toContain('SA 14.11.');
         expect(lines).toContain('Lachs mit Rahmsauce');
-        expect(screen.queryByText(/Für diese Seite folgt das PDF noch/)).toBeNull();
+        // No notice: the PDF went to the share sheet.
+        expect(screen.queryByRole('dialog')).toBeNull();
         expect(print).not.toHaveBeenCalled();
       } finally {
         undo();

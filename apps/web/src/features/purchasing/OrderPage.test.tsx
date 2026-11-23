@@ -142,7 +142,8 @@ describe('OrderPage', { timeout: 20_000 }, () => {
       expect(lines).toContain('2 Sack à 10 kg');
       expect(lines).toContain('Weissmehl');
       expect(lines).toContain(`${t.details.expectedOn}: Di, 17.11.`);
-      expect(screen.queryByText(/Für diese Seite folgt das PDF noch/)).toBeNull();
+      // No notice: the PDF went to the share sheet.
+      expect(screen.queryByRole('dialog')).toBeNull();
       expect(print).not.toHaveBeenCalled();
     } finally {
       undo();

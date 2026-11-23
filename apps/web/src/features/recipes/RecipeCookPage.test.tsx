@@ -105,7 +105,8 @@ describe('RecipeCookPage', () => {
       const { lines } = await readPdf(file ?? new Blob());
       expect(lines).toContain('Hauptgang · für 4 Portionen');
       expect(lines).toContain('720 g');
-      expect(screen.queryByText(/Für diese Seite folgt das PDF noch/)).toBeNull();
+      // No notice: the PDF went to the share sheet.
+      expect(screen.queryByRole('dialog')).toBeNull();
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(print).not.toHaveBeenCalled();
     } finally {

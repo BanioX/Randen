@@ -99,7 +99,8 @@ describe('MenuAllergensPage', () => {
       expect(lines).toContain('Abendkarte');
       expect(text.replace(/\n/g, ' ')).toContain('Entrecôte mit Rotweinjus und Kartoffelstock');
       expect(lines).toContain('Rindsentrecôte: Schweiz');
-      expect(screen.queryByText(/Für diese Seite folgt das PDF noch/)).toBeNull();
+      // No notice: the PDF went to the share sheet.
+      expect(screen.queryByRole('dialog')).toBeNull();
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(print).not.toHaveBeenCalled();
     } finally {

@@ -1,7 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../../app/test-helpers';
-import { fileMessages } from '../../ui/messages.files';
 import { readPdf } from '../../ui/pdf/test-helpers';
 import { pretendInstalledIphone } from '../../ui/test-helpers';
 import { JournalPage } from './JournalPage';
@@ -153,7 +152,8 @@ describe('JournalPage', () => {
       expect(lines).toContain('Gezeigt wird nur «Wareneingang».');
       expect(lines).toContain('CHF 537.00');
       expect(lines).toContain('Rindsentrecôte');
-      expect(screen.queryByText(fileMessages.print.pending)).toBeNull();
+      // No notice: the PDF went to the share sheet.
+      expect(screen.queryByRole('dialog')).toBeNull();
       expect(print).not.toHaveBeenCalled();
     } finally {
       undo();

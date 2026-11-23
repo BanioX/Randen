@@ -242,8 +242,11 @@ export const haccpMessages = {
       monthly: 'monatlich',
       /** The head of the first column of the cleaning matrix in the PDF. */
       task: 'Aufgabe',
-      /** The head of the last column of the matrix in the PDF: done of due in the period. */
-      doneTitle: 'Erledigt',
+      /**
+       * The head of the last column of the matrix in the PDF: done of due in the whole period,
+       * under every week, so it names the period and is never read as the week's count.
+       */
+      doneTitle: 'Im Zeitraum',
       /** Below the matrix on paper, where no cell says its state aloud. */
       legend: 'Initialen: erledigt, von wem. «–»: offen. Leer: nicht fällig.',
     },

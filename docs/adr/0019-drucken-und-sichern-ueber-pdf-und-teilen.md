@@ -37,9 +37,9 @@ Alban tippte in der installierten App auf dem iPhone in der Gästeansicht (`/gue
    - Im Browser ruft der Tipp `window.print()` direkt auf, wie bisher.
    - In der installierten iOS-App baut die Seite ihr PDF, sobald ihre Daten da sind, und hält die Datei bereit. Der Knopf dreht, bis sie fertig ist; der Tipp teilt sie.
    - Geht Teilen nicht, wird das PDF heruntergeladen. Geht auch das nicht, sagt ein ruhiger Hinweis, was zu tun ist. Lässt sich das PDF gar nicht erstellen, sagt das ein eigener Hinweis, und «Noch einmal» erstellt es neu.
-   - Eine Seite ohne PDF zeigt in der installierten iOS-App nach dem Tipp einen Hinweis: Das PDF folgt, und bis dahin hilft ein Bildschirmfoto. Einen Knopf, der nichts tut, gibt es nicht. Safari ist kein Ausweg, weil Safari einen eigenen Speicher hat und die Daten der App nicht sieht.
+   - Jede Druckseite hat ein PDF. Bis 23.11.2026 zeigten Seiten ohne PDF nach dem Tipp einen Hinweis; einen Knopf, der nichts tut, gab es nie. Safari ist kein Ausweg, weil Safari einen eigenen Speicher hat und die Daten der installierten App nicht sieht.
    - Alle 13 früheren Aufrufe von `window.print()` laufen über diesen einen Weg: `PrintButton`, oder `usePrintAction` direkt, wo eine Seite ihren eigenen Knopf hat (Gästeansicht) oder auf Adresse druckt (Etikett der Produktion). Eine Seite bekommt ihr PDF, indem sie `pdf={{ buildPdf, fileName }}` übergibt; sonst ändert sich nichts.
-   - Eine Adresse, die drucken will (`?drucken=1`, `?print=1`), öffnet im Browser den Druckdialog. In der installierten iOS-App zeigt sie einen Hinweis mit dem Knopf, weil das Teilen-Menü einen Tipp braucht, oder den Hinweis, dass das PDF folgt.
+   - Eine Adresse, die drucken will (`?drucken=1`, `?print=1`), öffnet im Browser den Druckdialog. In der installierten iOS-App zeigt sie einen Hinweis mit dem Knopf, weil das Teilen-Menü einen Tipp braucht.
 5. **Das PDF entsteht auf dem Gerät mit jsPDF** (MIT, gepflegt). Es wird dynamisch geladen, erst wenn ein PDF entsteht.
    - Ein kleines Kit `apps/web/src/ui/pdf/`, übernommen aus Rettichs `pdf-kit.ts`, in Randens Farben: A4 hoch, feste Ränder, ein Titelblock, Text, der umbricht, Pillen, eine Tabelle, deren Kopfzeile sich auf jeder neuen Seite wiederholt, Säulen und Balken, eine Fusszeile mit Seitenzahl und Druckdatum (Zürcher Kalendertag). Geld kommt formatiert aus dem Geldformatierer der App (CHF mit zwei Nachkommastellen).
    - Die Standardschrift Helvetica deckt Umlaute, «», – und … ab. Was sie nicht kennt, ersetzt `pdfText`: schmale Leerzeichen durch Leerzeichen, einen Buchstaben durch seinen Grundbuchstaben (Ćevapčići wird Cevapcici, die Ligatur ﬂ wird fl); was dann noch fehlt (Emoji, Symbole), entfällt.
@@ -55,7 +55,8 @@ Alban tippte in der installierten App auf dem iPhone in der Gästeansicht (`/gue
 
 - jsPDF ist ein eigener Teil von 399 kB (129 kB gzip). Er liegt im Vorab-Cache, damit das PDF offline entsteht, und wird erst beim ersten PDF geladen. Ohne die Aliase kämen rund 380 kB dazu (html2canvas 199 kB, canvg mit core-js 151 kB, DOMPurify 29 kB); gemessen am 17.11.2026: Vorab-Cache 152 Einträge mit 2093 KiB statt 154 mit 2464 KiB.
 - Seite und PDF lesen dieselben Daten; das PDF speichert nichts und ist keine zweite Wahrheit (ADR-0008).
-- Zehn Seiten drucken in der installierten iOS-App noch nicht, sondern sagen es (TD-56). Ihre PDFs folgen mit dem Kit.
+- Seit 23.11.2026 hat jede Druckseite ihr PDF (TD-56 erledigt), und `pdf` ist bei `PrintButton` und `usePrintAction` Pflicht: Eine neue Druckseite ohne PDF lässt sich nicht bauen. Das Etikett hat ein eigenes Format von 80 mm Breite (`createPdf` mit `format`). Der Rundgang zeichnet seine Fotos als kleines JPEG ins PDF, weil jsPDF kein SVG und WebP kennt (TD-60).
+- Was eine Seite zeigt, während die Abfrage für einen neuen Filter läuft, kommt nie ins PDF: `useQueryResult` markiert die alte Antwort als `stale`, und ein neuer Dateiname baut das PDF neu.
 - Was nur ein echtes iPhone oder iPad bestätigt, steht in TD-40.
 - ADR-0002 sah «keine PDF-Bibliothek» vor. Das gilt weiter für den Browser, der die Druckansichten mit CSS druckt; für die installierte iOS-App ist jsPDF die Ausnahme.
 - Neue Nebenwirkungen: Teilen von Dateien (SE-08), Drucken über PDF (SE-07), Sichern über `ui/share-file.ts` (SE-10).

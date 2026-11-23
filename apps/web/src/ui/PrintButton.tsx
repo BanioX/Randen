@@ -8,24 +8,13 @@ const t = fileMessages.print;
 
 /** What the sheet says for each notice. */
 function NoticeText({ notice }: { notice: PrintNotice | null }) {
-  if (notice === 'failed') {
-    return <p>{t.failed}</p>;
-  }
-  if (notice === 'buildFailed') {
-    return <p>{t.buildFailed}</p>;
-  }
-  return (
-    <div className="space-y-3">
-      <p>{t.pending}</p>
-      <p className="text-ink-muted">{t.pendingToday}</p>
-    </div>
-  );
+  return <p>{notice === 'failed' ? t.failed : t.buildFailed}</p>;
 }
 
 /**
  * What a tap on «Drucken» could not do, in the installed iOS app (ADR-0019): the PDF of this
- * page follows (`pending`), could not be prepared (`buildFailed`, with «Noch einmal»), or could
- * not be handed out (`failed`). Calm, with what works.
+ * page could not be prepared (`buildFailed`, with «Noch einmal»), or could not be handed out
+ * (`failed`). Calm, with what works.
  */
 export function PrintNoticeSheet({
   action,
@@ -63,9 +52,8 @@ export function PrintNoticeSheet({
 
 /**
  * «Drucken» on a page: the print dialog in a browser; in the app installed on an iPhone or iPad
- * the page's PDF through the share sheet (`pdf`), or, while a page has no PDF yet, a notice
- * that says so. Every print button of the app is this one, so a page gets its PDF by passing
- * `pdf` and nothing else changes.
+ * the page's PDF through the share sheet. Every print button of the app is this one, and `pdf`
+ * is required: a page prints on every device or has no print button.
  */
 export function PrintButton({
   label,
@@ -77,7 +65,7 @@ export function PrintButton({
   className,
 }: {
   label: string;
-  pdf?: PrintPdf | undefined;
+  pdf: PrintPdf;
   variant?: ButtonVariant | undefined;
   size?: ButtonSize | undefined;
   icon?: LucideIcon | undefined;

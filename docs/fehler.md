@@ -6,7 +6,7 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 
 **Risiko:** hoch = falsche Angaben zu Allergenen oder Selbstkontrolle, Datenverlust oder ein Hauptablauf, der nicht aufgeht · mittel = falsche Zahl oder irreführende Anzeige auf einem Nebenweg · tief = Schönheitsfehler.
 
-## Bestätigt (30)
+## Bestätigt (32)
 
 | Nr. | Bereich | Fehler | Risiko | Ort |
 | --- | --- | --- | --- | --- |
@@ -40,6 +40,8 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 | F-28 | Cockpit | Das leere Cockpit eines neuen Betriebs blendet die Zeilen der Selbstkontrolle aus | tief | `apps/web/src/features/cockpit/CockpitPage.tsx:53` |
 | F-29 | Demo | Das Einkaufsbudget des laufenden Monats in der Demo wird aus einem einzigen Tag hochgerechnet | tief | `packages/core/src/modules/demo/build.ts:976` |
 | F-30 | Zahlen | Die Verweise auf das Modul Verkauf führen auf «Nicht gefunden – Diesen Eintrag gibt es nicht mehr»: «Verkäufe erfassen» und «Margen» in den Zahlen (mit «Erweitert» auch «Menu-Engineering»), «Verkäufe» oder «Umsatz» unter «＋ Erfassen» und «Alle» bei den Gerichten im Cockpit. Für `/numbers/sales`, `/numbers/margins` und `/numbers/menu-engineering` gibt es keine Route, seit die Zahlen den Platzhalter `numbers/*` ersetzt haben. Betrifft jeden Betrieb mit der Funktion Zahlen oder Verkäufe und den Demo-Betrieb | mittel | `apps/web/src/features/numbers/routes.tsx:9` |
+| F-31 | Demo | Die Packungen der Demo tragen ihre Grösse schon im Namen, die App hängt sie noch einmal an: «2 Sack à 10 kg à 10 kg» in Bestellung, Druck und PDF | tief | `packages/core/src/modules/demo/catalogue.ts:770`, `apps/web/src/features/purchasing/shared.tsx:52` |
+| F-32 | Produktion | Nach einem Wechsel zu einer anderen Produktion bleibt der Hinweis «Tippe auf …» mit dem zweiten Knopf «Etikett drucken» stehen, weil die Seite montiert bleibt | tief | `apps/web/src/features/production/ProductionRunPage.tsx:81` |
 
 ## Gefunden, Gegenprüfung offen (9)
 
@@ -63,7 +65,7 @@ Ein zehnter Fund (Mitternacht im Rahmen) ist derselbe Fehler wie F-27.
 
 | Nr. | Fehler | Stand |
 | --- | --- | --- |
-| G-01 | «Drucken» tut in der installierten App auf iPhone und iPad nichts. Ursache ist ein Fehler von Apple seit iOS 27 (WebKit-Bug 327504): `window.print()` bleibt dort stumm, im Safari-Tab druckt dieselbe Seite. Betroffen sind alle 13 Druckknöpfe (Alban, 16.11.2026) | teilweise behoben (17.11.2026, ADR-0019): Kein Knopf ist mehr stumm. Die Speisekarte druckt über ein PDF und das Teilen-Blatt; zehn weitere Druckseiten zeigen einen Hinweis, bis ihr PDF folgt (TD-56). Noch auf einem echten iPhone zu bestätigen |
+| G-01 | «Drucken» tut in der installierten App auf iPhone und iPad nichts. Ursache ist ein Fehler von Apple seit iOS 27 (WebKit-Bug 327504): `window.print()` bleibt dort stumm, im Safari-Tab druckt dieselbe Seite. Betroffen sind alle 13 Druckknöpfe (Alban, 16.11.2026) | behoben (23.11.2026, ADR-0019): Alle elf Druckseiten geben ihr PDF ins Teilen-Menü, von dort «Drucken» oder «In Dateien sichern»; seit 17.11.2026 ist kein Knopf mehr stumm. Noch auf einem echten iPhone zu bestätigen |
 | G-02 | Zurückwischen ruckelt: Nach der Zurück-Geste von iOS erschien die alte Seite kurz wieder und glitt ein zweites Mal hinaus (Alban, 17.11.2026, Bildschirmaufnahme) | behoben (17.11.2026, ADR-0021): Ein Schritt des Systems wechselt die Seite ohne zweite Bewegung. Noch auf dem iPhone zu bestätigen |
 
 ## Noch nicht geprüft
