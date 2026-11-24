@@ -2,7 +2,7 @@
 
 Die Küche im Griff: Lager mit Ablaufdaten, «Wo ist was?» mit Fotos, Rezepte mit Kalkulation und Marge, Produktion, Menüplan, Speisekarte mit Allergenen, Einkauf, Zahlen und Selbstkontrolle. Für Betriebe vom Imbiss bis zur Grossküche. Local-first: Alles läuft auf dem Gerät, ohne Konto und ohne Server. Randen ist eine installierbare Web-App für iPhone, iPad und den Computer ([ADR-0013](docs/adr/0013-iphone-ipad-web.md)).
 
-Randen ist die Schwester von [Rettich](https://github.com/BanioX/FridgeAI) (Haushalte) und übernimmt dessen Architektur. Beide sollen als getrennte Apps einer Firma auftreten (Entwurf [ADR-0020](docs/adr/0020-suite-der-firma.md)). Product Owner: Alban Hyseni. Dieses Repo ist privat.
+Randen ist die Schwester von [Rettich](https://github.com/BanioX/FridgeAI) (Haushalte) und übernimmt dessen Architektur. Beide sollen als getrennte Apps einer Firma auftreten (Entwurf [ADR-0020](docs/adr/0020-suite-der-firma.md)). Product Owner: Alban Hyseni. Dieses Repo ist seit 13.11.2026 öffentlich und bleibt es vorerst; Alban kann es später privat stellen (Entscheid vom 23.11.2026).
 
 ![Entwurf: Cockpit, Lager, Speisekarte](docs/design/entwurf-2026-11-14.png)
 

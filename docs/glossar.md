@@ -55,7 +55,7 @@ Begriffe in der App (deutsch), im Code (englisch) und was sie bedeuten. Neue Beg
 | Teilen-Menü | `navigator.share`, `ui/share-file.ts` | Das Menü des Geräts, das eine Datei an eine App oder einen Ort gibt, etwa «Drucken» oder «In Dateien sichern». In der installierten App auf iPhone und iPad der Weg für Drucken und Sichern (ADR-0019) |
 | Installierte App | `isInstalledIos` | Randen vom Home-Bildschirm gestartet, nicht in einem Tab des Browsers. Auf iPhone und iPad druckt sie über ein PDF und das Teilen-Menü (ADR-0019) |
 | Betriebsart | `BusinessKind` | Was für ein Betrieb das ist, vom Imbiss bis zur Produktionsküche; schlägt die Funktionen vor (ADR-0015) |
-| Funktion | `ModuleId`, `useModule` | Womit der Betrieb arbeitet, unter «Betrieb › Funktionen» schaltbar: Speisekarte, Bestellen, Einkauf im Markt, Produktion, Menüplan, Mahlzeiten zählen, Auslieferung, Verkäufe, Budget und Zahlen, Wo ist was?, Team. Im Entscheid «Baustein» (ADR-0015) |
+| Funktion | `ModuleId`, `useModule` | Womit der Betrieb arbeitet, unter «Betrieb › Funktionen» schaltbar: Speisekarte, Bestellen, Einkauf im Markt, Produktion, Menüplan, Mahlzeiten zählen, Auslieferung, Verkäufe, Budget und Zahlen, Wo ist was?, Team. Im Entscheid «Baustein» (ADR-0015). Im Ausbau geplant: Kennung `FeatureId` (`ModuleId` bleibt als Alias), jede Funktion gehört zu einem Modul (ADR-0022, Entwurf) |
 | Randen einrichten | `business.setup`, `/setup` | Die Fragen nach Betriebsart, Ware, Team und Name, die die Funktionen vorschlagen |
 | Grundfunktionen, Erweitert | `view.ts`, `useDetailed` | Die Ansicht eines Geräts: «Erweitert» zeigt ausführliche Auswertungen, Verlauf und Journal, sonst das Wichtigste (ADR-0014, ADR-0015) |
 | Markt, Cash & Carry | `Supplier.kind = 'market'` | Wo die Küche selbst einkauft und an der Kasse zahlt; keine Bestell- und Liefertage |
@@ -78,5 +78,59 @@ Begriffe in der App (deutsch), im Code (englisch) und was sie bedeuten. Neue Beg
 | Bericht für die Kontrolle | `haccp.report` | Die Selbstkontrolle eines Zeitraums zum Drucken für die Lebensmittelkontrolle: Lagerung je Tag, Abweichungen, Lebensmittel, Reinigung. Er ersetzt das Selbstkontrollkonzept nicht (ADR-0012) |
 | Monatsbericht | `numbers.monthReport` | Der ganze Monat in einer Ansicht zum Drucken: Einkauf, Budget, Break-even, Abschreiber, Gerichte |
 | Firma | – | Die Firma hinter Randen und Rettich; ihr Name ist offen, bis dahin «die Firma». Sie ist ruhiger Absender: «Randen · von `<Firma>`» steht nur unter «Über Randen», auf der Startseite der Firma und in rechtlichen Texten. Wo eine App die andern nennt: «Apps der Firma», nie «Suite» (ADR-0020, Entwurf) |
-| Startseite der Firma | `docs/intern/suite/` | Eine statische Seite der Firma mit einer Karte pro App und dem Weg zur Installation; ohne Skript, Speicher und Cookies, nicht installierbar. Heute ein privater Entwurf, nicht ausgeliefert (ADR-0020, Entwurf) |
+| Startseite der Firma | `docs/intern/suite/` | Eine statische Seite der Firma mit einer Karte pro App und dem Weg zur Installation; ohne Skript, Speicher und Cookies, nicht installierbar. Heute ein Entwurf im Repo, nicht ausgeliefert (ADR-0020, Entwurf) |
 | Herkunft (Origin) | `location.origin` | Schema, Host und Port einer Adresse. An ihr hängen Speicher, Service Worker, CSP und die installierte App; jede App der Firma hat ihre eigene, und eine neue Adresse ist eine neue, leere App (ADR-0020, Entwurf). Nicht zu verwechseln mit der Herkunft einer Zutat |
+
+## Geplant im Ausbau (noch nicht gebaut)
+
+Begriffe aus dem Ausbau vom 23.11.2026, festgelegt in den Entwürfen ADR-0022 bis ADR-0032 und im Masterplan ([`intern/ausbau.md`](intern/ausbau.md)). Keiner steht schon in der App. Wer ein Paket baut, zieht seine Begriffe in die Tabelle oben.
+
+| In der App | Im Code | Bedeutung |
+| --- | --- | --- |
+| Modul | `FeatureGroupId` | Eine Gruppe von Funktionen, die zusammen eingeschaltet werden, etwa «Team und Zeit» oder «Kasse und Belege». Nicht zu verwechseln mit dem Code-Modul in `packages/core/src/modules/` (ADR-0022) |
+| Kern | `core` | Was jede Küche hat und sich nie ausschalten lässt: Heute, Lager, Artikel und Lieferanten, Rezepte, Allergene, Selbstkontrolle, Betriebskalender, Erinnerungen, Daten des Betriebs (ADR-0022) |
+| Option | `featureOptions` | Eine Feineinstellung einer Funktion, am Betrieb gespeichert, etwa die Zielzeit eines Bons (ADR-0022) |
+| Umfang | `lean`, `usual`, `all`, `custom` | «Schlank», «Üblich», «Alles» oder «Eigene Auswahl»: setzt beim Einrichten nur Startwerte, danach ist jede Funktion einzeln schaltbar; in der App nie «Paket» (ADR-0022) |
+| einschalten | – | Eine Funktion oder ein Modul am Betrieb anschalten; das einzige Wort dafür in der App (ADR-0022) |
+| Rolle | `StaffRole` | Was eine Person im Betrieb tut (Inhaber:in, Küchenchef:in, Köch:in, Service, Verkauf, Fahrer:in, Aushilfe, Lernende:r und weitere) und damit, welche Funktionen sie sieht und bedient; Inhaber:in sieht immer alles (AP-2, ADR-0022) |
+| Gerätemodus | `DeviceMode`: `normal`, `pass`, `clock` | Wofür ein Gerät da ist: «Normal», «Pass» oder «Stempeluhr»; gespeichert auf dem Gerät, nicht in der Sicherung (ADR-0022) |
+| Gästebestellung | `GuestOrder` | Was Gäste bestellen; «Bestellung» allein bleibt die Bestellung beim Lieferanten (`PurchaseOrder`) (ADR-0027) |
+| Bon | `GuestOrder` auf dem Bildschirm | Die Gästebestellung auf der Schiene des Küchenmonitors, mit Abholnummer, Kanal und Abgabe; nie ein Beleg für Gäste und nie eine Zahlung (ADR-0027) |
+| Küchenmonitor | Funktion `kitchen_display` | Der Bildschirm in der Küche, auf dem die Bons erscheinen, aufleuchten und mit einem Tipp ausgegeben werden (AP-13, ADR-0027) |
+| Pass | Gerätemodus `pass` | Das Gerät am Pass, auf dem Bons im Vollbild erfasst und ausgegeben werden (ADR-0027) |
+| Abholanzeige | `/pass/pickup` | Ein zweiter Bildschirm für Gäste mit den Abholnummern, die fertig sind; eine eigene Adresse, kein Gerätemodus (ADR-0027) |
+| Neu, In Arbeit, Fertig, Unterwegs, Ausgegeben | `placed`, `started`, `ready`, `out`, `served` | Die Schritte eines Bons; «Unterwegs» gibt es nur bei Lieferung (ADR-0027) |
+| Zurückholen, Storniert | `recalled`, `cancelled` | Ein ausgegebener Bon kommt zurück auf die Schiene; ein stornierter Bon fällt weg (ADR-0027) |
+| Abholnummer | `pickupNumber` | Die Nummer, mit der ein Bon aufgerufen wird, fortlaufend je Geschäftstag ab 1 (ADR-0027) |
+| Alles offen | `guestOrders.openTotals` | Die Summe der offenen Positionen aller Bons, etwa «7 Döner, 3 Dürüm» (ADR-0027) |
+| Kurz-Bon | `shortTicket` | Ein Bon einer Plattform nur mit Nummer, Kanal und Zeit (ADR-0027) |
+| Geschäftstag | `Business.businessDayEndsAt` | Der Tag für Kasse und Bons; er endet um 04:00 und ist änderbar, damit die Nacht zum Abend davor zählt (ADR-0027) |
+| Abgabe | `serving`: `here`, `takeaway`, `delivery` | «hier», «mitnehmen» oder «Lieferung»; setzt den MWST-Satz (ADR-0027) |
+| Kanal | `channel` | Ein vom Betrieb benannter Eingang für Gästebestellungen (Theke, Telefon, Website, Plattform 1); nur ein Etikett, keine Anbindung (ADR-0027) |
+| Kopplung | Option `pairing` | Geräte desselben Betriebs, einmal per QR-Code gekoppelt, tauschen Bons verschlüsselt im WLAN des Betriebs aus, ohne Server; ein Versuch (AP-19, ADR-0028) |
+| Beleg (Kasse und Belege) | `Voucher` | Quittung, Rechnung oder Lieferschein eines Lieferanten als Ausgabe, mit Bild; erweitert den Beleg des Markteinkaufs oben, und was Randen selbst erstellt, heisst nie «Quittung» (ADR-0029) |
+| Kassenbuch | `CashEntry` | Jede Bewegung von Bargeld als Zeile, nur angefügt; der Bestand der Kasse wird berechnet (ADR-0029) |
+| Tagesabschluss | `Closing` | Das Zählen und Abschliessen eines Geschäftstags, mit Bargeld, Karte und den übrigen Zahlarten (ADR-0029) |
+| Kassendifferenz | `difference` | Gezählt minus erwartet, ruhig gezeigt (ADR-0029) |
+| Abschöpfung | `skim` | Geld aus der Kasse in den Tresor oder auf die Bank (ADR-0029) |
+| Fahrerkasse | `driver_float`, `driver_settlement` | Das Wechselgeld und die Abrechnung einer Fahrerin oder eines Fahrers (ADR-0029) |
+| Monatspaket | `MonthPackage` | Die Dateien eines Monats für die Treuhand, die die Person selbst weitergibt (ADR-0029) |
+| Zeit-Ledger | `TimeEntry` | Alle Stempelungen als Buchungen, nur angefügt; Arbeitszeit und Saldi werden daraus berechnet, nie gespeichert (ADR-0023) |
+| Stempelung | `TimeEntry` | Eine Buchung im Zeit-Ledger mit Person, Art und Zeitpunkt (ADR-0023) |
+| Kommen, Pause, Weiter, Gehen, Korrektur | `clock_in`, `break_start`, `break_end`, `clock_out`, `correction` | Die Arten der Stempelung; eine Korrektur ist eine neue Buchung mit Grund und handelnder Person, nichts wird überschrieben (ADR-0023) |
+| Stempeluhr | Gerätemodus `clock` | Ein Gerät im Vollbild, an dem sich Mitarbeitende mit Kachel und PIN in zwei Taps stempeln (AP-3, ADR-0023) |
+| Monatsblatt | – | Die Arbeitszeit einer Person im Monat als PDF zum Unterschreiben (ADR-0023) |
+| Regelwerk | `Business.ruleSet`: `arg`, `l_gav`, `gav_bakery`, `gav_meat` | Woher die Richtwerte für Arbeitszeit, Ruhe und Zuschläge kommen: Arbeitsgesetz allein, L-GAV, GAV Bäckerei oder GAV Fleisch (ADR-0023) |
+| Betriebskalender | `Business.calendar`, `closures` | Öffnungstage, Ruhetage, Betriebsferien und Saisons; an ruhenden Tagen verlangt Randen nichts (ADR-0031) |
+| Saison | `seasons` | Ein wiederkehrender Zeitraum, in dem der Betrieb offen ist, etwa für Marroni vom 1.10. bis 31.3.; nicht der «Saisonbetrieb» des L-GAV (ADR-0031) |
+| Standplatz | `Pitch` | Ein Ort, an dem derselbe Stand verkauft; kein zweiter Betrieb (ADR-0031) |
+| Anlass (Stand) | `Pitch` mit Datum | Ein Standplatz mit Datum; nicht der Auftrag eines Caterings (`dispatch`) (ADR-0031) |
+| Bewilligung | `Permit` | Eine eingetragene Bewilligung mit Ablauf; Randen sagt nicht, welche Bewilligung es braucht (ADR-0031) |
+| Varianten | `VariantGroup`, `VariantOption` | Grösse, Wahl, Extra mit Aufpreis oder «ohne» an einem Rezept; Allergene, Tierart und Kosten werden je Variante berechnet (AP-14) |
+| Dokument-Ansicht | Route `/document` | Zeigt ein PDF in der App, bevor es gedruckt, gesichert oder geteilt wird (ADR-0026) |
+| Übersicht, Streifen, Formular | `overview`, `slip`, `form` | Die drei Stile der Dokumente: A4 mit Kacheln, 80 mm schmal, nüchtern zum Unterschreiben und für Behörden (ADR-0026) |
+| Vorbestellung | `Preorder` | Eine Bestellung von Kundschaft für einen bestimmten Tag, etwa eine Torte oder eine Platte (AP-18) |
+| Verkauf nach Gewicht | Funktion `counter_sales` | Die Tagessumme je Artikel in kg oder Stück (AP-18) |
+| Zerlegen | Funktion `cutting` | Ein Stück wird zu vielen Teilstücken, und die Kosten verteilen sich nach ihrem Wert (AP-18) |
+| Backplan | Funktion `bake_plan` | Was morgen gebacken wird, aus Verkäufen, Bestellungen und Vorbestellungen (AP-18) |
+| Retoure, Verbleib | `return`, `destination` | Was am Abend zurückkommt und wohin es geht (AP-18) |

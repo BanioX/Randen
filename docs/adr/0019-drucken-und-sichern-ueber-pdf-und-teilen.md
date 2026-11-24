@@ -4,12 +4,13 @@
 - **Datum:** 2026-11-16
 - **Entscheid von:** Claude, als kleiner Entscheid nach [CLAUDE.md](../../CLAUDE.md), Arbeitsweise 1. Alban kann ihn ändern.
 - **Betrifft:** [ADR-0002](0002-tech-stack-and-tooling.md) (ergänzt: eine PDF-Bibliothek für den Druck), [ADR-0006](0006-data-stays-on-the-device.md) (nichts verlässt das Gerät), [ADR-0013](0013-iphone-ipad-web.md) (iPhone, iPad und Web), [ADR-0018](0018-speisekarte.md) (Gästeansicht und Export)
+- **Ergänzt durch:** [ADR-0026](0026-dokument-ansicht-vor-dem-drucken.md) (Entwurf vom 23.11.2026, Dokument-Ansicht vor dem Drucken): «Drucken» zeigt zuerst das PDF in der App; für den ersten Punkt unter «Nicht entschieden» schlägt es dasselbe PDF auf jedem Gerät vor (E-07). Dieser Entscheid gilt weiter.
 
 ## Kontext
 
 Alban tippte in der installierten App auf dem iPhone in der Gästeansicht (`/guest/:cardId`) auf «Drucken». Es geschah nichts.
 
-- **Drucken:** Seit iOS und iPadOS 27 tut `window.print()` in einer Web-App, die vom Home-Bildschirm startet, nichts: kein Druckdialog, kein Fehler, keine Ereignisse `beforeprint` und `afterprint` ([WebKit-Fehler 327504](https://bugs.webkit.org/show_bug.cgi?id=327504), offen seit 13.10.2026; die Versionshinweise zu iOS 27.1 bis 27.3 nennen keine Korrektur). Ein Tab in Safari druckt weiter, ebenso die Browser am Computer. Randen rief `window.print()` an 13 Stellen in 11 Dateien auf.
+- **Drucken:** Seit iOS und iPadOS 27 tut `window.print()` in einer Web-App, die vom Home-Bildschirm startet, nichts: kein Druckdialog, kein Fehler, keine Ereignisse `beforeprint` und `afterprint` ([WebKit-Fehler 327504](https://bugs.webkit.org/show_bug.cgi?id=327504), offen seit 13.10.2026; die Versionshinweise zu iOS 27.1 bis 27.3 nennen keine Korrektur). Ein Tab in Safari druckt weiter, ebenso die Browser am Computer. Randen rief `window.print()` an 13 Stellen in 11 Dateien auf. Nachtrag vom 23.11.2026 (Recherche zu Rettich): Apple hält im Fehler am 19.10.2026 fest, die Ursache liege ausserhalb von WebKit («an issue outside WebKit», intern rdar://190068400), die Korrektur kommt also mit einer neuen iOS-Version, für die kein Termin bekannt ist.
 - **Sichern:** Eine Datei über einen Link mit `download` und einer Blob-Adresse zu sichern, geht in der installierten App auf dem iPhone schief: iOS zeigt eine Vorschau statt eines Downloads, früher ohne Weg zurück. So sicherte Randen die Sicherung (`features/settings`) und den Export der Speisekarte (`features/menu`).
 - **Was dort geht:** das Teilen-Menü mit einer Datei, `navigator.share({ files: [file] })`. Es bietet «Drucken» und «In Dateien sichern».
 - **Regeln des Teilen-Menüs:**
