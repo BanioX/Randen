@@ -10,4 +10,4 @@ Was nicht Produkt-Doku ist, aber im Repo liegen darf (CLAUDE.md, Arbeitsweise 5)
 
 - [`suite.md`](suite.md): die Suite der Firma in der langen Fassung für Alban, zu [ADR-0020](../adr/0020-suite-der-firma.md): Marke und Namensmuster, Wege zwischen den Produkten, Adressplan als Muster, Umzugsregel, Desktop und Stores, Risiken und Entscheide. Daneben in [`suite/`](suite/) der Entwurf der Startseite der Firma (statisches HTML und CSS, nicht ausgeliefert).
 
-Strategie, Preise und Vergleiche mit anderen Produkten stehen in `rettich-intern/ideen/gastro.md` (`BanioX/SWELPER`, Branch `claude/rettich-intern`).
+Preise und Vergleiche mit anderen Produkten stehen in `rettich-intern/ideen/gastro.md` (`BanioX/SWELPER`, Branch `claude/rettich-intern`); die Gedanken zum Geschäftsmodell des Ausbaus, ohne Preise, in [`ausbau.md`](ausbau.md), Abschnitt 7.

@@ -2,7 +2,7 @@
 
 - **Status:** Entwurf, zur Bestätigung durch Alban (23.11.2026)
 - **Datum:** 2026-11-23
-- **Entscheid von:** Claude, nach Albans Auftrag (AP-10: Tagesabschluss der Kasse als Datei, «Die Person bringt die Datei selbst, es gibt keine Anbindung») und seinen Wünschen vom 23.11.2026, vor allem W8 («Gastronomen haben oft kein Dashboard und müssen manuell quittungen zählen») und W7 (erste Kunden: Imbiss, Dönerstand, Pizza-Lieferdienst, kleine Kaffeebar). Die Kürzel W, E, AP und K stehen im Masterplan [`../intern/ausbau.md`](../intern/ausbau.md).
+- **Entscheid von:** Claude, nach Albans Auftrag (AP-10: Tagesabschluss der Kasse als Datei, «Die Person bringt die Datei selbst, es gibt keine Anbindung») und seinen Wünschen vom 23.11.2026, vor allem W8 (viele Wirt:innen zählen Quittungen und Ware von Hand) und W7 (erste Kunden: Imbiss, Dönerstand, Pizza-Lieferdienst, kleine Kaffeebar). Die Kürzel W, E, AP und K stehen im Masterplan [`../intern/ausbau.md`](../intern/ausbau.md).
 - **Ergänzt:** [ADR-0011](0011-no-partner-integrations.md) (Datei-Import ist keine Anbindung), [ADR-0004](0004-money-units-and-prices.md) (Bargeld in Rappen), [ADR-0007](0007-stock-ledger.md) (dasselbe Muster für das Kassenbuch), [ADR-0008](0008-computed-not-stored.md) (Kassenbestand und Umsatz werden berechnet)
 - **Betrifft:** [ADR-0006](0006-data-stays-on-the-device.md) (das Monatspaket verlässt das Gerät nur durch die Person), [ADR-0012](0012-facts-with-sources.md) (Recht mit Quelle), [ADR-0017](0017-sicherung-format-und-verschluesselung.md) (Bilder in der Sicherung), [ADR-0019](0019-drucken-und-sichern-ueber-pdf-und-teilen.md) (`share-file.ts`), [ADR-0022](0022-funktionen-2-0-module-optionen-rollen-und-geraetemodus.md) (Modul `books`), [ADR-0026](0026-dokument-ansicht-vor-dem-drucken.md) (Stile «Übersicht» und «Streifen»), [ADR-0027](0027-kuechenmonitor-und-bons-auf-einem-geraet.md) (Bons und Geschäftstag), [ADR-0028](0028-kopplung-von-geraeten-im-wlan-des-betriebs.md) (Kasse und Belege gehen nicht über die Kopplung), [ADR-0032](0032-erkennung-auf-dem-geraet.md) (Belege lesen)
 - **Löst:** K-14
@@ -49,8 +49,8 @@ Nach dem Muster von ADR-0007: Jede Bewegung von Bargeld ist eine Zeile (`CashEnt
 | Bareinnahme | `cash_in` | aus dem Tagesabschluss |
 | Barausgabe | `cash_out` | aus einem Beleg, bar aus der Kasse |
 | Abschöpfung | `skim` | Geld in Tresor oder Bank |
-| Einlage | `deposit` | Wechselgeld von der Bank, Geld von der Inhaberin |
-| Entnahme privat | `private_withdrawal` | Geld für die Inhaberin |
+| Einlage | `deposit` | Wechselgeld von der Bank, Geld von Inhaber:in |
+| Entnahme privat | `private_withdrawal` | Geld für Inhaber:in |
 | Fahrerkasse | `driver_float`, `driver_settlement` | Wechselgeld an Fahrer:innen, Abrechnung am Schichtende |
 | Trinkgeld | `tips` | eigener Topf, nur mit `tipsPot`; nie Umsatz |
 | Kassendifferenz | `difference` | gezählt minus erwartet |
@@ -66,12 +66,12 @@ Nach dem Muster von ADR-0007: Jede Bewegung von Bargeld ist eine Zeile (`CashEnt
 
 Zwei Fälle, gewählt mit der Option `register`:
 
-| | Mit Kassensystem (`system`) | Offene Kasse (`open`) |
+| | Kasse mit Z-Bon (`system`) | Offene Kasse (`open`) |
 | --- | --- | --- |
-| Umsatz | vom Z-Bon des Kassensystems: Total, je MWST-Satz, je Zahlart, getippt oder als Datei (Punkt 9) | aus der Zählung, dazu Karte, TWINT und Plattform vom Abschluss der Terminals |
+| Umsatz | vom Z-Bon der Kasse: Total, je MWST-Satz, je Zahlart, getippt oder als Datei (Punkt 9) | aus der Zählung, dazu Karte, Bezahl-App und Plattform vom Abschluss der Terminals |
 | Zählung | prüft: Differenz = gezählt minus erwartet | ergibt die Bareinnahme; eine Differenz gibt es nicht |
 
-- **Ablauf in unter einer Minute** (Ziel zum Messen): Kasse zählen nach Noten und Münzen (`counting` `denominations`; die Liste kommt mit Quelle nach `fakten.md`) oder nur das Total (`total`); Karte, TWINT und Plattform eintippen; Wechselgeld für morgen bestätigen (vorbelegt mit gestern), der Rest ist die Abschöpfung; Ergebnis ansehen und «Abschliessen». Erst dann entstehen Buchungen.
+- **Ablauf in unter einer Minute** (Ziel zum Messen): Kasse zählen nach Noten und Münzen (`counting` `denominations`; die Liste kommt mit Quelle nach `fakten.md`) oder nur das Total (`total`); Karte, Bezahl-App und Plattform eintippen; Wechselgeld für morgen bestätigen (vorbelegt mit gestern), der Rest ist die Abschöpfung; Ergebnis ansehen und «Abschliessen». Erst dann entstehen Buchungen.
 - **Differenz ruhig:** «Differenz CHF −2.40. Gezählt CHF 612.40, erwartet CHF 614.80.» in Onyx, mit Vorzeichen und Wort, nie in Zinnober; eine kleine Differenz ist kein Fehler ([`../regeln.md`](../regeln.md), C.3). Der Grund ist freiwillig. Die Differenz wird als Zeile `difference` gebucht; nichts wird still angeglichen. Über der Schwelle `differenceThreshold` erscheint am nächsten Tag eine ruhige Zeile in «Heute».
 - **Blind zählen** (`blindCount`, nur «Erweitert»): Wer zählt, sieht den erwarteten Betrag erst danach.
 - **Was der Abschluss schreibt:** die Zeilen im Kassenbuch (Bareinnahme, Abschöpfung, allenfalls Differenz), den Abschluss selbst (`Closing`, Tabelle `closings`: Stückelung, gezählt, erwartet, Zahlarten, Z-Bon, Wechselgeld, Person) und **je MWST-Satz eine `Sale`-Zeile ohne Rezept** (Bezeichnung «Tagesumsatz», eine Portion, Brutto, Satz, `bookedStock: false`, Vorschlag `source: 'closing'`). So rechnen Umsatz, Break-even, Monatsbericht und «Tage ohne Verkauf» ohne Umbau mit.
@@ -109,12 +109,12 @@ Die heutige Seite «Einkauf erfassen» wird der Prüfschritt dieses Befehls, kei
 ### 8. Monatspaket
 
 - **Ein ZIP je Monat** mit: Übersicht als PDF im Stil «Übersicht» (ADR-0026), `belege-JJJJ-MM.csv`, `kassenbuch-JJJJ-MM.csv`, `tagesabschluesse-JJJJ-MM.csv`, `lohn-JJJJ-MM.csv` (nur mit `payroll_export`, ADR-0023), den Dateien der Belege im Original (`images`) und `LIESMICH.txt`.
-- **`LIESMICH.txt`** beschreibt jede Datei und jede Spalte, das Format von Datum (`YYYY-MM-DD`) und Betrag (Franken mit Punkt und zwei Stellen, im Kern weiter Rappen), die Prüfsummen und den Satz «Randen ersetzt keine Buchhaltung. Massgebend sind die Belege und die Abrechnung deiner Treuhand.»
+- **`LIESMICH.txt`** beschreibt jede Datei und jede Spalte, das Format von Datum (`YYYY-MM-DD`) und Betrag (Franken mit Punkt und zwei Stellen, im Kern weiter Rappen), die Prüfsummen und den Satz «Randen ersetzt keine Buchhaltung. Massgebend sind die Belege und die Abrechnung der Treuhand.»
 - **CSV** in UTF-8 mit BOM, Trennzeichen Semikolon (`csvSeparator`). Ein Format für ein bestimmtes Buchhaltungsprogramm kommt erst mit einer Treuhand und bleibt eine Datei (ADR-0011).
 - **ZIP ohne neue Abhängigkeit:** ohne Kompression («stored»), mit CRC-32, zentralem Verzeichnis und UTF-8-Namen, als kleiner Schreiber in reinem TypeScript im Kern, mit Tests. Bilder und PDF sind schon komprimiert.
-- **Teilen** über `shareOrDownload` (ADR-0019). Das ZIP entsteht beim Öffnen der Dokument-Ansicht, damit der Tipp auf «Paket teilen» es nur noch weitergibt. Nimmt das Teilen-Menü kein ZIP an, greift der Download; ob das iPhone ein ZIP teilt, wird vor dem Bau auf einem Gerät geprüft, sonst gehen PDF und CSV einzeln.
-- **Hinweis beim Teilen:** «Das Paket enthält Umsatz und Belege. Schick es auf dem Weg, den deine Treuhand vorschlägt.» Das ZIP ist nicht verschlüsselt; eine Verschlüsselung nach ADR-0017 könnte die Treuhand nicht öffnen.
-- **Nachträge statt Änderungen:** Bestätigt die Person «Hat deine Treuhand das Paket?», ist der Monat «übergeben am …». Was sich danach in diesem Monat ändert, kommt als Nachtrag in das nächste Paket. Ein übergebenes Paket ändert sich nie still.
+- **Teilen** über `shareOrDownload` (ADR-0019). Das ZIP entsteht beim Öffnen der Dokument-Ansicht, damit der Tipp auf «Monatspaket teilen» es nur noch weitergibt. Nimmt das Teilen-Menü kein ZIP an, greift der Download; ob das iPhone ein ZIP teilt, wird vor dem Bau auf einem Gerät geprüft, sonst gehen PDF und CSV einzeln.
+- **Hinweis beim Teilen:** «Das Monatspaket enthält Umsatz und Belege. Schick es auf dem Weg, den deine Treuhand vorschlägt.» Das ZIP ist nicht verschlüsselt; eine Verschlüsselung nach ADR-0017 könnte die Treuhand nicht öffnen.
+- **Nachträge statt Änderungen:** Bestätigt die Person «Hat deine Treuhand das Monatspaket?», ist der Monat «übergeben am …». Was sich danach in diesem Monat ändert, kommt als Nachtrag in das nächste Paket. Ein übergebenes Paket ändert sich nie still.
 
 ### 9. Datei-Import ist keine Anbindung
 

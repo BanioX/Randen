@@ -2,7 +2,7 @@
 
 - **Status:** Entwurf, zur Bestätigung durch Alban (23.11.2026)
 - **Datum:** 2026-11-23
-- **Entscheid von:** Claude, nach Albans Wünschen vom 23.11.2026: W1 (eine Bestellung von Gästen kommt herein, leuchtet auf, wird zubereitet und mit einem Tipp hinausgegeben, wie in der Systemgastronomie), W7 (erste Kunden: Imbiss, Dönerstand, Pizza-Lieferdienst, dazu die kleine Kaffeebar) und W13 (der Küchenmonitor ist sein wichtigstes neues Feature; Entscheid «Ein Gerät, WLAN als Versuch»). Die Kürzel W, E, AP und K stehen im Masterplan [`../intern/ausbau.md`](../intern/ausbau.md).
+- **Entscheid von:** Claude, nach Albans Wünschen vom 23.11.2026: W1 (eine Bestellung von Gästen kommt herein, leuchtet auf, wird zubereitet und mit einem Tipp hinausgegeben, wie in der Systemgastronomie), W7 (erste Kunden: Imbiss, Dönerstand, Pizza-Lieferdienst, dazu die kleine Kaffeebar) und W13 (der Küchenmonitor ist seine wichtigste neue Funktion; Entscheid «Ein Gerät, WLAN als Versuch»). Die Kürzel W, E, AP und K stehen im Masterplan [`../intern/ausbau.md`](../intern/ausbau.md).
 - **Ergänzt:** [ADR-0011](0011-no-partner-integrations.md) (Bons werden getippt, nicht angebunden), [ADR-0006](0006-data-stays-on-the-device.md) (nichts verlässt das Gerät), [ADR-0015](0015-betriebsarten-und-funktionen.md) (ein neues Modul)
 - **Betrifft:** [ADR-0004](0004-money-units-and-prices.md) (Beträge), [ADR-0007](0007-stock-ledger.md) (Zutaten über das Ledger), [ADR-0008](0008-computed-not-stored.md) (Zustand und Zeiten berechnet), [ADR-0010](0010-du-in-a-business-product.md) (Wörter), [ADR-0022](0022-funktionen-2-0-module-optionen-rollen-und-geraetemodus.md) (Modul `guest_orders`, Gerätemodus `pass`), [ADR-0023](0023-team-arbeitszeit-und-zeit-ledger.md) (Arbeitstag ist nicht Geschäftstag), [ADR-0025](0025-konten-sync-und-push.md) (Stufe 2), [ADR-0026](0026-dokument-ansicht-vor-dem-drucken.md) (Tagesliste als PDF), [ADR-0028](0028-kopplung-von-geraeten-im-wlan-des-betriebs.md) (mehrere Geräte im WLAN), [ADR-0029](0029-kasse-und-belege.md) (Umsatz aus dem Tagesabschluss, Fahrerkasse)
 - **Löst:** K-01, K-02, K-03, K-05 und den Teil von K-04, der ein Gerät betrifft
@@ -10,7 +10,7 @@
 
 ## Kontext
 
-Der Küchenmonitor ist Albans wichtigstes neues Feature (W13). Am Dönerstand heisst «hinausgeben»: über die Theke, Nummer aufrufen. Beim Pizza-Lieferdienst: fertig gepackt und mit der Fahrerin oder dem Fahrer hinaus (W7). Ein Küchenmonitor der Systemgastronomie hat eine Schiene mit Bons, eine Uhr je Bon, die nach Schwellen die Farbe wechselt, Ton und Aufleuchten bei neuen Bons, «fertig» mit einem Tipp, «zurückholen» für die letzten Minuten, eine Summe aller offenen Positionen und oft eine Abholanzeige für Gäste. Keine gelesene Quelle nennt Standard-Minuten für die Farbschwellen. Offline laufen solche Systeme über eine Box im lokalen Netz; eine Web-App kann das nicht.
+Der Küchenmonitor ist Albans wichtigste neue Funktion (W13). Am Dönerstand heisst «hinausgeben»: über die Theke, Nummer aufrufen. Beim Pizza-Lieferdienst: fertig gepackt und mit der Fahrerin oder dem Fahrer hinaus (W7). Ein Küchenmonitor der Systemgastronomie hat eine Schiene mit Bons, eine Uhr je Bon, die nach Schwellen die Farbe wechselt, Ton und Aufleuchten bei neuen Bons, «fertig» mit einem Tipp, «zurückholen» für die letzten Minuten, eine Summe aller offenen Positionen und oft eine Abholanzeige für Gäste. Keine gelesene Quelle nennt Standard-Minuten für die Farbschwellen. Offline laufen solche Systeme über eine Box im lokalen Netz; eine Web-App kann das nicht.
 
 Was es in Randen gibt:
 
@@ -66,7 +66,7 @@ Alban hat am 23.11.2026 entschieden (W13): zuerst ein Gerät, ohne weiteren Ents
 
 - **Kanal** (`channel`): ein Etikett aus der Liste, die der Betrieb in der Option `channels` führt (Standard «Theke»; beim Pizza-Lieferdienst «Theke», «Telefon», «Website», «Plattform 1»). Gespeichert als Text am Bon. Randen kennt keine Namen von Plattformen und bindet keine an (ADR-0011).
 - **Abgabe** (`serving`): `here` «hier», `takeaway` «mitnehmen», `delivery` «Lieferung». Sie setzt den MWST-Satz jeder Position nach `vat.ts:9-18`: vor Ort der Normalsatz, mitnehmen und Lieferung der reduzierte Satz, alkoholische Getränke immer der Normalsatz. Welches Gericht als alkoholisch gilt, trägt das Rezept. Sätze und Bedingungen stehen in [`../fakten.md`](../fakten.md), Abschnitte «Mehrwertsteuer» und «Buchführung, Kasse und Mehrwertsteuer». Ob ein Bon mit Abgabe als Nachweis für den reduzierten Satz genügt, steht dort oder bleibt dort offen; Randen behauptet es nicht.
-- **Kurz-Bon** (`shortTicket`, Option): für Bestellungen einer Plattform nur Nummer, Kanal und Zeit für den Kurier, ohne Positionen. Der Beleg der Plattform liegt mit Positionen und Allergie-Hinweis daneben. So wird nichts doppelt abgetippt (K-01). Ein Kurz-Bon schreibt keine Portionen in den Verkauf.
+- **Kurz-Bon** (`shortTicket`, Option): für Bestellungen einer Plattform nur Nummer, Kanal und Zeit für den Kurierdienst, ohne Positionen. Der Beleg der Plattform liegt mit Positionen und Allergie-Hinweis daneben. So wird nichts doppelt abgetippt (K-01). Ein Kurz-Bon schreibt keine Portionen in den Verkauf.
 
 ### 5. Erfassen
 
@@ -99,9 +99,9 @@ Nur im Gerätemodus «Pass» gilt eine Ausnahme von regeln.md (Zeile 71) und des
 
 ### 8. Lieferung (`guest_delivery`)
 
-- **Nur bei Abgabe Lieferung:** Adresse (Strasse und Nummer, PLZ und Ort, Stockwerk und Klingel), Telefon (verdeckt, auf Tipp), versprochene Zeit, Zahlart-Vermerk («bar, Wechselgeld auf CHF 50», «Karte», «TWINT», «bezahlt»; Option `paymentNote`) und Fahrer:in (Option `assignDriver`).
+- **Nur bei Abgabe Lieferung:** Adresse (Strasse und Nummer, PLZ und Ort, Stockwerk und Klingel), Telefon (verdeckt, auf Tipp), versprochene Zeit, Zahlart-Vermerk («bar, Wechselgeld auf CHF 50», «Karte», «Bezahl-App», «bezahlt»; Option `paymentNote`) und Fahrer:in (Option `assignDriver`). Bis AP-2 ist jede aktive Person des Teams wählbar; ab AP-2 stehen Personen mit der Rolle `driver` zuerst.
 - **Schritte:** Neu, In Arbeit (mit Option), Fertig (gepackt), Unterwegs (mit Fahrer:in, ein Tipp teilt zu, mehrere Bons je Tour), Ausgegeben (übergeben).
-- **Temperatur bei der Abfahrt** (Option `departureTemperature`): vor «Unterwegs» eine Stichprobe an der Transportbox in der Selbstkontrolle, Messart `transport` (AP-17), mit den Werten aus `fakten.md`, Abschnitt «Take-away, Lieferung und Stände».
+- **Temperatur bei der Abfahrt** (Option `departureTemperature`, ab AP-17, das die Messart `transport` anlegt; bis dahin steht die Option nicht im Register): vor «Unterwegs» eine Stichprobe an der Transportbox in der Selbstkontrolle, Messart `transport` (AP-17), mit den Werten aus `fakten.md`, Abschnitt «Take-away, Lieferung und Stände».
 - **Fahrerkasse:** Die Zahlart-Vermerke speisen die Abrechnung der Fahrer:innen in «Kasse und Belege» (ADR-0029, Option `driverCash`). Der Bon selbst bewegt kein Geld.
 - Keine Route, keine Karte, kein Standort der Fahrer:innen.
 
@@ -123,7 +123,7 @@ Nur im Gerätemodus «Pass» gilt eine Ausnahme von regeln.md (Zeile 71) und des
 
 ### 11. Beträge auf dem Bon (E-03)
 
-- **Option `amounts`** (Standard aus, beim Pizza-Lieferdienst an): Der Bon zeigt Beträge je Position und das Total für die Tür. Der Betrag einer Position wird beim Erfassen in Rappen festgehalten (ADR-0004), weil sich der Preis der Karte später ändern kann.
+- **Option `amounts`** (Standard aus; an beim Pizza-Lieferdienst, Lieferung mit Fahrerkasse): Der Bon zeigt Beträge je Position und das Total für die Tür. Der Betrag einer Position wird beim Erfassen in Rappen festgehalten (ADR-0004), weil sich der Preis der Karte später ändern kann.
 - **Nie ein Beleg für Gäste**, nie «Quittung», nie eine Zahlung. Randen ist keine Kasse: keine Kassenlade, kein Zahlungsmittel, kein Z-Bon, keine Aufstellung der MWST für Gäste.
 - **Nur für die Schweiz.** Für Kassen in Deutschland und Österreich gelten eigene Regeln, nicht geprüft. Eine Ausgabe dort braucht Albans Entscheid.
 
@@ -134,8 +134,8 @@ Keine Zeiten je Person, keine Bons je Person, keine Rangliste (regeln.md, Zeile 
 ### 13. Im Register und auf den Flächen
 
 - **Modul** `guest_orders` «Küchenmonitor» (ADR-0022) mit `kitchen_display` (nutzt `menu_card`, `sales`, `cash_book`) und `guest_delivery` (braucht `kitchen_display`). Die Rollen gelten nach ADR-0022, Punkt 10.
-- **Optionen** von `kitchen_display`: `withStarted`, `channels`, `callout` (`number`, `pager`, `name`), `targetMinutes`, `flash`, `sound`, `keepAwake`, `pickupScreen`, `recallMinutes`, `bookSales`, `bookStock`, `amounts`, `shortTicket` und `pairing` (Versuch, ADR-0028); von `guest_delivery`: `targetMinutes`, `assignDriver`, `paymentNote`, `departureTemperature`. Standard und Abweichung je Betriebsart stehen im Masterplan.
-- **Flächen:** offene Bons als Zeile in «Heute»; Tagesliste; Bon mit Verlauf; Auswertungen in «Zahlen» unter «Erweitert»; die Tagesliste als PDF im Stil «Formular» über die Dokument-Ansicht (ADR-0026); Demos Dönerstand und Pizzakurier (AP-12); Glossar mit den Wörtern aus Punkt 1 bis 4.
+- **Optionen** von `kitchen_display`: `withStarted`, `channels`, `callout` (`number`, `pager`, `name`), `targetMinutes`, `flash`, `sound`, `keepAwake`, `pickupScreen`, `recallMinutes`, `bookSales`, `bookStock`, `amounts`, `shortTicket` und `pairing` (Versuch, ADR-0028); von `guest_delivery`: `targetMinutes`, `assignDriver`, `paymentNote`, `departureTemperature` (ab AP-17). Standard und Abweichung je Betriebsart stehen im Masterplan.
+- **Flächen:** offene Bons als Zeile in «Heute»; Tagesliste; Bon mit Verlauf; Auswertungen in «Zahlen» unter «Erweitert»; die Tagesliste als PDF, bis AP-15 über `PrintButton` nach ADR-0019, danach im Stil «Formular» über die Dokument-Ansicht (ADR-0026); Demos Dönerstand und Pizzakurier (AP-12); Glossar mit den Wörtern aus Punkt 1 bis 4.
 - **Daten:** Die neuen Tabellen kommen mit einer Dexie-Version und einem Test; eine Sicherung ohne sie gilt als leer in diesen Tabellen (AP-0).
 
 ## Folgen

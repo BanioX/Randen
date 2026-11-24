@@ -10,7 +10,7 @@
 
 ## Kontext
 
-Mit Team und Zeit führt Randen zum ersten Mal Lohn, Arbeitszeit und Abwesenheiten von Menschen, die nicht selbst entschieden haben, Randen zu nutzen. Der Betrieb darf über seine Mitarbeitenden nur bearbeiten, was für den Arbeitsvertrag nötig ist; Gesundheitsangaben sind besonders schützenswert; Systeme, die das Verhalten am Arbeitsplatz überwachen, sind nicht erlaubt, die Erfassung von Arbeitszeit schon; Zeit- und Lohnunterlagen müssen Jahre bleiben, danach gelöscht werden; Mitarbeitende haben ein Recht auf Auskunft und auf ihre Daten. Das alles steht mit Quelle in [`../fakten.md`](../fakten.md), Abschnitt «Arbeit und Zeit» (dort auch Datenschutz und Aufbewahrung).
+Mit Team und Zeit führt Randen zum ersten Mal Lohn, Arbeitszeit und Abwesenheiten von Menschen, die nicht selbst entschieden haben, Randen zu nutzen. Der Betrieb darf über seine Mitarbeitenden nur bearbeiten, was für den Arbeitsvertrag nötig ist; Gesundheitsangaben sind besonders schützenswert; Systeme, die das Verhalten am Arbeitsplatz überwachen, sind nicht erlaubt, die Erfassung von Arbeitszeit schon; Zeit- und Lohnunterlagen müssen Jahre bleiben, danach gelöscht werden; Mitarbeitende haben ein Recht auf Auskunft und auf ihre Daten. Das alles steht mit Quelle in [`../fakten.md`](../fakten.md), Abschnitt «Arbeit und Zeit im Gastgewerbe und im Lebensmittelhandwerk» (dort auch Datenschutz und Aufbewahrung).
 
 Was es heute gibt:
 
@@ -56,7 +56,7 @@ Alle neuen Felder an `StaffMember` sind optional; ein alter Betrieb bleibt gült
 ### 3. Jugendschutz ohne Geburtsdatum
 
 - **`adultFrom`** ist ein Kalendertag (`YYYY-MM-DD`, Europe/Zurich) mit der Bedeutung «ab diesem Tag volljährig». Gesetzt wird er nur bei Personen unter 18; für alle anderen speichert Randen nichts zum Alter.
-- Daraus berechnet Randen die anderen Altersgrenzen, die `fakten.md` («Arbeit und Zeit») für Jugendliche und Lernende nennt, als feste Abstände in Jahren. Eine Grenze ohne Quelle prüft Randen nicht.
+- Daraus berechnet Randen die anderen Altersgrenzen, die `fakten.md` («Arbeit und Zeit im Gastgewerbe und im Lebensmittelhandwerk») für Jugendliche und Lernende nennt, als feste Abstände in Jahren. Eine Grenze ohne Quelle prüft Randen nicht.
 - **Gelöscht wird `adultFrom` an diesem Tag**, bei Lernenden zwei Jahre später, weil für sie nach `fakten.md` eine Altersgrenze über 18 gilt. Damit die Verzeichnisse nachvollziehbar bleiben, hält die Regelprüfung zu jeder Schicht fest, welche Regeln galten (ADR-0023, Punkt 7).
 - **Ehrlich:** Der Tag verrät das Geburtsdatum genauso. Der Gewinn liegt darin, dass für Volljährige nichts gespeichert wird und das Datum geht, sobald es nicht mehr gebraucht wird. In der App heisst das Feld «Jugendschutz: volljährig ab».
 
@@ -90,7 +90,7 @@ E-12 (a). Lohn und Abwesenheiten liegen wie alle Daten des Betriebs lesbar in In
 
 - **Eine PIN ist kein Schlüssel.** Vier bis sechs Ziffern ergeben höchstens eine Million Möglichkeiten. Wer die Datenbank kopiert, probiert sie ausserhalb des Geräts durch, auch mit 600'000 Runden.
 - **Keine Abfragen.** Verschlüsselte Felder lassen sich nicht abfragen oder indexieren. Saldi, Dienstplan und Personalkosten müssten alles entschlüsseln, und die Live-Abfragen von Dexie bräuchten einen Umbau.
-- **Verlust bei vergessenem Passwort.** Ein Schlüssel aus einem Passwort der Inhaberin hiesse: Passwort weg, Daten weg. Das steht gegen die Pflicht, Zeit- und Lohnunterlagen Jahre aufzubewahren (Punkt 9).
+- **Verlust bei vergessenem Passwort.** Ein Schlüssel aus einem Passwort der Inhaberin oder des Inhabers hiesse: Passwort weg, Daten weg. Das steht gegen die Pflicht, Zeit- und Lohnunterlagen Jahre aufzubewahren (Punkt 9).
 - **Wenig Schutz im Betrieb.** Solange die App offen ist, liegt der Schlüssel im Arbeitsspeicher; die Ableitung blockiert den Tab etwa eine Sekunde (TD-30).
 
 Stattdessen:
@@ -107,7 +107,7 @@ Stattdessen:
 
 ### 9. Aufbewahren und löschen
 
-- **Frist:** Zeitbuchungen, Monatsblätter, Abwesenheiten, Lohn-Export und die Stammdaten, die dafür nötig sind, bleiben so lange, wie `fakten.md` («Arbeit und Zeit») es für Zeit- und Lohnunterlagen verlangt. Vorschlag: 10 Jahre ab Ende des Kalenderjahres. In der App ist die Frist ein «Richtwert», den der Betrieb ändern kann, nie unter die gesetzliche Mindestfrist.
+- **Frist:** Zeitbuchungen, Monatsblätter, Abwesenheiten, Lohn-Export und die Stammdaten, die dafür nötig sind, bleiben so lange, wie `fakten.md` («Arbeit und Zeit im Gastgewerbe und im Lebensmittelhandwerk») es für Zeit- und Lohnunterlagen verlangt. Vorschlag: 10 Jahre ab Ende des Kalenderjahres. In der App ist die Frist ein «Richtwert», den der Betrieb ändern kann, nie unter die gesetzliche Mindestfrist.
 - **«Alles löschen»** bleibt möglich (regeln.md, E.3), warnt aber, wenn Unterlagen innerhalb der Frist liegen: «Darin sind Arbeitszeiten und Lohnangaben, deren Frist bis 31.12.2036 läuft. Sichere den Betrieb zuerst.» Darunter steht «Sicherung erstellen». Den Entscheid trifft der Betrieb; Randen sperrt nichts (K-20).
 - **Löschplan beim Austritt:** Am Tag des Austritts zeigt Randen, was sofort geht (PIN, Verfügbarkeiten, `adultFrom`, Berufsschultage) und was bis zum Ende der Frist bleibt (Name, Rollen, Vertrag, Lohnangaben, Zeitbuchungen, Monatsblätter, Abwesenheiten). Die Person wird inaktiv; ihre Buchungen behalten sie (ADR-0017, Punkt 6).
 - **«Person endgültig entfernen»** gibt es erst nach Ablauf der Frist (Vorschlag Befehl `staff.erase`). Er ersetzt den Namen durch eine Kennung («Person 7») und löscht die übrigen Stammdaten. Die Kennung der Person bleibt, damit Buchungen und Kennzahlen stimmen (ADR-0008); `actor`, `measuredBy` und `doneBy` zeigen weiter auf sie.

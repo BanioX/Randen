@@ -10,7 +10,7 @@
 
 ## Kontext
 
-Alban hat Personal, Dienstplan, Arbeitszeit und Stempeln für Randen freigegeben. Die ersten Kunden arbeiten mit kleinen Teams und vielen Aushilfen im Stundenlohn (W7); für sie zählt jede Minute, die erfasst oder vergessen wird. Das Recht verlangt eine Arbeitszeitkontrolle, die die Person unterschreibt, und Verzeichnisse, die über Jahre aufbewahrt werden. Wie oft, wie lange und mit welchem Inhalt, steht mit Quelle in [`../fakten.md`](../fakten.md), Abschnitt «Arbeit und Zeit»; für Bäckerei und Metzgerei im Abschnitt «Handwerk».
+Alban hat Personal, Dienstplan, Arbeitszeit und Stempeln für Randen freigegeben. Die ersten Kunden arbeiten mit kleinen Teams und vielen Aushilfen im Stundenlohn (W7); für sie zählt jede Minute, die erfasst oder vergessen wird. Das Recht verlangt eine Arbeitszeitkontrolle, die die Person unterschreibt, und Verzeichnisse, die über Jahre aufbewahrt werden. Wie oft, wie lange und mit welchem Inhalt, steht mit Quelle in [`../fakten.md`](../fakten.md), Abschnitt «Arbeit und Zeit im Gastgewerbe und im Lebensmittelhandwerk»; für Bäckerei und Metzgerei im Abschnitt «Handwerk: Metzgerei und Bäckerei».
 
 Was es heute gibt:
 
@@ -74,7 +74,7 @@ Dazu feste Tests für einen Dienst über Mitternacht, beide Umstellungsnächte u
 ### 7. Regelwerke
 
 - **Am Betrieb:** `Business.ruleSet` mit `arg` (Arbeitsgesetz allein), `l_gav` (L-GAV des Gastgewerbes), `gav_bakery` (GAV Bäckerei, Konditorei und Confiserie), `gav_meat` (GAV Fleisch). Dazu `seasonal` (Saisonbetrieb im Sinn des L-GAV, nicht die Saison des Betriebskalenders) und `smallBusiness` (Kleinbetrieb). Vorgeschlagen nach Betriebsart (ADR-0031), gefragt beim ersten Stempeln.
-- **Werte nur aus `fakten.md`** («Arbeit und Zeit», für die zwei GAV auch «Handwerk»), je Wert mit Quelle, Marke nach L-R17, «gültig ab» und «gültig bis». Im Kern stehen sie als Daten mit Quelle, wie die Temperaturgrenzen (`packages/core/src/modules/haccp/limits.ts:4-17`). Gerechnet wird mit der Fassung, die am Arbeitstag galt; der Monatsabschluss nennt sie.
+- **Werte nur aus `fakten.md`** («Arbeit und Zeit im Gastgewerbe und im Lebensmittelhandwerk», für die zwei GAV auch «Handwerk: Metzgerei und Bäckerei»), je Wert mit Quelle, Marke nach L-R17, «gültig ab» und «gültig bis». Im Kern stehen sie als Daten mit Quelle, wie die Temperaturgrenzen (`packages/core/src/modules/haccp/limits.ts:4-17`). Gerechnet wird mit der Fassung, die am Arbeitstag galt; der Monatsabschluss nennt sie.
 - **Der Betrieb kann jeden Wert ändern**, etwa wegen einer Bewilligung oder einer Abmachung, die Randen nicht kennt. Gespeichert wird die Abweichung mit Datum und Person; wo, legt AP-4 fest (Vorschlag: `featureOptions` der Funktion). **Jede Lockerung eines gesetzlichen Werts bleibt sichtbar:** in den Einstellungen, bei jeder Regelprüfung und auf Monatsblatt und Lohn-Export, mit dem Wert aus `fakten.md` daneben.
 - **Kanton am Betrieb** (`Business.canton`, AP-5), gefragt beim ersten Bedarf (erster Feiertag, erster Dienstplan). Feiertage je Kanton sind Daten mit Quelle und «gültig ab» in `fakten.md`.
 - **ADR-0012 wird erweitert:** Die harte Regel in CLAUDE.md zu rechtlichen Angaben nennt neben Allergenen, Mehrwertsteuer und Temperaturen auch «Arbeitszeit und Lohn».
@@ -113,14 +113,14 @@ Das präzisiert regeln.md, E.4 (K-17):
 
 ### 14. Monatsblatt
 
-Je Person und Monat ein Monatsblatt im Stil «Formular» über die Dokument-Ansicht (ADR-0026), zum Unterschreiben, in neutraler Sprache («Unterschrift Mitarbeiter:in», «Unterschrift Betrieb»). Den Inhalt nennt `fakten.md`, Abschnitt «Arbeit und Zeit». Es liest dieselben Buchungen wie Saldo und Lohn-Export und speichert nichts.
+Je Person und Monat ein Monatsblatt im Stil «Formular» über die Dokument-Ansicht (ADR-0026), zum Unterschreiben, in neutraler Sprache («Unterschrift Mitarbeiter:in», «Unterschrift Betrieb»). Den Inhalt nennt `fakten.md`, Abschnitt «Arbeit und Zeit im Gastgewerbe und im Lebensmittelhandwerk». Es liest dieselben Buchungen wie Saldo und Lohn-Export und speichert nichts.
 
 ## Folgen
 
 - Neue Tabelle `timeEntries` mit Dexie-Version und Test; eine alte Sicherung ohne diese Tabelle gilt als leer (AP-0). Neue Felder am Betrieb (`ruleSet`, `seasonal`, `smallBusiness`, `canton`) sind optional.
 - Keine neue Nebenwirkung ins Netz. Der letzte gesehene Zeitpunkt liegt in `meta` (SE-02); der Gerätemodus in `randen:device-mode` (ADR-0022). Die Datei zum Zusammenführen nutzt Teilen und Sichern (SE-08, SE-10) und das Einlesen (SE-11); ihre Zeilen werden nachgeführt.
 - CLAUDE.md bekommt die harte Regel aus Punkt 2 und die Erweiterung aus Punkt 7. Das Glossar bekommt Zeit-Ledger, Kommen, Pause, Weiter, Gehen, Korrektur, Monatsblatt und Regelwerk.
-- `fakten.md` muss die Abschnitte «Arbeit und Zeit» und «Handwerk» tragen, bevor AP-4 die Regelprüfung baut. Ohne Quelle zeigt die App keine Regel.
+- `fakten.md` muss die Abschnitte «Arbeit und Zeit im Gastgewerbe und im Lebensmittelhandwerk» und «Handwerk: Metzgerei und Bäckerei» tragen, bevor AP-4 die Regelprüfung baut. Ohne Quelle zeigt die App keine Regel.
 - Die Monatsblätter einer Person stimmen mit dem Lohn-Export überein (Abnahme von AP-6).
 
 ## Alternativen

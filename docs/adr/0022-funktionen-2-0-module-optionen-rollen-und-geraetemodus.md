@@ -2,7 +2,7 @@
 
 - **Status:** Entwurf, zur Bestätigung durch Alban (23.11.2026)
 - **Datum:** 2026-11-23
-- **Entscheid von:** Claude, nach Albans Auftrag (Abschnitt 3, «Funktionen 2.0») und seinen Wünschen vom 23.11.2026, vor allem W6 («Denke es in Modulen wo man dazu freischalten kann») und W7 (erste Kunden: Imbiss, Dönerstand, Pizza-Lieferdienst, dazu die kleine Kaffeebar). Die Kürzel W, E, AP und K stehen im Masterplan [`../intern/ausbau.md`](../intern/ausbau.md).
+- **Entscheid von:** Claude, nach Albans Auftrag (Abschnitt 3, «Funktionen 2.0») und seinen Wünschen vom 23.11.2026, vor allem W6 (Randen als Baukasten aus Modulen) und W7 (erste Kunden: Imbiss, Dönerstand, Pizza-Lieferdienst, dazu die kleine Kaffeebar). Die Kürzel W, E, AP und K stehen im Masterplan [`../intern/ausbau.md`](../intern/ausbau.md).
 - **Ergänzt:** [ADR-0015](0015-betriebsarten-und-funktionen.md): Die Allergenliste für das Personal zieht in den Kern; «Ausschalten blendet nur aus» bleibt. **Ersetzt** den Rest von [ADR-0014](0014-essentials-and-extras.md), vor allem dessen Regel «Fehlt die Wahl, zeigt Randen alles».
 - **Betrifft:** [ADR-0003](0003-three-layers-local-first.md) (Kern ohne Browser), [ADR-0008](0008-computed-not-stored.md) (ausgeblendet rechnet weiter), [ADR-0010](0010-du-in-a-business-product.md) (Wörter), [ADR-0012](0012-facts-with-sources.md) (Richtwerte), [ADR-0017](0017-sicherung-format-und-verschluesselung.md) (Sicherung), [ADR-0023](0023-team-arbeitszeit-und-zeit-ledger.md), [ADR-0027](0027-kuechenmonitor-und-bons-auf-einem-geraet.md), [ADR-0030](0030-daten-der-mitarbeitenden.md), [ADR-0031](0031-betriebsarten-saison-und-standplaetze.md)
 - **Löst:** K-08, K-09, K-10, K-11, K-16, K-34, K-35, K-41 und den Teil von K-33, der `availability` betrifft
@@ -26,12 +26,12 @@ Der Abgleich mit Code und Doku ergab diese Widersprüche:
 - **Abhängigkeiten wirken nur eine Stufe** (`withRequirements` und `switchModule`, `business-profiles.ts:221-248`). In der Kette «Lohn-Export braucht Stempeln braucht Team» bliebe eine Funktion ohne ihre Grundlage an.
 - **Texte im Kern entgehen dem Sprachtest (K-08).** Der Test liest nur `features/*/messages.ts` und `ui/messages*.ts` (`apps/web/src/app/messages.test.ts:5-12`).
 - **«ihr» in einer Frage des Auftrags (K-10):** «Wie erfasst ihr heute die Arbeitszeit?» bräche ADR-0010 und den Test (`messages.test.ts:41`).
-- **«Paket» und «freischalten» (K-11)** klingen nach einer Preisstufe und einem Kauf. Beides gibt es in Randen nicht.
+- **Wörter für Startwerte und Schalter (K-11):** Der Auftrag nennt die Startwerte «Pakete». In Randen wählt der Betrieb einen Umfang und schaltet ein; dafür gibt es eigene Wörter (Punkt 2, E-01).
 - **Selbstkontrolle als Modul (K-34).** W6 nennt sie unter den Modulen. Sie ist für jeden Betrieb Pflicht ([`../fakten.md`](../fakten.md), Abschnitt 4.1) und seit ADR-0014 Kern.
 - **«Modul» heisst dreierlei (K-35):** der Ordner eines Code-Moduls ([`../../AGENTS.md`](../../AGENTS.md), «Ein Modul»), die Funktion im Code (`ModuleId`) und jetzt Albans Gruppe von Funktionen.
 - **Rollen gegen Kern (K-16):** Lohn und Marge nur für einige Rollen hiesse, Teile des Kerns auszublenden, die bisher nichts ausblendet, etwa die Marge im Rezept ([ADR-0016](0016-preisaenderung-durchrechnen.md)).
 - **Gerätemodus (K-41):** ein neuer Schlüssel im Speicher des Geräts; eine Web-App kann nicht verhindern, dass jemand sie verlässt.
-- **`availability` (K-33, Teil):** Der Auftrag verlangt ein Feld, das heute immer «verfügbar» ist. Es darf in Code, Texten und Commits nichts andeuten.
+- **`availability` (K-33, Teil):** Der Auftrag verlangt im Register ein Feld, das heute für jede Funktion «verfügbar» ist (Punkt 13).
 
 ## Entscheid
 
@@ -51,7 +51,7 @@ Funktionen entscheiden, was es gibt; Optionen, wie es arbeitet; Rollen, wer es s
 
 ### 2. Wörter
 
-- **In der App:** «Modul» für die Gruppe, «Funktion» für den Schalter, «Option» für die Feineinstellung, «Umfang» für die Startwerte, «einschalten» für das Tun. Nie «Paket», «freischalten», «kaufen» oder «Abo» (E-01).
+- **In der App:** «Modul» für die Gruppe, «Funktion» für den Schalter, «Option» für die Feineinstellung, «Umfang» für die Startwerte, «einschalten» für das Tun. Nie «Paket»; weitere Wörter, die in der App nicht vorkommen, führt der Sprachtest (E-01).
 - **Im Code:** `FeatureGroupId` für das Modul, `FeatureId` für die Funktion. `ModuleId` bleibt als Alias, solange Code darauf zeigt. Das gespeicherte Feld heisst weiter `Business.modules`, weil Sicherungen es tragen. Die Code-Module in `packages/core/src/modules/` behalten ihren Namen; das Glossar trennt die drei Bedeutungen (K-35).
 
 ### 3. Das Register `FEATURE_CATALOG`
@@ -79,7 +79,7 @@ Die Datei `packages/core/src/domain/feature-catalog.ts` enthält reine Daten ohn
 
 ### 4. Texte nur in `messages.ts`
 
-Name, ein Satz und «Was du danach siehst» je Funktion, Name und Satz je Modul und Name je Option stehen in `apps/web/src/features/settings/messages.ts` unter `catalog.functions`, `catalog.groups` und `catalog.options` (K-08). Ein Test verlangt für jede Kennung des Registers alle Texte und prüft sie auf «du», «ss», Ausrufezeichen und die verbotenen ganzen Wörter «Paket», «Pakete», «freischalten» und «Abo». «Monatspaket» bleibt erlaubt, weil der Test ganze Wörter vergleicht.
+Name, ein Satz und «Was du danach siehst» je Funktion, Name und Satz je Modul und Name je Option stehen in `apps/web/src/features/settings/messages.ts` unter `catalog.functions`, `catalog.groups` und `catalog.options` (K-08). Ein Test verlangt für jede Kennung des Registers alle Texte und prüft sie auf «du», «ss», Ausrufezeichen und die ganzen Wörter aus der Liste zu E-01 (im Test und im Masterplan, Abschnitt 2.1). Die Liste prüft `apps/web/src/app/messages.test.ts` in allen Textkatalogen, mit allen Formen der Wörter (Mehrzahl, Verb); «Paket» allein prüft er nur in `catalog.*`. «Monatspaket» bleibt erlaubt, weil der Test ganze Wörter vergleicht.
 
 ### 5. Der Kern
 
@@ -117,6 +117,8 @@ Kennung des Moduls `core`, Satz «Was jede Küche braucht, immer dabei.»
 | Laden und Theke | `shop_counter` | `preorders`, `counter_sales`, `packed_labels`, `cutting`, `bake_plan` | AP-18 |
 
 Mit dem Kern sind es elf Module: 9 Teile im Kern und 31 schaltbare Funktionen, davon 11 bestehende aus ADR-0015 und 20 neue. Die elf Funktionen von ADR-0015 behalten ihre Kennung. Das Modul «Selbstkontrolle» enthält nur, was über die Pflicht hinausgeht; die Pflicht ist `haccp` im Kern. Belege und Lieferscheine lesen, Barcode und QR-Rechnung sind Optionen von `stock` und `vouchers`, keine eigenen Funktionen (AP-9).
+
+Dienste mit Server (Stufe 2) sind nie Teil des Kerns. Sie bekommen ein eigenes Modul, Vorschlag «Geräte und Netz» (`network`) mit `sync`, `push` und `locations` und `stage: server`, und kommen erst mit ihrem Paket ins Register (Punkt 3, ADR-0025).
 
 ### 7. Abhängigkeiten über alle Stufen
 
@@ -182,7 +184,7 @@ Sie bleibt pro Gerät (`randen:extras`, `apps/web/src/app/view.ts`), wie ADR-001
 
 ### 13. `availability`
 
-Jeder Eintrag im Register hat das Feld `availability`, und es ist heute für jeden Eintrag `available`. Kein Teil der App zeigt es. Ein Test prüft, dass jeder Eintrag `available` ist und dass Kern-Teile nie einen anderen Wert bekommen. Code, Kommentare, Texte und Commits beschreiben das Feld nur als Feld des Registers. Ein anderer Wert braucht ein eigenes ADR, das Alban entscheidet.
+Jeder Eintrag im Register hat das Feld `availability`, und es ist heute für jeden Eintrag `available`. Kein Teil der App zeigt es. Ein Test prüft, dass jeder Eintrag `available` ist und dass Kern-Teile nie einen anderen Wert bekommen. Auch die Funktionen des Moduls `self_check` (`checklists`, `handover`, `trainings`) bleiben immer `available`; derselbe Test prüft das. Code, Kommentare, Texte und Commits beschreiben das Feld nur als Feld des Registers. Ein anderer Wert braucht ein eigenes ADR, das Alban entscheidet.
 
 ### 14. Migration
 
@@ -215,7 +217,7 @@ AP-1 ergänzt die Definition of Done in CLAUDE.md: Jede neue Funktion hat eine K
 - **Texte im Register und den Sprachtest auf den Kern erweitern:** verworfen. Texte gehören nach `messages.ts` (AGENTS.md, regeln.md); Bezeichnungen im Kern sind schon eine Schuld (TD-04).
 - **Neue Form `features: { id: { on, options } }` statt `modules`:** verworfen. Sie bräche alte Sicherungen und jeden Leser von `Business.modules`; eine Liste plus `featureOptions` reicht.
 - **«Keine Liste heisst alles» behalten:** verworfen (K-09). Jede neue Funktion erschiene ungefragt bei alten Betrieben.
-- **Rechte nur über `scopes`, ohne Ausblenden:** verworfen. Ein Koch sähe Einstiege, die nichts zeigen. Beides zusammen ist ruhiger und ehrlicher.
+- **Rechte nur über `scopes`, ohne Ausblenden:** verworfen. Eine Köchin oder ein Koch sähe Einstiege, die nichts zeigen. Beides zusammen ist ruhiger und ehrlicher.
 - **Gerätemodus am Betrieb speichern:** verworfen. Er ist die Aufgabe eines Geräts; das Tablet am Pass und der Rechner im Büro gehören zum selben Betrieb.
 
 ## Annahmen

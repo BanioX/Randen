@@ -56,7 +56,7 @@ Aus den Wünschen gedeutet:
 
 Für den Plan entschieden:
 
-- Eigene Arten für Döner und Pizza-Lieferdienst; «Wir liefern» bleibt eine Antwort für jede Art mit Mitnehmen.
+- Eigene Arten für Döner und Pizza-Lieferdienst; «Geliefert» bleibt eine Antwort für jede Art mit Mitnehmen.
 - Wahl der Betriebsart in zwei Schritten (Gruppe, dann Art); Metzgerei als eigene Art in der Gruppe «Bäckerei und Metzgerei».
 - Rezepte und Betriebskalender sind Kern; Standplätze und Bewilligungen ein eigenes Modul; «Laden und Theke» ein eigenes Modul mit Zerlegen und Backplan.
 - Allergenliste und Aushang gehören zum Kern statt zur Speisekarte.
@@ -197,7 +197,7 @@ Texte stehen nie im Kern (K-08): Name, ein Satz und «Was du danach siehst» je 
 
 ### 2.4 Kern und Module
 
-Zusammen: 9 Teile im Kern, 11 Module mit dem Kern, 31 schaltbare Funktionen (11 bestehende, 20 neue). `Business.modules` bekommt darum `max(64)` statt `max(20)` an allen drei Stellen (K-09).
+Zusammen: 9 Teile im Kern, 11 Module mit dem Kern, 31 schaltbare Funktionen (11 bestehende, 20 neue). Dazu kommt in Stufe 2 das Modul «Geräte und Netz» mit drei Funktionen, die erst mit ihrem Paket ins Register kommen. `Business.modules` bekommt darum `max(64)` statt `max(20)` an allen drei Stellen (K-09).
 
 **Kern** · `core` · «Was jede Küche braucht, immer dabei.» · Stufe lokal · nie schaltbar, nie an `availability` gebunden (LMG Art. 26, K-34)
 
@@ -298,6 +298,14 @@ Belege und Lieferscheine lesen, Barcode und QR-Rechnung sind Optionen des Kerns 
 | Zerlegen | `cutting` | – | neu in AP-18 |
 | Backplan | `bake_plan` | `production` (nutzt `dispatch`, `preorders`, `sales`) | neu in AP-18 |
 
+**Geräte und Netz** · `network` · «Mehrere Geräte und Standorte über Netze.» · Stufe Server (`stage: server`). Kommt erst mit Albans JA zu E-24 ins Register und ist nie Teil des Kerns (Abschnitt 7.5).
+
+| Funktion | Kennung | Braucht | Status |
+| --- | --- | --- | --- |
+| Konten und Abgleich | `sync` | – | Stufe 2, AP-20 |
+| Mitteilungen | `push` | `sync` (nutzt `reminders`) | Stufe 2, AP-21 |
+| Mehrere Standorte | `locations` | `sync` | Stufe 2, AP-24 |
+
 ### 2.5 Die elf Funktionen von ADR-0015 im Katalog
 
 | Funktion | Kennung | Modul neu | Änderung |
@@ -380,16 +388,16 @@ Zeiten und Schwellen ohne Quelle sind Annahmen und heissen in der App «Richtwer
 | | `recallMinutes` | Minuten | 15 | – |
 | | `bookSales` | ja, nein | ja | – |
 | | `bookStock` | ja, nein | nein | – |
-| | `amounts` | ja, nein | nein | Pizza ja (E-03) |
+| | `amounts` | ja, nein | nein | an beim Pizza-Lieferdienst (Lieferung mit Fahrerkasse, E-03) |
 | | `shortTicket` | ja, nein | nein | Pizza ja |
 | | `pairing` | ja, nein | nein, Versuch | AP-19 |
 | `guest_delivery` | `targetMinutes` | Minuten | 30 | – |
 | | `assignDriver` | ja, nein | ja | – |
 | | `paymentNote` | ja, nein | ja | – |
-| | `departureTemperature` | ja, nein | nein | Pizza ja (Stichprobe Transportbox) |
+| | `departureTemperature` | ja, nein | nein | Pizza ja, ab AP-17 (Stichprobe Transportbox; die Messart `transport` kommt mit AP-17) |
 | `cash_book` | `register` | `system`, `open` | aus dem Einrichten | – |
 | | `counting` | `denominations`, `total` | `denominations` | Stand: `total` |
-| | `payments` | `cash`, `card`, `twint`, `platform`, `invoice` | bar, Karte, TWINT | Stand: bar (TWINT nach Antwort); Pizza: dazu Plattform |
+| | `payments` | `cash`, `card`, `payment_app`, `platform`, `invoice` | bar, Karte, Bezahl-App | Stand: bar (Bezahl-App nach Antwort); Pizza: dazu Plattform |
 | | `float` | Rappen | leer, dann vom Vortag | – |
 | | `differenceThreshold` | Rappen | 2000 (Erweitert) | – |
 | | `driverCash` | ja, nein | nein | Pizza ja |
@@ -424,7 +432,7 @@ Gewählt in zwei Schritten: erst die Gruppe, dann die Art. «Anderer Betrieb» s
 | --- | --- | --- | --- | --- |
 | Stand und mobil | Marronistand | `chestnut_stand` | «Marroni rösten und in der Tüte verkaufen, an einem festen Platz im Winter.» | neu |
 | | Glace und Gelato | `ice_cream` | «Glace an der Theke oder am Stand, gekauft oder selbst gemacht.» | neu |
-| | Food Truck | `food_truck` | «Kochen im Wagen, an wechselnden Plätzen und an Anlässen.» | neu |
+| | Foodtruck | `food_truck` | «Kochen im Wagen, an wechselnden Plätzen und an Anlässen.» | neu |
 | | Marktstand | `market_stall` | «Am Wochen- oder Monatsmarkt, mit Essen zum Mitnehmen oder eigener Ware.» | neu |
 | | Kiosk | `kiosk` | «Snacks, Kaffee, Sandwiches und Getränke über die Theke, viel davon fertig eingekauft.» | neu |
 | | Pop-up, Buvette und Festwirtschaft | `popup` | «Für eine Zeit oder einen Anlass: Buvette, Festzelt, Vereinsanlass, Pop-up-Restaurant.» | neu |
@@ -451,7 +459,7 @@ Gewählt in zwei Schritten: erst die Gruppe, dann die Art. «Anderer Betrieb» s
 
 ### 2.12 Fragen beim Einrichten
 
-Höchstens 11 Bildschirme, je unter 20 Sekunden, zusammen unter 5 Minuten. Die Antworten werden nicht gespeichert, nur ihr Ergebnis. Fragen sprechen eine Person mit «du» an (K-10).
+Höchstens 11 Bildschirme, je unter 20 Sekunden, zusammen unter 5 Minuten. Gruppe und Art stehen auf einem Bildschirm (die Arten erscheinen unter der gewählten Gruppe). Die Antworten werden nicht gespeichert, nur ihr Ergebnis. Fragen sprechen eine Person mit «du» an (K-10).
 
 | Bildschirm | Frage | Antworten | Wirkung | Für |
 | --- | --- | --- | --- | --- |
@@ -460,12 +468,12 @@ Höchstens 11 Bildschirme, je unter 20 Sekunden, zusammen unter 5 Minuten. Die A
 | Ware | «Woher kommt deine Ware?» | wie heute | `market`, `ordering` | alle |
 | Team | «Wie viele Personen arbeiten in deinem Betrieb, mit Aushilfen?» | «Ich allein oder zu zweit», «3 bis 9», «10 oder mehr» (`solo`, `small`, `large`) | `team`, `places`, Ansicht, Umfang der Selbstkontrolle | alle |
 | Dein Team | «Arbeitet dein Team in Schichten?» und «Wie erfasst du heute die Arbeitszeit deines Teams?» | ja, nein; «Auf Papier», «Mit einer Tabelle», «Gar nicht», «Mit einem anderen Programm» | `roster`; `time_clock` ausser bei «anderes Programm» | Team ab 3; erscheint erst, wenn `time_clock` im Register steht (AP-3) |
-| Gäste | «Wie kommt das Essen zu deinen Gästen?» (mehrfach) und «Wie nimmst du heute Bestellungen auf?» | «Hier im Lokal», «Zum Mitnehmen», «Wir liefern»; «Mündlich an der Theke», «Mit einer Kasse», «Telefon und Zettel», «Tablets von Plattformen» | MWST neuer Gerichte; `guest_delivery`; `kitchen_display` an, ausser bei «Mit einer Kasse» (K-01) | Stand und mobil, Take-away, Café und Bar |
-| Selbst machen | «Machst du selbst, was du verkaufst?» | «Das meiste», «Einiges», «Nein, ich kaufe es fertig ein» | `production` an, vorgeschlagen, aus | Glace, Food Truck, Marktstand, Kiosk, Pop-up, Café |
+| Gäste | «Wie kommt das Essen zu deinen Gästen?» (mehrfach) und «Wie nimmst du heute Bestellungen auf?» | «Hier im Lokal», «Zum Mitnehmen», «Geliefert»; «Mündlich an der Theke», «Mit einer Kasse», «Telefon und Zettel», «Tablets von Plattformen» | MWST neuer Gerichte; `guest_delivery`; `kitchen_display` an, ausser bei «Mit einer Kasse» (K-01) | Stand und mobil, Take-away, Café und Bar |
+| Selbst machen | «Machst du selbst, was du verkaufst?» | «Das meiste», «Einiges», «Nein, ich kaufe es fertig ein» | `production` an, vorgeschlagen, aus | Glace, Foodtruck, Marktstand, Kiosk, Pop-up, Café |
 | Wann und wo | «Wann und wo verkaufst du?» | «Das ganze Jahr», «In einer Saison» (Monate vorbelegt), «Nur an Anlässen»; «Immer am selben Platz», «An wechselnden Plätzen», «An Märkten und Anlässen» | Saison im Kalender; `pitches`, `permits` | Stand und mobil; Hotelküche nur «Hast du das ganze Jahr offen?» |
 | Werkstatt | «Wie kaufst du Fleisch ein?», «Arbeitet jemand in der Nacht?» | «Ganze Tiere oder Hälften», «Viertel und grosse Stücke», «Fertig zugeschnitten»; ja, nein | `cutting`; Nachtregeln im Regelwerk | Metzgerei; Bäckerei nur die Nacht |
 | Laden | «Was gehört zu deinem Laden?» (mehrfach) | «Abgepackte Ware für andere Läden», «Filialen oder Wiederverkäufer», «Bestellungen für einen bestimmten Tag», «Ein Café oder Take-away» | `packed_labels`, `dispatch`, `preorders`, `menu_card` | Bäckerei, Metzgerei |
-| Zahlen | «Wie zahlen deine Gäste?» (mehrfach) und «Hast du eine Kasse, die einen Tagesabschluss druckt?» | bar, Karte, TWINT; ja, nein | `cash_book` mit `payments` und `register` | alle mit Verkauf an Gäste (nicht Spital und Heim, Kita, Produktionsküche) |
+| Zahlen | «Wie zahlen deine Gäste?» (mehrfach) und «Hast du eine Kasse, die einen Tagesabschluss druckt?» | bar, Karte, Bezahl-App; ja, nein | `cash_book` mit `payments` und `register` | alle mit Verkauf an Gäste (nicht Spital und Heim, Kita, Produktionsküche) |
 | Name | «Wie heisst dein Betrieb?» | Text | – | alle |
 | Funktionen | «Das richtet Randen für dich ein» | nach Modulen, Umfang wählbar | speichern mit «Fertig» | alle |
 
@@ -477,17 +485,17 @@ Legende: **An** = vorgeschlagen; **Antwort** = die genannte Frage entscheidet; a
 
 | Art | An | Antwort | Schlüsseloptionen | Regelwerk |
 | --- | --- | --- | --- | --- |
-| Marronistand | `cash_book`, `vouchers`, `pitches`, `permits` | `month_package` (später gefragt) | Saison 1.10. bis 31.3.; `counting` total; `payments` bar (TWINT nach Antwort); `haccp.scope` simple ohne Kühlgerät; MWST neuer Angebote 2,6 % | L-GAV, Grenzfall |
+| Marronistand | `cash_book`, `vouchers`, `pitches`, `permits` | `month_package` (später gefragt) | Saison 1.10. bis 31.3.; `counting` total; `payments` bar (Bezahl-App nach Antwort); `haccp.scope` simple ohne Kühlgerät; MWST neuer Angebote zum Mitnehmen | L-GAV, Grenzfall |
 | Glace und Gelato | `menu_card`, `checklists`, `cash_book`, `vouchers` | `production` (Selbst machen), `pitches`, `permits` (Wann und wo), `guest_media`, `team` | Saison 1.4. bis 30.9.; Messpunkt «Glacevitrine» mit Grenzwert vom Betrieb; Aufgabe «Softeismaschine reinigen» | L-GAV, Grenzfall |
-| Food Truck | `menu_card`, `checklists`, `cash_book`, `vouchers`, `pitches`, `permits`, `guest_media` | `production`, `kitchen_display` (Gäste), `team` | Wochenplan der Standplätze; Händewaschen, Wasser, Heisshalten | L-GAV |
+| Foodtruck | `menu_card`, `checklists`, `cash_book`, `vouchers`, `pitches`, `permits`, `guest_media` | `production`, `kitchen_display` (Gäste), `team` | Wochenplan der Standplätze; Händewaschen, Wasser, Heisshalten | L-GAV |
 | Marktstand | `cash_book`, `vouchers`, `pitches`, `permits` | `production`, `menu_card`, `team` | Markttage im Wochenplan | L-GAV, Grenzfall |
 | Kiosk | `cash_book`, `vouchers` | `production`, `menu_card`, `numbers`, `team` | Ablauf zuerst in «Heute»; Abschreiber am Abend mit einem Knopf | Arbeitsgesetz, Grenzfall |
 | Pop-up, Buvette | `menu_card`, `cash_book`, `vouchers`, `pitches`, `permits` | `kitchen_display`, `production`, `team` (Freiwillige ohne Lohn) | Abschluss je Anlass | L-GAV |
 | Imbiss und Take-away | `menu_card`, `cash_book`, `vouchers` | `kitchen_display` (Gäste), `checklists`, `team`, `time_clock` | `kitchen_display.targetMinutes` 5; Abholnummer ab 1; Messpunkte Fritteuse, Heisshalten | L-GAV |
 | Dönerstand und Kebab | `menu_card`, `cash_book`, `vouchers`, `checklists` | `kitchen_display` (Gäste), `team`, `time_clock` | Ziel 3 Minuten; Messpunkte Drehspiess, Auftauen mit Datum, Restspiess am Abend; Tierart neben jedem Gericht | L-GAV |
-| Pizza-Lieferdienst | `production` («Teig und Saucen»), `menu_card`, `kitchen_display`, `guest_delivery`, `cash_book`, `vouchers`, `team`, `time_clock`, `checklists` | `roster` (Dein Team), `guest_media` | Ziel Theke 15, Lieferung 30; Ton an; Fahrer:in zuteilen; `driverCash` an; `amounts` an; Kurz-Bon an; Transportbox als Stichprobe | L-GAV |
-| Café und Kaffeebar | `menu_card`, `cash_book`, `vouchers`, `checklists` | `production`, `team`, `time_clock`, `guest_media` | Knopf «Gebäck vom Tag» beim Schliessen; Rezept je Getränk (Espresso in g, Milch in ml, Becher und Deckel); Kühlschrank höchstens 5 °C; Kaffeemaschine, Milchschäumer und Mühle reinigen | L-GAV |
-| Bar | `menu_card`, `cash_book`, `vouchers` | `team`, `numbers`, `guest_media` | Inventur mit Anbruch; Alkohol immer 8,1 % | L-GAV |
+| Pizza-Lieferdienst | `production` («Teig und Saucen»), `menu_card`, `kitchen_display`, `guest_delivery`, `cash_book`, `vouchers`, `team`, `time_clock`, `checklists` | `roster` (Dein Team), `guest_media` | Ziel Theke 15, Lieferung 30; Ton an; Fahrer:in zuteilen; `driverCash` an; `amounts` an; Kurz-Bon an; Transportbox als Stichprobe (ab AP-17) | L-GAV |
+| Café und Kaffeebar | `menu_card`, `cash_book`, `vouchers`, `checklists` | `production`, `team`, `time_clock`, `guest_media` | Knopf «Gebäck vom Tag» beim Schliessen; Rezept je Getränk (Espresso in g, Milch in ml, Becher und Deckel); Kühlschrank mit Grenzwert aus `fakten.md`; Kaffeemaschine, Milchschäumer und Mühle reinigen | L-GAV |
+| Bar | `menu_card`, `cash_book`, `vouchers` | `team`, `numbers`, `guest_media` | Inventur mit Anbruch; Alkohol immer zum Normalsatz | L-GAV |
 | Bäckerei, Konditorei und Confiserie | `production`, `bake_plan`, `counter_sales`, `menu_card`, `checklists`, `team`, `time_clock`, `cash_book`, `vouchers` | `preorders`, `packed_labels`, `dispatch` (Laden), `numbers` | Abschreiber «Tagesware»; Retouren mit Verbleib; Thekenschild mit Produktionsland | GAV Bäckerei |
 | Metzgerei | `production`, `preorders`, `counter_sales`, `checklists`, `team`, `time_clock`, `cash_book`, `vouchers` | `cutting` (Werkstatt), `packed_labels`, `dispatch`, `menu_card` (Laden), `numbers` | Zerlegen nach Wert; Thekenschild mit Preis je kg; Messpunkte Kühlraum Fleisch, Hackfleisch, Theke, Reifeschrank | GAV Fleisch |
 | Bistro und Beiz | `menu_card`, `production`, `cash_book`, `vouchers` | `checklists`, `team`, `time_clock` | – | L-GAV |
@@ -515,9 +523,9 @@ Für `team`, `time_clock` und `roster` gehen die Antworten der Art vor: Bei «Ic
 
 Eine Person am Marronistand:
 
-- **An:** Kern mit Betriebskalender (Saison «Marroni» 1.10. bis 31.3.), Selbstkontrolle «einfach» ohne Kühlgerät, Angebot in einfacher Form (Marroni 100 g, 200 g); `cash_book` mit «nur Total» und bar (TWINT nach Antwort), `vouchers`; `pitches` mit einem festen Platz, `permits` mit einer Bewilligung bis 31.3.
+- **An:** Kern mit Betriebskalender (Saison «Marroni» 1.10. bis 31.3.), Selbstkontrolle «einfach» ohne Kühlgerät, Angebot in einfacher Form (Marroni 100 g, 200 g); `cash_book` mit «nur Total» und bar (Bezahl-App nach Antwort), `vouchers`; `pitches` mit einem festen Platz, `permits` mit einer Bewilligung bis 31.3.
 - **Tabs auf dem iPhone:** Heute · Lager · ＋ · Kasse · Mehr. Regel: Ist `cash_book` an und weder `menu_card` noch `ordering`, wird «Kasse» der vierte Tab.
-- **Ein Tag:** 8 bis 9 Taps und 2 Beträge, unter 90 Sekunden (Ziel zum Messen): Wasser abhaken, Röstpfanne abhaken, Weggeworfen mit Mengen-Rad, Tagesabschluss mit Bar- und TWINT-Total.
+- **Ein Tag:** 8 bis 9 Taps und 2 Beträge, unter 90 Sekunden (Ziel zum Messen): Wasser abhaken, Röstpfanne abhaken, Weggeworfen mit Mengen-Rad, Tagesabschluss mit dem Total in bar und über die Bezahl-App.
 - **Unsichtbar:** Speisekarte, Bestellen, Produktion, Menüplan, Küchenmonitor, Zahlen, Team, Stempeln, Lohn, Charge, Lagerbereich, Etikett, Person, PIN, Stückelung.
 
 ### 2.16 Demo-Betriebe
@@ -560,8 +568,8 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 ### Teil A: Grundlage
 
 - **Modul:** – · **Ziel:** Plan, Entscheide und Fakten, bevor Code entsteht.
-- **Umfang:** Masterplan `docs/intern/ausbau.md` mit der Tabelle aus Abschnitt 0 des Auftrags (unverändert) und W1 bis W13; ADR-Entwürfe 0022 bis 0032 und `docs/adr/README.md`; `docs/fakten.md` Abschnitt «Arbeit und Zeit im Gastgewerbe»; `docs/plan.md` mit neuen Abschnitten und offenen Entscheiden; CLAUDE.md (Arbeitsweise 5), README und ADR-0020 nennen den wahren Stand «öffentlich seit 13.11.2026» (W12, Albans Entscheid); Bericht an Alban.
-- **Abnahme:** Kein Produktcode geändert; `pnpm check` grün (Format, Links, Sprachtest).
+- **Umfang:** Masterplan `docs/intern/ausbau.md` mit der Tabelle aus Abschnitt 0 des Auftrags (unverändert) und W1 bis W13; ADR-Entwürfe 0022 bis 0032 und `docs/adr/README.md`; `docs/fakten.md` Abschnitte 10 bis 13 («Arbeit und Zeit im Gastgewerbe und im Lebensmittelhandwerk», «Take-away, Lieferung und Stände», «Handwerk: Metzgerei und Bäckerei», «Buchführung, Kasse und Mehrwertsteuer»); `docs/plan.md` mit neuen Abschnitten und offenen Entscheiden; CLAUDE.md (Arbeitsweise 5), README und ADR-0020 nennen den wahren Stand «öffentlich seit 13.11.2026» (W12, Albans Entscheid); Bericht an Alban.
+- **Abnahme:** Kein Produktcode geändert; `pnpm check` grün (Format, Sprachtest); Links mit einem Skript von Hand geprüft.
 - **Braucht:** – · **Grösse:** M · **Stufe:** –
 - **ADR:** [ADR-0022] bis [ADR-0032], alle «Entwurf, zur Bestätigung durch Alban»
 - **Stand:** in Arbeit
@@ -661,7 +669,7 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 **AP-10 Kostenradar**
 
 - **Modul:** Zahlen (`numbers`, `sales`) · **Ziel:** Personal und Ware in einer Zahl, ruhig im Cockpit.
-- **Umfang:** (1) Personalkostenquote und Prime Cost mit Formeln aus `fakten.md`, nur für berechtigte Rollen, «Lohn fehlt» statt Zahl; (2) Zeile im Cockpit «Einkaufspreis gestiegen: Butter +15 %, 4 Gerichte über dem Ziel» aus `priceWatch` (Nachtrag zu ADR-0016, kein «Alarm»); (3) Tagesabschluss einer Kasse als Datei mit einmaliger Zuordnung der Spalten (ADR-0029); (4) Prognose nach Wochentag mit einer offenen Regel, die auch Backplan und Dienstplan nutzen; (5) Seiten Margen und Menu-Engineering fertig; TD-24, F-13, TD-27 nach E-21.
+- **Umfang:** (1) Personalkostenquote und Prime Cost mit Formeln aus `fakten.md`, nur für berechtigte Rollen, «Lohn fehlt» statt Zahl; (2) Zeile im Cockpit «Einkaufspreis gestiegen: Butter +15 %, 4 Gerichte über dem Ziel» aus `priceWatch` (Nachtrag zu ADR-0016, kein «Alarm»); (3) Tagesabschluss einer Kasse als Datei mit einmaliger Zuordnung der Spalten (ADR-0029); (4) Prognose nach Wochentag mit einer offenen Regel, die auch Backplan und Dienstplan nutzen; (5) Seiten Margen und Menu-Engineering fertig; TD-24, F-13, TD-27 nach E-21. Bildschirm und Papier heissen «Personal- und Warenkosten»; «Kostenradar» bleibt nur der Name des Pakets.
 - **Abnahme:** Jede Zahl nennt ihre Quelle und sagt, wenn sie unvollständig ist; Prognose ist in `docs/` beschrieben und getestet.
 - **Braucht:** AP-0, AP-3, AP-9, AP-16 · **Grösse:** L · **Stufe:** lokal
 - **ADR:** [ADR-0016] (Nachtrag), [ADR-0029] · **Entscheide vorher:** E-18; E-21 für TD-27
@@ -706,7 +714,7 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 **AP-15 Dokument-Ansicht vor dem Drucken**
 
 - **Modul:** Kern (Drucken) · **Ziel:** «Drucken» zeigt zuerst das Dokument in der App, im Stil von Randen (W2, ADR-0026).
-- **Umfang:** (1) Seite «Dokument» mit pdf.js auf dem Gerät, Blätter auf dem Grund, «Seite 1 von 3», Zeichnen beim Sichtbarwerden, Zoom; (2) Kopf mit Zurück und Teilen; Drucken und Sichern ausser in der installierten iOS-App; am Computer öffnet Drucken das PDF (E-07); (3) `PrintButton` und `usePrintAction`: ein Tipp erstellt das PDF und öffnet die Ansicht (entlastet TD-60, TD-62); (4) Stile «Übersicht», «Streifen», «Formular» im PDF-Kit (E-06); (5) alle 11 PDF-Bauer laufen durch die Ansicht; fester Rückweg nach ADR-0021.
+- **Umfang:** (1) Seite «Dokument» mit pdf.js auf dem Gerät, Blätter auf dem Grund, «Seite 1 von 3», Zeichnen beim Sichtbarwerden, Zoom; (2) Kopf mit Zurück und Teilen; Drucken und Sichern ausser in der installierten iOS-App; am Computer öffnet Drucken das PDF (E-07); (3) `PrintButton` und `usePrintAction`: ein Tipp erstellt das PDF und öffnet die Ansicht (entlastet TD-60, TD-62); (4) Stile «Übersicht», «Streifen», «Formular» im PDF-Kit (E-06); (5) alle PDF-Bauer (die 11 von heute und die Tagesliste der Bons aus AP-13) laufen durch die Ansicht; fester Rückweg nach ADR-0021.
 - **Abnahme:** Jede Druckseite öffnet die Ansicht; in der installierten iPhone-App führt Teilen zu «Drucken»; pdf.js läuft unter der heutigen CSP ohne `eval` und ohne WebAssembly; Grösse im Vorab-Cache gemessen.
 - **Braucht:** AP-0 · **Grösse:** M · **Stufe:** lokal
 - **ADR:** [ADR-0026], [ADR-0019], [ADR-0021] · **Entscheide vorher:** E-06, E-07
@@ -715,7 +723,7 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 **AP-16 Kasse und Belege**
 
 - **Modul:** Kasse und Belege (`cash_book`, `vouchers`, `month_package`) · **Ziel:** Jeden Tag wissen, wie es steht, ohne Quittungen zu zählen (W8, ADR-0029).
-- **Umfang:** (1) Tagesabschluss mit Zählen nach Stückelung oder Total, Karte, TWINT, Plattform, Wechselgeld; Kassenbuch als Ledger mit Prüfkette, kein Minussaldo, Differenz ruhig; schreibt `Sale` ohne Rezept je MWST-Satz; (2) «Wie steht es heute»: höchstens fünf Zahlen, Umsatz in der dunklen Karte, Zeilen `closing_open`, `vouchers_unchecked`, `cash_difference`, `driver_cash_open`, `month_package_ready` in «Heute»; (3) Beleg per Foto oder PDF als Ausgabe, Datei als Blob mit SHA-256; ein Befehl `vouchers.book` bucht Ausgabe, Wareneingang und Barausgabe zugleich; (4) Fahrerkassen; MWST-Methode am Betrieb mit Vorschau; (5) Monatspaket als ZIP ohne neue Abhängigkeit, Übersicht im Stil «Übersicht», CSV mit `LIESMICH.txt`, über `share-file.ts`, Nachträge statt Änderungen; Tagesabschluss als «Streifen».
+- **Umfang:** (1) Tagesabschluss mit Zählen nach Stückelung oder Total, Karte, Bezahl-App, Plattform, Wechselgeld; Kassenbuch als Ledger mit Prüfkette, kein Minussaldo, Differenz ruhig; schreibt `Sale` ohne Rezept je MWST-Satz; (2) «Wie steht es heute»: höchstens fünf Zahlen, Umsatz in der dunklen Karte, Zeilen `closing_open`, `vouchers_unchecked`, `cash_difference`, `driver_cash_open`, `month_package_ready` in «Heute»; (3) Beleg per Foto oder PDF als Ausgabe, Datei als Blob mit SHA-256; ein Befehl `vouchers.book` bucht Ausgabe, Wareneingang und Barausgabe zugleich; (4) Fahrerkassen; MWST-Methode am Betrieb mit Vorschau; (5) Monatspaket als ZIP ohne neue Abhängigkeit, Übersicht im Stil «Übersicht», CSV mit `LIESMICH.txt`, über `share-file.ts`, Nachträge statt Änderungen; Tagesabschluss als «Streifen».
 - **Abnahme:** Tagesabschluss unter einer Minute; jeder Franken zählt einmal (Tests); kein Text sagt «Buchhaltung», «Archiv» oder «Papier darf weg»; alte Sicherung kommt zurück.
 - **Braucht:** AP-0, AP-1, AP-15 · **Grösse:** L · **Stufe:** lokal
 - **ADR:** [ADR-0029] · **Entscheide vorher:** E-08, E-09, E-10
@@ -742,7 +750,7 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 **AP-19 Kopplung im WLAN (Versuch)**
 
 - **Modul:** Küchenmonitor (Option `pairing`) · **Ziel:** Theke und Ofen auf zwei Geräten, ohne Server (W13, ADR-0028).
-- **Umfang:** (1) Kopplung per QR-Tausch: Angebot und Antwort mit Fingerabdruck, WebRTC-Datenkanal, `iceServers: []`, nur lokale Kandidaten; (2) übertragen werden nur Gästebestellungen und ihre Ereignisse, idempotent über `commandId`, Nachholen nach Abbruch; (3) Anzeige «verbunden» oder «getrennt», neu koppeln mit zwei QR-Codes, Entkoppeln löscht den Schlüssel; (4) QR lesen mit Kamera nach Tipp (ADR-0032 oder reiner JS-Leser); Zeile in `nebenwirkungen.md` mit «Alban, 23.11.2026, ADR-0028»; (5) Messung auf zwei echten iPads im WLAN eines Betriebs: Dauer der Kopplung, Verhalten nach Sperre und App-Wechsel, Hotspot eines iPhones.
+- **Umfang:** (1) Kopplung per QR-Tausch: Angebot und Antwort mit Fingerabdruck, WebRTC-Datenkanal, `iceServers: []`, nur lokale Kandidaten; (2) übertragen werden nur Gästebestellungen und ihre Ereignisse, idempotent über `commandId`, Nachholen nach Abbruch; (3) Anzeige «verbunden» oder «getrennt», neu koppeln mit zwei QR-Codes, Entkoppeln löscht den Schlüssel; (4) QR lesen mit Kamera nach Tipp (ADR-0032 oder reiner JS-Leser); Zeile in `nebenwirkungen.md` mit «Alban, 23.11.2026, ADR-0028»; CLAUDE.md, harte Regel «Nichts verlässt das Gerät», bekommt den Zusatz «ausser Gästebestellungen über die Kopplung im WLAN des Betriebs (ADR-0028)», ADR-0011, Zeile «Mehrere Geräte», den Zusatz «dazu Bons über die Kopplung im WLAN (ADR-0028)»; (5) Messung auf zwei echten iPads im WLAN eines Betriebs: Dauer der Kopplung, Verhalten nach Sperre und App-Wechsel, Hotspot eines iPhones.
 - **Abnahme:** Option heisst «Versuch», bis Alban die Messung auf echten Geräten abnimmt; kein Server, kein STUN, kein TURN (Test); andere Tabellen gehen nie über die Kopplung (Test).
 - **Braucht:** AP-13, AP-12 (Monitor im Pilot in Gebrauch), E-17 oder ein reiner JS-Leser für QR-Codes · **Grösse:** L · **Stufe:** lokal
 - **ADR:** [ADR-0028], [ADR-0032] · **Entscheide vorher:** E-17 (oder reiner JS-Leser); E-14 (b) erst nach dem Versuch
@@ -754,7 +762,7 @@ Nur mit JA in Abschnitt 0.1. Bis dahin nur [ADR-0025] und Nahtstellen (Abschnitt
 
 **AP-20 Konten und Sync**
 
-- **Modul:** Kern · **Ziel:** Mehrere Geräte eines Betriebs über Netze hinweg.
+- **Modul:** Geräte und Netz (`sync`) · **Ziel:** Mehrere Geräte eines Betriebs über Netze hinweg.
 - **Umfang:** Konten mit Passkeys; Sync Ende-zu-Ende verschlüsselt, Schlüssel beim Betrieb, Kopplung per QR wie AP-19; Chargen beim Abgleich aus den Bewegungen neu rechnen, Inventur als Differenz (K-30); Küchenmonitor, Stempeluhr und Büro auf getrennten Geräten.
 - **Abnahme:** Server sieht nur Chiffretext und Metadaten (Prüfung); lokales Arbeiten ohne Netz bleibt.
 - **Braucht:** E-24 · **Grösse:** L · **Stufe:** Server
@@ -762,7 +770,7 @@ Nur mit JA in Abschnitt 0.1. Bis dahin nur [ADR-0025] und Nahtstellen (Abschnitt
 
 **AP-21 Web Push**
 
-- **Modul:** Kern (`reminders`) · **Ziel:** HACCP fällig, Schicht morgen, Bestellung bis 14 Uhr, Bon über Zeit als Mitteilung.
+- **Modul:** Geräte und Netz (`push`, nutzt `reminders`) · **Ziel:** HACCP fällig, Schicht morgen, Bestellung bis 14 Uhr, Bon über Zeit als Mitteilung.
 - **Umfang:** Push für Home-Screen-Apps ab iOS 16.4; Erlaubnis nur nach Tipp; Inhalt verschlüsselt.
 - **Abnahme:** keine Mitteilung ohne Erlaubnis.
 - **Braucht:** AP-20 · **Grösse:** M · **Stufe:** Server
@@ -786,7 +794,7 @@ Nur mit JA in Abschnitt 0.1. Bis dahin nur [ADR-0025] und Nahtstellen (Abschnitt
 
 **AP-24 Mehrere Standorte**
 
-- **Modul:** Kern · **Ziel:** Übersicht über Standorte, gemeinsame Rezepte als Kopie mit Herkunft, Personal zwischen Standorten, Filialen von Bäckerei und Kaffeebar.
+- **Modul:** Geräte und Netz (`locations`) · **Ziel:** Übersicht über Standorte, gemeinsame Rezepte als Kopie mit Herkunft, Personal zwischen Standorten, Filialen von Bäckerei und Kaffeebar.
 - **Umfang:** Organisation über Betrieben (K-31), kein Verweis über Betriebe.
 - **Abnahme:** ein Betrieb bleibt eine Küche (ADR-0003).
 - **Braucht:** AP-20 · **Grösse:** L · **Stufe:** Server
@@ -815,7 +823,7 @@ Nur mit JA in Abschnitt 0.1. Bis dahin nur [ADR-0025] und Nahtstellen (Abschnitt
 | 1 | Teil A | Plan, Entscheide und Fakten vor dem Code |
 | 2 | AP-0 Fundament | Allergen-Fehler sind die grösste Gefahr; Verkäufe, Mitternacht und Sicherung sind Voraussetzung für Bons und neue Tabellen |
 | 3 | AP-1 Funktionen 2.0 | Jedes neue Modul braucht Register, Optionen und Gerätemodus |
-| 4 | AP-13 Küchenmonitor auf einem Gerät | Albans wichtigstes Feature, zugesagt gleich nach Fundament und Modul-System (W13); braucht keinen Entscheid |
+| 4 | AP-13 Küchenmonitor auf einem Gerät | Albans wichtigste neue Funktion, zugesagt gleich nach Fundament und Modul-System (W13); braucht keinen Entscheid aus Abschnitt 0. E-03 und E-04 baut die Session mit der Empfehlung, die Gästedaten der Lieferung (E-05, [Datenfluss]) erst nach Albans Antwort |
 | 5 | AP-15 Dokument-Ansicht | W2; jedes spätere Papier (Tagesabschluss, Monatspaket, Monatsblatt) baut darauf; bringt pdf.js für AP-9 |
 | 6 | AP-14 Varianten | Die ersten Kunden bonieren Gerichte mit vielen Varianten; Allergene und Tierart je Variante sind Pflicht |
 | 7 | AP-16 Kasse und Belege | W8: Umsatz und Kasse jeden Tag ohne Quittungen zählen; Kassenbuch ist für Imbiss und Stand ausdrücklich verlangt |
@@ -949,7 +957,7 @@ Frei heisst: ein Betrieb, ein Gerät oder mehrere Geräte, die je für sich arbe
 
 ### 7.5 Was ein Abo später einschalten könnte
 
-Nur Dienste, die einen Server brauchen, und nur nach Albans JA zu Stufe 2 (E-24) und zum Modell (E-22).
+Nur Dienste, die einen Server brauchen, und nur nach Albans JA zu Stufe 2 (E-24) und zum Modell (E-22). Ein Dienst mit Server ist nie ein Kern-Teil; Konto, Abgleich, Mitteilungen und mehrere Standorte bilden das Modul «Geräte und Netz» (Abschnitt 2.4).
 
 | Dienst | Paket | Warum ein Server |
 | --- | --- | --- |
@@ -972,7 +980,7 @@ Nur Dienste, die einen Server brauchen, und nur nach Albans JA zu Stufe 2 (E-24)
 
 - Der Kern hängt nie an `availability` (E-02): Selbstkontrolle, Allergene und Deklaration, Rezepte, Betriebskalender, Sichern, Zurückholen, Exportieren und Löschen. Ein Test hält das fest.
 - Aufzeichnungen, die ein Betrieb aufbewahren und vorzeigen muss (Selbstkontrolle nach LMG Art. 26, Arbeitszeit nach Arbeitsgesetz; Fristen in `docs/fakten.md`), bleiben lesbar, exportierbar, druckbar und sicherbar, auch wenn ein Abo endet (ADR-0006, Punkt 3).
-- Das Modul «Selbstkontrolle» (Checklisten, Übergabe, Schulungen) ist schaltbar, damit kleine Betriebe schlank bleiben, aber nicht für ein Abo vorgesehen (7.4).
+- Das Modul «Selbstkontrolle» (Checklisten, Übergabe, Schulungen) ist schaltbar, damit kleine Betriebe schlank bleiben, und nie an `availability` gebunden (Test, ADR-0022 Punkt 13).
 
 ### 7.7 Die Nahtstelle `availability` (gebaut in AP-1)
 
@@ -1030,8 +1038,8 @@ Markierungen: **[Abschnitt 0: Server]**, **[Abschnitt 0: Geld]**, **[Abschnitt 0
 | Nr. | Vor | Frage | (a) | (b) | Empfehlung | Antwort |
 | --- | --- | --- | --- | --- | --- | --- |
 | E-01 | AP-1 | Wörter des Baukastens | «Modul», «Funktion», «Option», «Umfang» (Schlank, Üblich, Alles, Eigene Auswahl), «einschalten» | Albans Wörter «Paket» und «freischalten» | (a): «Paket» und «freischalten» klingen nach Kauf und verraten das Geschäftsmodell in der App | offen |
-| E-02 | AP-1 | Kern nie an `availability` gebunden: Selbstkontrolle, Allergene, Rezepte, Kalender, Sichern und Löschen | bestätigen | Selbstkontrolle als Modul, wie W6 wörtlich | (a): Selbstkontrolle ist für jeden Betrieb Pflicht (LMG Art. 26), Sichern und Löschen sind ein Recht der Person. **[Lizenz]** (Geschäftsmodell, W5) | offen |
-| E-03 | AP-13 | Beträge auf dem Bon | Option, Standard aus, für Lieferung mit Fahrerkasse an; nie Beleg für Gäste, nie Zahlung, nur Schweiz | nie Beträge; den Betrag kennt die Kasse oder die Plattform | (a): Wer liefert, braucht den Betrag an der Tür. Eine Ausgabe für Deutschland oder Österreich ohne Kassenfunktion bleibt dein Entscheid | offen |
+| E-02 | AP-1 | Kern und Modul Selbstkontrolle nie an `availability` gebunden: Selbstkontrolle mit Checklisten, Übergabe und Schulungen, Allergene, Rezepte, Kalender, Sichern und Löschen | bestätigen | Selbstkontrolle als Modul, wie W6 wörtlich | (a): Selbstkontrolle ist für jeden Betrieb Pflicht (LMG Art. 26), Sichern und Löschen sind ein Recht der Person. **[Lizenz]** (Geschäftsmodell, W5) | offen |
+| E-03 | AP-13 | Beträge auf dem Bon | Option, Standard aus; an beim Pizza-Lieferdienst (Lieferung mit Fahrerkasse); nie Beleg für Gäste, nie Zahlung, nur Schweiz | nie Beträge; den Betrag kennt die Kasse oder die Plattform | (a): Wer liefert, braucht den Betrag an der Tür. Eine Ausgabe für Deutschland oder Österreich ohne Kassenfunktion bleibt dein Entscheid | offen |
 | E-04 | AP-13 | Wörter des Küchenmonitors | «Küchenmonitor», «Bon», «Gästebestellung», «Pass», «Ausgegeben», «Zurückholen», «Abholnummer» | «Bonschiene», «Hinaus» | (a) | offen |
 | E-05 | AP-13 | Daten von Gästen | Lieferung: Adresse und Telefon bis Ende des Geschäftstags; Vorbestellung: Name und Telefon bis 30 Tage nach Abholung; keine Kundenkartei | dazu eine Kundenkartei mit Einwilligung, mit eigenem ADR | (a). **[Datenfluss]** | offen |
 | E-06 | AP-15 | Stil der Dokumente | drei Stile auf hellem Papier: «Übersicht» für Berichte und Monatspaket, «Streifen» für Tagesabschluss und Stempel-Beleg, «Formular» für Kontrolle, Monatsblatt, Lohn; kein Strichcode | überall nüchtern, Stil nur in der Ansicht | (a): sieht aus wie Rettich, spart Toner und wird nicht mit einem amtlichen Beleg verwechselt | offen |
@@ -1050,7 +1058,7 @@ Markierungen: **[Abschnitt 0: Server]**, **[Abschnitt 0: Geld]**, **[Abschnitt 0
 | E-14 | AP-3 | Stempeluhr auf einem zweiten Gerät | Stufe 1 auf dem Gerät des Betriebs, Zusammenführen per Datei | die Kopplung im WLAN nach dem Versuch auch für Zeitbuchungen öffnen | (a) jetzt, (b) nach dem Versuch neu fragen. **[Datenfluss]** | offen |
 | E-15 | AP-6 | Was «Lohn» heisst | Export für die Treuhand: Stunden, Zuschläge, Abwesenheiten, Bruttolohn | volle Lohnabrechnung mit Abzügen | (a): (b) braucht alle Sozialversicherungen mit Quelle und trägt Haftung | offen |
 | E-16 | AP-5 | Abwesenheiten mit Gesundheitsbezug | Arten wie im Auftrag, nur Art, Datum, Grad | nur «bezahlt», «unbezahlt» und Ferien | (a). **[Datenfluss]** | offen |
-| E-17 | AP-19 | CSP mit `'wasm-unsafe-eval'` | erlauben, alles aus eigener Herkunft | keine Texterkennung, keine Codes (QR nur mit reinem JS-Leser) | (a): nichts verlässt das Gerät. **[harte Regel]** | offen |
+| E-17 | AP-19, AP-9 | CSP mit `'wasm-unsafe-eval'` | erlauben, alles aus eigener Herkunft | keine Texterkennung, keine Codes (QR nur mit reinem JS-Leser) | (a): nichts verlässt das Gerät. **[harte Regel]** | offen |
 | E-18 | AP-9 | Datei-Import ist keine Anbindung (Kassen-Tagesabschluss, Waagenbericht, Listen) | bestätigen | jeder Import einzeln mit dir | (a) (ADR-0011 nennt den Kassen-Import «dein Entscheid») | offen |
 
 ### 8.3 Vor dem Pilot
@@ -1105,11 +1113,11 @@ In der Reihenfolge aus Abschnitt 5. Stand: **offen**, **in Arbeit** oder **ferti
 | 19 | AP-8 Erinnerungen ohne Server | Kern | lokal | M | offen | – |
 | 20 | AP-11 Gäste und Sichtbarkeit | Speisekarte und Gäste | lokal | M | offen | – |
 | 21 | AP-18 Laden und Theke | Laden und Theke | lokal | L | offen | – |
-| – | AP-20 Konten und Sync | Kern | Server | L | offen, wartet auf E-24 | – |
-| – | AP-21 Web Push | Kern | Server | M | offen, wartet auf E-24 | – |
+| – | AP-20 Konten und Sync | Geräte und Netz | Server | L | offen, wartet auf E-24 | – |
+| – | AP-21 Web Push | Geräte und Netz | Server | M | offen, wartet auf E-24 | – |
 | – | AP-22 Zugang für Mitarbeitende | Team und Zeit | Server | L | offen, wartet auf E-24 | – |
 | – | AP-23 Speisekarte im Netz | Speisekarte und Gäste | Server | M | offen, wartet auf E-24 und eine Adresse | – |
-| – | AP-24 Mehrere Standorte | Kern | Server | L | offen, wartet auf E-24 | – |
+| – | AP-24 Mehrere Standorte | Geräte und Netz | Server | L | offen, wartet auf E-24 | – |
 | – | AP-25 Assistent | – | Server | L | offen, wartet auf JA zur KI | – |
 | – | AP-30 Aushilfen-Pool je Region | Team und Zeit | 3 | L | Vision | – |
 | – | AP-31 Anonymer Branchenvergleich | Zahlen | 3 | L | Vision | – |
@@ -1157,10 +1165,13 @@ Die Recherchen für Teil A (Doku und ADRs, Code, Rettich, Arbeitsrecht, Jugendsc
 | 7. Haltbarkeit von Eigenproduktion | Fristen für Selbstgemachtes | AP-18 (Etiketten) |
 | 8. Rüstverluste (Ausbeute) | Ausbeuten | AP-18 (Zerlegen) |
 | 9. Datumsarten | Verbrauchsdatum, MHD, nach dem Datum | AP-18 |
-| 10. Was offen bleibt | offene Fragen der Fakten | alle |
-| Arbeit und Zeit im Gastgewerbe (neu, Teil A) | L-GAV, Arbeitsgesetz und ArGV 1, ArGV 5 (Jugendliche und Lernende), Feiertage je Kanton, Trinkgeld und AHV, Datenschutz für Daten der Mitarbeitenden | AP-2 bis AP-6, AP-10 |
+| 10. Arbeit und Zeit im Gastgewerbe und im Lebensmittelhandwerk (neu, Teil A) | L-GAV und GAV des Handwerks, Arbeitsgesetz mit ArGV 1, 2 und 5 (Jugendliche und Lernende), Feiertage je Kanton, Ferien und Abwesenheiten, Trinkgeld und AHV, Lohnunterlagen und Mindestlöhne, Datenschutz für Daten der Mitarbeitenden, Schulungsnachweise | AP-2 bis AP-7, AP-10 |
+| 11. Take-away, Lieferung und Stände (neu, Teil A) | Vertrag je Betrieb, Allergene und Information bei Bestellungen auf Distanz, Daten von Gästen, Hygiene an Drehspiess, Pizzastation und Fritteuse, Transport, Fahrer:innen, Bewilligungen für Stände, Speiseeis, Marroni, Selbstkontrolle im kleinen Betrieb | AP-13, AP-14, AP-17 |
+| 12. Handwerk: Metzgerei und Bäckerei (neu, Teil A) | Kennzeichnung vorverpackter Ware, Nährwerte und Ausnahme, Datum und Los, Brot und Fleisch, Hackfleisch, Rückverfolgbarkeit, Bewilligung, Hygiene, Nachtarbeit, GAV Bäckerei und Fleisch, Verkauf nach Gewicht | AP-18 |
+| 13. Buchführung, Kasse und Mehrwertsteuer (neu, Teil A) | Buchführung und Aufbewahrung (OR Art. 958f), Belege und Scans, Kassenbuch und Kassensturz, Tagesabschluss, Steuerpflicht, Belege nach Abgabe, Pauschale für Imbisse, Saldosteuersätze, Fristen, was die Treuhand braucht | AP-13, AP-16 |
+| 14. Was offen bleibt | offene Fragen der Fakten, je Abschnitt | alle |
 
-**Was vor dem jeweiligen Paket noch in `docs/fakten.md` kommt** (die Recherchen haben Quellen dazu gefunden; übernommen wird nur, was beim Bau neu gelesen ist):
+**Was vor dem jeweiligen Paket noch geprüft wird oder in `docs/fakten.md` kommt** (die Abschnitte 10 bis 13 tragen die meisten Stellen schon mit Quelle und Marke; jedes Paket liest die Stellen, die es nutzt, beim Bau neu und nimmt die offenen Punkte aus Abschnitt 14 mit):
 
 - **AP-10:** Formeln für Personalkostenquote und Prime Cost (K-27); Regel der Prognose (in `docs/` beschrieben).
 - **AP-13, AP-14:** Tierart in der Sachbezeichnung (VLtH Art. 9); Allergene bei Bestellungen auf Distanz und bei Lieferung.
@@ -1181,7 +1192,7 @@ Neu in Teil A, alle «Entwurf, zur Bestätigung durch Alban»:
 | [ADR-0026] | Dokument-Ansicht vor dem Drucken | AP-15 |
 | [ADR-0027] | Küchenmonitor und Bons auf einem Gerät | AP-13, AP-14 |
 | [ADR-0028] | Kopplung von Geräten im WLAN des Betriebs | AP-19 |
-| [ADR-0029] | Kasse und Belege: Kassenbuch, Belege mit Bild, Monatspaket | AP-9, AP-10, AP-16 |
+| [ADR-0029] | Kasse und Belege: Kassenbuch, Belege mit Bild, Monatspaket | AP-9, AP-10, AP-16, AP-18 |
 | [ADR-0030] | Daten der Mitarbeitenden: Minimierung, Sichtbarkeit, Aufbewahrung, Verschlüsselung | AP-2 bis AP-6, AP-22 |
 | [ADR-0031] | Betriebsarten, Saison und Standplätze | AP-12, AP-17, AP-18 |
 | [ADR-0032] | Erkennung auf dem Gerät: WebAssembly, Texterkennung, Codes und Sprache | AP-9, AP-19 |

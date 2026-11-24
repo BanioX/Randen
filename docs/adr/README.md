@@ -9,7 +9,7 @@ Jeder Entscheid mit Folgen steht hier als eigene Datei `NNNN-titel.md` (ADR-0001
 | [0003](0003-three-layers-local-first.md) | Drei Schichten, local-first, eigene IDs und Soft-Delete | angenommen | 2026-11-14 |
 | [0004](0004-money-units-and-prices.md) | Geld als Ganzzahl, Stückpreise pro 1000 Basiseinheiten | angenommen | 2026-11-14 |
 | [0005](0005-contract-first-modules.md) | Contract-first, und jedes Modul besitzt seinen Teil | angenommen | 2026-11-14 |
-| [0006](0006-data-stays-on-the-device.md) | Betriebsdaten bleiben auf dem Gerät | angenommen | 2026-11-14 |
+| [0006](0006-data-stays-on-the-device.md) | Betriebsdaten bleiben auf dem Gerät | angenommen, Ausnahme für Bons im Entwurf 0028 | 2026-11-14 |
 | [0007](0007-stock-ledger.md) | Chargen, FEFO und das Lager-Ledger | angenommen | 2026-11-14 |
 | [0008](0008-computed-not-stored.md) | Allergene, Herkunft, Wareneinsatz und Marge werden berechnet, nie gespeichert | angenommen | 2026-11-14 |
 | [0009](0009-wine-red-design.md) | Rotwein, Traube, Kork; und Zinnober für das, was falsch ist | angenommen | 2026-11-14 |
@@ -17,8 +17,8 @@ Jeder Entscheid mit Folgen steht hier als eigene Datei `NNNN-titel.md` (ADR-0001
 | [0011](0011-no-partner-integrations.md) | Keine Anbindungen an Kasse, Lieferanten und Gäste-Geräte | angenommen | 2026-11-14 |
 | [0012](0012-facts-with-sources.md) | Rechtliche Angaben nur mit Quelle, Richtwerte heissen Richtwerte | angenommen | 2026-11-14 |
 | [0013](0013-iphone-ipad-web.md) | Eine App für iPhone, iPad und Web | angenommen, ergänzt durch 0019 | 2026-11-14 |
-| [0014](0014-essentials-and-extras.md) | Grundfunktionen zuerst, alles Weitere zum Einschalten | teilweise ersetzt durch 0015 | 2026-11-15 |
-| [0015](0015-betriebsarten-und-funktionen.md) | Betriebsarten und Funktionen: jede Küche wählt ihre Komplexität | angenommen | 2026-11-15 |
+| [0014](0014-essentials-and-extras.md) | Grundfunktionen zuerst, alles Weitere zum Einschalten | teilweise ersetzt durch 0015, der Rest durch 0022 (Entwurf) | 2026-11-15 |
+| [0015](0015-betriebsarten-und-funktionen.md) | Betriebsarten und Funktionen: jede Küche wählt ihre Komplexität | angenommen, ergänzt durch 0022 und 0031 (Entwurf) | 2026-11-15 |
 | [0016](0016-preisaenderung-durchrechnen.md) | Preisänderung durchrechnen: eine Frage, kein Eingriff | angenommen | 2026-11-15 |
 | [0017](0017-sicherung-format-und-verschluesselung.md) | Sicherung: Format und Verschlüsselung | Entwurf, zur Bestätigung durch Alban | 2026-11-15 |
 | [0018](0018-speisekarte.md) | Speisekarte: aus den Rezepten, Gästeansicht auf dem Gerät, Export als Datei | angenommen, ergänzt durch 0019 | 2026-11-15 |

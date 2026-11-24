@@ -83,7 +83,7 @@ Begriffe in der App (deutsch), im Code (englisch) und was sie bedeuten. Neue Beg
 
 ## Geplant im Ausbau (noch nicht gebaut)
 
-Begriffe aus dem Ausbau vom 23.11.2026, festgelegt in den Entwürfen ADR-0022 bis ADR-0032 und im Masterplan ([`intern/ausbau.md`](intern/ausbau.md)). Keiner steht schon in der App. Wer ein Paket baut, zieht seine Begriffe in die Tabelle oben.
+Begriffe aus dem Ausbau vom 23.11.2026, festgelegt in den Entwürfen ADR-0022 bis ADR-0032 und im Masterplan ([`intern/ausbau.md`](intern/ausbau.md)). Neu oder erweitert; «Rolle» und «Beleg» gibt es schon und bekommen neue Werte. Wer ein Paket baut, zieht seine Begriffe in die Tabelle oben.
 
 | In der App | Im Code | Bedeutung |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ Begriffe aus dem Ausbau vom 23.11.2026, festgelegt in den Entwürfen ADR-0022 bi
 | Bon | `GuestOrder` auf dem Bildschirm | Die Gästebestellung auf der Schiene des Küchenmonitors, mit Abholnummer, Kanal und Abgabe; nie ein Beleg für Gäste und nie eine Zahlung (ADR-0027) |
 | Küchenmonitor | Funktion `kitchen_display` | Der Bildschirm in der Küche, auf dem die Bons erscheinen, aufleuchten und mit einem Tipp ausgegeben werden (AP-13, ADR-0027) |
 | Pass | Gerätemodus `pass` | Das Gerät am Pass, auf dem Bons im Vollbild erfasst und ausgegeben werden (ADR-0027) |
-| Abholanzeige | `/pass/pickup` | Ein zweiter Bildschirm für Gäste mit den Abholnummern, die fertig sind; eine eigene Adresse, kein Gerätemodus (ADR-0027) |
+| Abholanzeige | `/pass/pickup` | Ein zweiter Bildschirm für Gäste mit den Abholnummern in Arbeit und fertig, ohne Positionen; eine eigene Adresse, kein Gerätemodus (ADR-0027) |
 | Neu, In Arbeit, Fertig, Unterwegs, Ausgegeben | `placed`, `started`, `ready`, `out`, `served` | Die Schritte eines Bons; «Unterwegs» gibt es nur bei Lieferung (ADR-0027) |
 | Zurückholen, Storniert | `recalled`, `cancelled` | Ein ausgegebener Bon kommt zurück auf die Schiene; ein stornierter Bon fällt weg (ADR-0027) |
 | Abholnummer | `pickupNumber` | Die Nummer, mit der ein Bon aufgerufen wird, fortlaufend je Geschäftstag ab 1 (ADR-0027) |

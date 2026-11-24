@@ -2,7 +2,7 @@
 
 - **Status:** Entwurf, zur Bestätigung durch Alban (23.11.2026)
 - **Datum:** 2026-11-23
-- **Entscheid von:** Claude, nach Albans Auftrag und seinen Wünschen vom 23.11.2026: W7 (erste Kunden: Imbiss, Dönerstand, Pizza-Lieferdienst), W9 («Was ist mit Maroni stand oder gelato verkäufer wir decken alles ab»), W10 (die kleine Kaffeebar) und W11 (Metzgerei und Bäckerei). Die Kürzel W, E, AP und K stehen im Masterplan [`../intern/ausbau.md`](../intern/ausbau.md).
+- **Entscheid von:** Claude, nach Albans Auftrag und seinen Wünschen vom 23.11.2026: W7 (erste Kunden: Imbiss, Dönerstand, Pizza-Lieferdienst), W9 (jeder Lebensmittelbetrieb, auch Marronistand und Glace), W10 (die kleine Kaffeebar) und W11 (Metzgerei und Bäckerei). Die Kürzel W, E, AP und K stehen im Masterplan [`../intern/ausbau.md`](../intern/ausbau.md).
 - **Ersetzt:** in [ADR-0015](0015-betriebsarten-und-funktionen.md) die Tabelle «Vorschläge je Betriebsart» und die Frage «Wo essen deine Gäste meistens?». «Die Art schlägt vor, die Antworten entscheiden» und «Ausschalten blendet nur aus» bleiben.
 - **Ergänzt:** [ADR-0022](0022-funktionen-2-0-module-optionen-rollen-und-geraetemodus.md) (Feld `suggest` im Register, Umfang, Kern-Teil `calendar`, die Module «Standplätze und Bewilligungen» und «Laden und Theke»)
 - **Betrifft:** [ADR-0007](0007-stock-ledger.md) (Zerlegen im Ledger), [ADR-0008](0008-computed-not-stored.md) (ob ein Tag offen ist, wird berechnet), [ADR-0011](0011-no-partner-integrations.md) (Waage und Kasse nur als Datei), [ADR-0012](0012-facts-with-sources.md) (Richtwerte), [ADR-0016](0016-preisaenderung-durchrechnen.md) (Preise beim Saisonbeginn), [ADR-0017](0017-sicherung-format-und-verschluesselung.md) (Sicherung am Saisonende), [ADR-0023](0023-team-arbeitszeit-und-zeit-ledger.md) (Regelwerk je Art, Saisonbetrieb), [ADR-0024](0024-erinnerungen-ohne-server.md) (Pause, Saisonbeginn, Bewilligungen), [ADR-0027](0027-kuechenmonitor-und-bons-auf-einem-geraet.md) (Küchenmonitor je Art), [ADR-0029](0029-kasse-und-belege.md) (Kasse am Stand, Tagesabschluss je Standplatz)
@@ -18,9 +18,9 @@ Randen kennt 14 Betriebsarten (`BusinessKindSchema`, `packages/core/src/model/bu
 - **«Anderer Betrieb» schlägt alles vor** (`business-profiles.ts:181`, Satz «Alle Funktionen, du wählst selbst» in `messages.ts:81`). Mit 31 Funktionen im Register (ADR-0022) wäre das kein Anfang mehr (K-09).
 - **Teamgrösse:** «3 bis 10» und «Mehr als 10» (`messages.ts:105-110`) treffen keine Grenze im Recht. Kleinstbetriebe dürfen die Selbstkontrolle einfacher dokumentieren; was ein Kleinstbetrieb ist, steht mit Quelle in [`../fakten.md`](../fakten.md), Abschnitt «Take-away, Lieferung und Stände», die Kategorien der Branchenleitlinie im Abschnitt «Selbstkontrolle und HACCP».
 - **Kein Kalender:** Randen kennt keine Ruhetage, Betriebsferien und Saisons. Das Cockpit verlangt an jedem Tag eine Messung für jeden Lagerbereich mit Grenzwert (`packages/core/src/modules/cockpit/use-cases.ts:249-263`), der Reinigungsplan kennt nur Häufigkeiten (`scheduledOn`, `packages/core/src/modules/haccp/rules.ts:48-66`). Ein Marronistand sähe den ganzen Sommer offene Zeilen.
-- **Ein Ort je Betrieb:** Das Glossar sagt «Ein zweiter Standort ist ein zweiter Betrieb» (`docs/glossar.md:7`). Ein Food Truck, der jeden Tag woanders steht, hat aber ein Lager, eine Kasse und ein Team.
+- **Ein Ort je Betrieb:** Das Glossar sagt «Ein zweiter Standort ist ein zweiter Betrieb» (`docs/glossar.md:7`). Ein Foodtruck, der jeden Tag woanders steht, hat aber ein Lager, eine Kasse und ein Team.
 - **Bewilligungen:** Am Stand ist der Platz das Nadelöhr. Er wird für mehrere Jahre vergeben, die Nutzung oft jährlich bewilligt; dazu kommen die Meldung bei der Lebensmittelkontrolle und kantonale Regeln für das Gastgewerbe, die vom Konsum an Ort abhängen (`fakten.md`, Abschnitt «Take-away, Lieferung und Stände»).
-- **Handwerk:** Metzgerei und Bäckerei zerlegen, backen nach Plan, verkaufen nach Gewicht, nehmen Vorbestellungen an und kennzeichnen vorverpackte Ware voll (`fakten.md`, Abschnitt «Handwerk»). In Randen hat ein Rezept genau ein Ergebnis (`packages/core/src/model/recipe.ts:92`), das Etikett ist ein Küchenetikett (`apps/web/src/features/production/print-text.ts:29-51`), und die Gründe zum Wegwerfen kennen keinen Verbleib (`WasteReasonSchema`, `packages/core/src/model/stock.ts:73`).
+- **Handwerk:** Metzgerei und Bäckerei zerlegen, backen nach Plan, verkaufen nach Gewicht, nehmen Vorbestellungen an und kennzeichnen vorverpackte Ware voll (`fakten.md`, Abschnitt «Handwerk: Metzgerei und Bäckerei»). In Randen hat ein Rezept genau ein Ergebnis (`packages/core/src/model/recipe.ts:92`), das Etikett ist ein Küchenetikett (`apps/web/src/features/production/print-text.ts:29-51`), und die Gründe zum Wegwerfen kennen keinen Verbleib (`WasteReasonSchema`, `packages/core/src/model/stock.ts:73`).
 - **Selbstkontrolle je Produkt:** Drehspiess, Auftauen, Transport, Glacevitrine, Softeismaschine und Kaffeemaschine kommen nicht vor; die Messarten sind Lagerung, Wareneingang, Kerntemperatur, Heisshalten und Abkühlen (`TemperatureKindSchema`, `packages/core/src/model/haccp.ts:13-19`).
 - **Eine Demo:** Das Demo-Bistro schaltet alle Funktionen ein (`packages/core/src/modules/demo/build.ts:495-498`).
 
@@ -34,7 +34,7 @@ Gewählt in zwei Schritten: erst die Gruppe, dann die Art. «Anderer Betrieb» s
 | --- | --- | --- | --- | --- |
 | Stand und mobil | Marronistand | `chestnut_stand` | «Marroni rösten und in der Tüte verkaufen, an einem festen Platz im Winter.» | neu |
 | | Glace und Gelato | `ice_cream` | «Glace an der Theke oder am Stand, gekauft oder selbst gemacht.» | neu |
-| | Food Truck | `food_truck` | «Kochen im Wagen, an wechselnden Plätzen und an Anlässen.» | neu |
+| | Foodtruck | `food_truck` | «Kochen im Wagen, an wechselnden Plätzen und an Anlässen.» | neu |
 | | Marktstand | `market_stall` | «Am Wochen- oder Monatsmarkt, mit Essen zum Mitnehmen oder eigener Ware.» | neu |
 | | Kiosk | `kiosk` | «Snacks, Kaffee, Sandwiches und Getränke über die Theke, viel davon fertig eingekauft.» | neu |
 | | Pop-up, Buvette und Festwirtschaft | `popup` | «Für eine Zeit oder einen Anlass: Buvette, Festzelt, Vereinsanlass, Pop-up-Restaurant.» | neu |
@@ -63,7 +63,7 @@ Gewählt in zwei Schritten: erst die Gruppe, dann die Art. «Anderer Betrieb» s
 
 ### 2. Die Art schlägt vor, die Antworten entscheiden
 
-Das bleibt aus ADR-0015. Höchstens 11 Bildschirme, je unter 20 Sekunden, zusammen unter 5 Minuten (Ziele zum Messen in AP-12). Gespeichert werden nicht die Antworten, nur ihr Ergebnis: Funktionen, Optionen, Kalender, Standplätze. Jede Frage spricht eine Person mit «du» an (K-10).
+Das bleibt aus ADR-0015. Höchstens 11 Bildschirme, je unter 20 Sekunden, zusammen unter 5 Minuten (Ziele zum Messen in AP-12). Gruppe und Art stehen auf einem Bildschirm (die Arten erscheinen unter der gewählten Gruppe). Gespeichert werden nicht die Antworten, nur ihr Ergebnis: Funktionen, Optionen, Kalender, Standplätze. Jede Frage spricht eine Person mit «du» an (K-10).
 
 | Bildschirm | Frage | Antworten | Wirkung | Für |
 | --- | --- | --- | --- | --- |
@@ -72,17 +72,17 @@ Das bleibt aus ADR-0015. Höchstens 11 Bildschirme, je unter 20 Sekunden, zusamm
 | Ware | «Woher kommt deine Ware?» | wie heute | `market`, `ordering` | alle |
 | Team | «Wie viele Personen arbeiten in deinem Betrieb, mit Aushilfen?» | «Ich allein oder zu zweit», «3 bis 9», «10 oder mehr» (`solo`, `small`, `large`) | `team`, `places`, Ansicht, Umfang der Selbstkontrolle | alle |
 | Dein Team | «Arbeitet dein Team in Schichten?» und «Wie erfasst du heute die Arbeitszeit deines Teams?» | ja, nein; «Auf Papier», «Mit einer Tabelle», «Gar nicht», «Mit einem anderen Programm» | `roster`; `time_clock` ausser bei «anderes Programm» | Team ab 3, sobald `time_clock` im Register steht (AP-3) |
-| Gäste | «Wie kommt das Essen zu deinen Gästen?» (mehrfach) und «Wie nimmst du heute Bestellungen auf?» | «Hier im Lokal», «Zum Mitnehmen», «Wir liefern»; «Mündlich an der Theke», «Mit einer Kasse», «Telefon und Zettel», «Tablets von Plattformen» | MWST neuer Gerichte; `guest_delivery`; `kitchen_display` an, ausser bei «Mit einer Kasse» (K-01) | Stand und mobil, Take-away, Café und Bar |
-| Selbst machen | «Machst du selbst, was du verkaufst?» | «Das meiste», «Einiges», «Nein, ich kaufe es fertig ein» | `production` an, vorgeschlagen, aus | Glace, Food Truck, Marktstand, Kiosk, Pop-up, Café |
+| Gäste | «Wie kommt das Essen zu deinen Gästen?» (mehrfach) und «Wie nimmst du heute Bestellungen auf?» | «Hier im Lokal», «Zum Mitnehmen», «Geliefert»; «Mündlich an der Theke», «Mit einer Kasse», «Telefon und Zettel», «Tablets von Plattformen» | MWST neuer Gerichte; `guest_delivery`; `kitchen_display` an, ausser bei «Mit einer Kasse» (K-01) | Stand und mobil, Take-away, Café und Bar |
+| Selbst machen | «Machst du selbst, was du verkaufst?» | «Das meiste», «Einiges», «Nein, ich kaufe es fertig ein» | `production` an, vorgeschlagen, aus | Glace, Foodtruck, Marktstand, Kiosk, Pop-up, Café |
 | Wann und wo | «Wann und wo verkaufst du?» | «Das ganze Jahr», «In einer Saison» (Monate vorbelegt), «Nur an Anlässen»; «Immer am selben Platz», «An wechselnden Plätzen», «An Märkten und Anlässen» | Saison im Kalender; `pitches`, `permits` | Stand und mobil; Hotelküche nur «Hast du das ganze Jahr offen?» |
 | Werkstatt | «Wie kaufst du Fleisch ein?», «Arbeitet jemand in der Nacht?» | «Ganze Tiere oder Hälften», «Viertel und grosse Stücke», «Fertig zugeschnitten»; ja, nein | `cutting`; Nachtregeln im Regelwerk | Metzgerei; Bäckerei nur die Nacht |
 | Laden | «Was gehört zu deinem Laden?» (mehrfach) | «Abgepackte Ware für andere Läden», «Filialen oder Wiederverkäufer», «Bestellungen für einen bestimmten Tag», «Ein Café oder Take-away» | `packed_labels`, `dispatch`, `preorders`, `menu_card` | Bäckerei, Metzgerei |
-| Zahlen | «Wie zahlen deine Gäste?» (mehrfach) und «Hast du eine Kasse, die einen Tagesabschluss druckt?» | bar, Karte, TWINT; ja, nein | `cash_book` mit `payments` und `register` | alle mit Verkauf an Gäste (nicht Spital und Heim, Kita, Produktionsküche) |
+| Zahlen | «Wie zahlen deine Gäste?» (mehrfach) und «Hast du eine Kasse, die einen Tagesabschluss druckt?» | bar, Karte, Bezahl-App; ja, nein | `cash_book` mit `payments` und `register` | alle mit Verkauf an Gäste (nicht Spital und Heim, Kita, Produktionsküche) |
 | Name | «Wie heisst dein Betrieb?» | Text | – | alle |
 | Funktionen | «Das richtet Randen für dich ein» | nach Modulen, Umfang wählbar | speichern mit «Fertig» | alle |
 
 - **Teamgrösse:** Die Kennungen `solo`, `small` und `large` bleiben; nur Frage, Texte und Grenze ändern sich. Die Grenze folgt dem Kleinstbetrieb der LGV; die Kategorien der Branchenleitlinie ziehen sie leicht anders, und die Verordnung geht der Leitlinie vor (`fakten.md`, Abschnitte «Take-away, Lieferung und Stände» und «Selbstkontrolle und HACCP»). Bei «10 oder mehr» kommen wie heute «Wo ist was?» und «Erweitert» dazu (`business-profiles.ts:274-285`).
-- **MWST neuer Gerichte:** Wer nur «Zum Mitnehmen» oder «Wir liefern» wählt, bekommt für neue Gerichte den reduzierten Satz, sonst den Normalsatz; die Sätze stehen in `fakten.md`, Abschnitt «Mehrwertsteuer». Auf dem Bon setzt die Abgabe den Satz (ADR-0027). Am Stand heisst die erste Antwort «Hier, an Tischen oder Stehtischen», weil die Einrichtung für Gäste über den Satz entscheidet (`fakten.md`, Abschnitt «Take-away, Lieferung und Stände»).
+- **MWST neuer Gerichte:** Wer nur «Zum Mitnehmen» oder «Geliefert» wählt, bekommt für neue Gerichte den reduzierten Satz, sonst den Normalsatz; die Sätze stehen in `fakten.md`, Abschnitt «Mehrwertsteuer». Auf dem Bon setzt die Abgabe den Satz (ADR-0027). Am Stand heisst die erste Antwort «Hier, an Tischen oder Stehtischen», weil die Einrichtung für Gäste über den Satz entscheidet (`fakten.md`, Abschnitt «Take-away, Lieferung und Stände»).
 - **Später gefragt, nicht im Einrichten:** «Wer macht deine Buchhaltung?» und «Bist du MWST-pflichtig?» beim ersten Monatspaket (ADR-0029); der Kanton beim ersten Feiertag oder Dienstplan; das Regelwerk beim ersten Stempeln (ADR-0023); «Welche Kühlgeräte hast du?» und «Was verkaufst du?» als erste Karten in «Heute».
 - **«Dein Team»** steht nur bei 3 oder mehr Personen. Bei «Ich allein oder zu zweit» bleiben `team`, `time_clock` und `roster` aus, was immer die Art vorschlägt (Leitsatz 2 des Auftrags).
 
@@ -92,9 +92,9 @@ Diese Tabelle ersetzt «Vorschläge je Betriebsart» in ADR-0015 und steht im Re
 
 | Art | An | Antwort | Schlüsseloptionen | Regelwerk |
 | --- | --- | --- | --- | --- |
-| Marronistand | `cash_book`, `vouchers`, `pitches`, `permits` | `month_package` (später gefragt) | Saison 1.10. bis 31.3.; `counting` `total`; `payments` bar (TWINT nach Antwort); `haccp.scope` `simple` ohne Kühlgerät; MWST neuer Angebote zum Mitnehmen | L-GAV, Grenzfall |
+| Marronistand | `cash_book`, `vouchers`, `pitches`, `permits` | `month_package` (später gefragt) | Saison 1.10. bis 31.3.; `counting` `total`; `payments` bar (Bezahl-App nach Antwort); `haccp.scope` `simple` ohne Kühlgerät; MWST neuer Angebote zum Mitnehmen | L-GAV, Grenzfall |
 | Glace und Gelato | `menu_card`, `checklists`, `cash_book`, `vouchers` | `production` (Selbst machen), `pitches`, `permits` (Wann und wo), `guest_media`, `team` | Saison 1.4. bis 30.9.; Messpunkt «Glacevitrine» mit Grenzwert vom Betrieb; Aufgabe «Softeismaschine reinigen» | L-GAV, Grenzfall |
-| Food Truck | `menu_card`, `checklists`, `cash_book`, `vouchers`, `pitches`, `permits`, `guest_media` | `production`, `kitchen_display` (Gäste), `team` | Wochenplan der Standplätze; Händewaschen, Wasser, Heisshalten | L-GAV |
+| Foodtruck | `menu_card`, `checklists`, `cash_book`, `vouchers`, `pitches`, `permits`, `guest_media` | `production`, `kitchen_display` (Gäste), `team` | Wochenplan der Standplätze; Händewaschen, Wasser, Heisshalten | L-GAV |
 | Marktstand | `cash_book`, `vouchers`, `pitches`, `permits` | `production`, `menu_card`, `team` | Markttage im Wochenplan | L-GAV, Grenzfall |
 | Kiosk | `cash_book`, `vouchers` | `production`, `menu_card`, `numbers`, `team` | Ablauf zuerst in «Heute»; Abschreiber am Abend mit einem Knopf | Arbeitsgesetz, Grenzfall |
 | Pop-up, Buvette | `menu_card`, `cash_book`, `vouchers`, `pitches`, `permits` | `kitchen_display`, `production`, `team` (Freiwillige ohne Lohn) | Abschluss je Anlass | L-GAV |
@@ -119,7 +119,7 @@ Diese Tabelle ersetzt «Vorschläge je Betriebsart» in ADR-0015 und steht im Re
 
 - **Nur was gebaut ist:** Vorgeschlagen wird nur, was im Register steht (ADR-0022, Punkt 3). Bis AP-16 schlägt «Anderer Betrieb» darum nur `menu_card` vor. Ein eingerichteter Betrieb bekommt eine später gebaute Funktion nie ungefragt; er schaltet sie im Katalog ein.
 - **Antworten gehen vor:** «Mit einem anderen Programm» lässt `time_clock` aus; «Schichten: nein» lässt `roster` aus, wo die Art ihn nur als Antwort führt.
-- **Regelwerk** ist ein Vorschlag mit Quelle, gefragt beim ersten Stempeln (ADR-0023). «Grenzfall» und «unklar» stehen in der App als solche, mit dem Abschnitt in `fakten.md` («Arbeit und Zeit», «Take-away, Lieferung und Stände», «Handwerk»).
+- **Regelwerk** ist ein Vorschlag mit Quelle, gefragt beim ersten Stempeln (ADR-0023). «Grenzfall» und «unklar» stehen in der App als solche, mit dem Abschnitt in `fakten.md` («Arbeit und Zeit im Gastgewerbe und im Lebensmittelhandwerk», «Take-away, Lieferung und Stände», «Handwerk: Metzgerei und Bäckerei»).
 - **Zahlen in den Schlüsseloptionen** (Zielzeiten, Monate der Saison) sind Annahmen und heissen in der App «Richtwert» (ADR-0012).
 
 ### 4. Selbstkontrolle je Art
@@ -128,7 +128,7 @@ Diese Tabelle ersetzt «Vorschläge je Betriebsart» in ADR-0015 und steht im Re
 - **Was der Umfang setzt:** nur Startwerte für Messpunkte, Aufgaben und Bericht, nie weniger, als das Recht verlangt (`fakten.md`, Abschnitt «Selbstkontrolle und HACCP»). «Einfach» schlägt nur die Messpunkte und Aufgaben der Art vor, legt keinen Lagerbereich ohne Gerät an und druckt einen kurzen Bericht. «Üblich» ist der heutige Plan (`STANDARD_TASKS`, `packages/core/src/modules/haccp/standard-plan.ts:22`). «Ausführlich» bringt dazu die Kontrollen für Cook & Chill (ADR-0015, «Später, als Auftrag»).
 - **Neue Messarten**, an `TemperatureKindSchema` angehängt: `transport` (Transportbox, Stichprobe bei der Abfahrt, ADR-0027) und `thawing` (Auftauen mit Datum).
 - **Vorschläge je Art**, bestätigt beim Einrichten oder in der ersten Karte «Welche Kühlgeräte hast du?»: Drehspiess, Auftauen und Restspiess am Abend (Döner); Fritteuse und Heisshalten (Imbiss); Transportbox (Pizza); Glacevitrine und Softeismaschine (Glace); Kaffeemaschine, Milchschäumer, Mühle und Milch kühl (Café); Händewaschen und Wasser am Stand (Stand und mobil); Röstpfanne (Marroni); Kühlraum Fleisch, Hackfleisch, Theke und Reifeschrank (Metzgerei).
-- **Werte nur aus `fakten.md`** (Abschnitte «Selbstkontrolle und HACCP», «Take-away, Lieferung und Stände», «Handwerk»). Fehlt eine Quelle, etwa für die Glacevitrine, setzt der Betrieb den Grenzwert, und die App sagt «vom Betrieb festgelegt».
+- **Werte nur aus `fakten.md`** (Abschnitte «Selbstkontrolle und HACCP», «Take-away, Lieferung und Stände», «Handwerk: Metzgerei und Bäckerei»). Fehlt eine Quelle, etwa für die Glacevitrine, setzt der Betrieb den Grenzwert, und die App sagt «vom Betrieb festgelegt».
 - Listen wie «Restspiess am Abend» und «Gebäck vom Tag» gehören zu `checklists` (AP-7); der Reinigungsplan bleibt im Kern (K-47).
 
 ### 5. Rezepte bleiben Kern und heissen am Stand «Angebot»
@@ -142,7 +142,7 @@ Allergene, Herkunft und Tierart entstehen aus dem Rezept und sind Pflicht (ADR-0
 - **Ob ein Tag offen ist, wird berechnet, nie gespeichert** (ADR-0008): offen, wenn der Tag in einer Saison liegt oder keine Saison eingetragen ist, sein Wochentag offen ist und keine Schliessung ihn deckt. Ein Anlass (Punkt 8) öffnet seinen Tag auch an einem sonst geschlossenen Wochentag. Eine reine Funktion im Kern beantwortet das für «Heute», Selbstkontrolle, Tagesabschluss, Erinnerungen (ADR-0024), Bestellvorschlag und Dienstplan.
 - **Ruhende Tage verlangen nichts:** keine Messung, keine fällige Aufgabe, keinen Tagesabschluss (`closing_open` nur an Öffnungstagen, ADR-0029), keine Einkaufsliste und keinen Bestellvorschlag. Der Bericht der Selbstkontrolle zeigt sie als «geschlossen» mit Grund, nicht als Lücke.
 - **Ausnahme Geräte mit Ware:** Ein Lagerbereich kann «läuft in der Pause mit Ware» tragen, mit eigenem Abstand der Messung (Richtwert, vom Betrieb). Das gilt in Betriebsferien und Saisonpause, etwa für den Tiefkühler mit Glace über den Winter; ein einzelner Ruhetag verlangt auch dort nichts.
-- **Nicht der Saisonbetrieb des L-GAV:** Die Saison sagt nur, wann der Betrieb offen ist. Ob er ein Saisonbetrieb im Sinn des L-GAV ist, hält `Business.seasonal` fest, gefragt in «Team und Zeit» und nur mit Quelle (ADR-0023; `fakten.md`, Abschnitt «Arbeit und Zeit»).
+- **Nicht der Saisonbetrieb des L-GAV:** Die Saison sagt nur, wann der Betrieb offen ist. Ob er ein Saisonbetrieb im Sinn des L-GAV ist, hält `Business.seasonal` fest, gefragt in «Team und Zeit» und nur mit Quelle (ADR-0023; `fakten.md`, Abschnitt «Arbeit und Zeit im Gastgewerbe und im Lebensmittelhandwerk»).
 
 ### 7. Saisonabschluss und Saisonbeginn, geführt
 
@@ -174,7 +174,7 @@ Modul `shop_counter` (ADR-0022) mit `preorders`, `counter_sales`, `packed_labels
 
 - **Vorbestellungen:** Abholtag, Verkaufsstelle, Gramm pro Person, Rüstliste; Name und Telefon der Kundschaft mit Löschfrist (E-05, Richtwert 30 Tage nach Abholung), keine Kundenkartei.
 - **Verkauf nach Gewicht:** Die Waage rechnet und druckt; Randen nimmt die Tagessumme je Artikel in kg oder Stück, von Hand oder als Datei (Datei-Import ist keine Anbindung, ADR-0029), und bucht nach FEFO aus.
-- **Etikett für Abgepacktes:** Zutatenverzeichnis, hervorgehobene Allergene, Herkunft je Charge, Nettomenge, Grundpreis, Datum; Nährwerte als Option. Was Pflicht ist, steht in `fakten.md`, Abschnitt «Handwerk».
+- **Etikett für Abgepacktes:** Zutatenverzeichnis, hervorgehobene Allergene, Herkunft je Charge, Nettomenge, Grundpreis, Datum; Nährwerte als Option. Was Pflicht ist, steht in `fakten.md`, Abschnitt «Handwerk: Metzgerei und Bäckerei».
 - **Zerlegen:** ein Vorgang mit einem Abgang und vielen Eingängen im Lager-Ledger (ADR-0007); die Kosten werden nach dem Wert der Teilstücke verteilt, nicht gleich je kg.
 - **Backplan:** aus Verkäufen, Bestellungen der Filialen und Vorbestellungen mit der Prognose aus AP-10; Retouren am Abend mit Verbleib («Vortag», im Teig, weitergegeben, Tierfutter, Biogas).
 - **Filialen** laufen in Stufe 1 über das Gerät der Backstube; `dispatch` wird in AP-18 gebaut, falls es noch Platzhalter ist. Die Regelwerke GAV Bäckerei und GAV Fleisch regelt ADR-0023.
@@ -198,7 +198,7 @@ Alle Namen, Adressen, Telefonnummern und Preise sind erfunden («Musterweg 12, 8
 
 ### 12. Die kleinste Einrichtung
 
-Eine Person am Marronistand bekommt: den Kern mit Saison «Marroni» (1.10. bis 31.3.), Selbstkontrolle «einfach» ohne Kühlgerät, das Angebot in einfacher Form, `cash_book` mit «nur Total» und bar (TWINT nach Antwort), `vouchers`, einen festen Standplatz und eine Bewilligung. Auf dem iPhone: Heute · Lager · ＋ · Kasse · Mehr. Regel: Ist `cash_book` an und weder `menu_card` noch `ordering`, wird «Kasse» der vierte Tab. Ein Tag braucht 8 bis 9 Taps und 2 Beträge in unter 90 Sekunden (Ziel zum Messen): Wasser abhaken, Röstpfanne abhaken, Weggeworfen mit dem Mengen-Rad, Tagesabschluss mit Bar und TWINT. Unsichtbar bleiben Speisekarte, Bestellen, Produktion, Menüplan, Küchenmonitor, Zahlen, Team, Stempeln, Lohn, Charge, Lagerbereich, Etikett, Person, PIN und Stückelung.
+Eine Person am Marronistand bekommt: den Kern mit Saison «Marroni» (1.10. bis 31.3.), Selbstkontrolle «einfach» ohne Kühlgerät, das Angebot in einfacher Form, `cash_book` mit «nur Total» und bar (Bezahl-App nach Antwort), `vouchers`, einen festen Standplatz und eine Bewilligung. Auf dem iPhone: Heute · Lager · ＋ · Kasse · Mehr. Regel: Ist `cash_book` an und weder `menu_card` noch `ordering`, wird «Kasse» der vierte Tab. Ein Tag braucht 8 bis 9 Taps und 2 Beträge in unter 90 Sekunden (Ziel zum Messen): Wasser abhaken, Röstpfanne abhaken, Weggeworfen mit dem Mengen-Rad, Tagesabschluss mit Bar und Bezahl-App. Unsichtbar bleiben Speisekarte, Bestellen, Produktion, Menüplan, Küchenmonitor, Zahlen, Team, Stempeln, Lohn, Charge, Lagerbereich, Etikett, Person, PIN und Stückelung.
 
 ## Folgen
 
@@ -211,7 +211,7 @@ Eine Person am Marronistand bekommt: den Kern mit Saison «Marroni» (1.10. bis 
 ## Alternativen
 
 - **Eine lange Liste mit Suche statt zwei Schritten:** verworfen. 24 Kacheln passen nicht auf ein iPhone, und eine Suche verlangt Tippen.
-- **Döner und Pizza-Lieferdienst nur als Antwort beim Imbiss:** verworfen. Wer «Pizza-Lieferdienst» sucht, findet sich, und Produktion, Team und Messpunkte weichen ab. «Wir liefern» bleibt trotzdem eine Antwort für jede Art mit Mitnehmen.
+- **Döner und Pizza-Lieferdienst nur als Antwort beim Imbiss:** verworfen. Wer «Pizza-Lieferdienst» sucht, findet sich, und Produktion, Team und Messpunkte weichen ab. «Geliefert» bleibt trotzdem eine Antwort für jede Art mit Mitnehmen.
 - **Saison und Kalender als Modul:** verworfen. Selbstkontrolle, Kasse und Erinnerungen brauchen ihn in jedem Betrieb, auch für Ruhetage und Betriebsferien.
 - **Standplatz als zweiter Betrieb:** verworfen. Lager, Kasse und Team wären doppelt, und jede Fahrt an einen anderen Platz hiesse Ware umbuchen.
 - **Bewilligungen als Teil von «Kasse und Belege»:** verworfen. Das Catering braucht Bewilligungen ohne Kasse.

@@ -1,6 +1,6 @@
 # Randen – Stand und Plan
 
-> **Stand 17.11.2026:** Version 0.1.0 im Aufbau. Gebaut sind Fundament, Design, UI-Kit (Design-Stufe 2 im Kit), Werkzeuge, Artikel, Lager, Rezepte mit Kalkulation, Betriebsarten und Funktionen, Cockpit, Preisänderung, Einkauf, Produktion und Menüplan, Speisekarte, Zahlen, Selbstkontrolle, Betrieb mit Sicherung und der Demo-Betrieb. Drucken und Sichern laufen seit dem 17.11.2026 auch in der installierten App auf iPhone und iPad (Speisekarte als PDF, die übrigen Druckseiten folgen). In Arbeit sind die Korrektur der bekannten Fehler ([`fehler.md`](fehler.md)), die Design-Stufe 2 auf den Seiten, App und Desktop, Verkauf und Auslieferung. Für die Suite mit Rettich liegt ein Entwurf vor (ADR-0020). Seit dem 23.11.2026 liegt der Plan für den Ausbau vor (Abschnitt [«Ausbau (geplant)»](#ausbau-geplant)); gebaut ist davon noch nichts.
+> **Stand 23.11.2026:** Version 0.1.0 im Aufbau. Gebaut sind Fundament, Design, UI-Kit (Design-Stufe 2 im Kit), Werkzeuge, Artikel, Lager, Rezepte mit Kalkulation, Betriebsarten und Funktionen, Cockpit, Preisänderung, Einkauf, Produktion und Menüplan, Speisekarte, Zahlen, Selbstkontrolle, Betrieb mit Sicherung und der Demo-Betrieb. Drucken und Sichern laufen seit dem 17.11.2026 auch in der installierten App auf iPhone und iPad (Speisekarte als PDF, die übrigen Druckseiten folgen). In Arbeit sind die Korrektur der bekannten Fehler ([`fehler.md`](fehler.md)), die Design-Stufe 2 auf den Seiten, App und Desktop, Verkauf und Auslieferung. Für die Suite mit Rettich liegt ein Entwurf vor (ADR-0020). Seit dem 23.11.2026 liegt der Plan für den Ausbau vor (Abschnitt [«Ausbau (geplant)»](#ausbau-geplant)); gebaut ist davon noch nichts.
 
 Dieses Dokument sagt, was gebaut ist, was gerade entsteht und was danach kommt. Entscheide stehen in den [ADRs](adr/README.md), Regeln in [`regeln.md`](regeln.md).
 
@@ -41,7 +41,7 @@ Dieses Dokument sagt, was gebaut ist, was gerade entsteht und was danach kommt. 
 | App und Desktop | Aus der Prüfung vom 16.11.2026: Fenstertitel je Seite, Hinweis auf eine neue Version, Anleitung zum Installieren, Erinnerung an die erste Sicherung, Druckseiten mit eigenem Seitenformat, Rückweg oben in der Gästeansicht, breiterer Inhalt auf grossen Bildschirmen, Tastenkürzel |
 | Module, Welle 3 | Verkauf mit Slot (Mittag, Abend; offen, TD-26) · Auslieferung an Aussenstellen und Anlässe mit Lieferschein und Etikett. Im Ausbau geplant: Verkäufe in AP-0 und AP-10, Auslieferung spätestens in AP-18 |
 | Demo-Betrieb | Gebaut. Die Auslieferung (`/dispatch`) zeigt noch einen Platzhalter; die Verweise auf Verkäufe, Margen und Menu-Engineering führen auf «Nicht gefunden», bis das Modul Verkauf gebaut ist (TD-44, F-30 in [`fehler.md`](fehler.md); geplant in AP-0) |
-| Ausbau, Teil A | Plan und Entscheide vor dem Code (23.11.2026): Masterplan in [`intern/ausbau.md`](intern/ausbau.md), ADR-Entwürfe 0022 bis 0032, Abschnitt «Arbeit und Zeit im Gastgewerbe» in [`fakten.md`](fakten.md), Bericht an Alban. Kein Produktcode |
+| Ausbau, Teil A | Plan und Entscheide vor dem Code (23.11.2026): Masterplan in [`intern/ausbau.md`](intern/ausbau.md), ADR-Entwürfe 0022 bis 0032, die Abschnitte 10 bis 13 in [`fakten.md`](fakten.md) (Arbeit und Zeit, Take-away und Stände, Handwerk, Buchführung und Kasse), Bericht an Alban. Kein Produktcode |
 
 ## Ausbau (geplant)
 
@@ -73,7 +73,7 @@ Ebenen: Betriebsart, Modul, Funktion, Option, Rolle, Gerätemodus und Ansicht «
 | Standplätze und Bewilligungen (`stands`) | Standplätze, Bewilligungen | geplant (AP-17) |
 | Laden und Theke (`shop_counter`) | Vorbestellungen, Verkauf nach Gewicht, Etiketten für Abgepacktes, Zerlegen, Backplan | geplant (AP-18) |
 
-Zusammen 9 Teile im Kern, 11 Module mit dem Kern und 31 schaltbare Funktionen, davon 11 bestehende und 20 neue. Dazu 23 Betriebsarten in 7 Gruppen und «Anderer Betrieb», gewählt in zwei Schritten ([ADR-0031](adr/0031-betriebsarten-saison-und-standplaetze.md)); neu sind Marronistand, Glace und Gelato, Food Truck, Marktstand, Kiosk, Pop-up und Buvette, Dönerstand, Pizza-Lieferdienst, Bar und Metzgerei.
+Zusammen 9 Teile im Kern, 11 Module mit dem Kern und 31 schaltbare Funktionen, davon 11 bestehende und 20 neue. Dienste mit Server (Stufe 2) bekommen ein eigenes Modul «Geräte und Netz» und gehören nie zum Kern. Dazu 23 Betriebsarten in 7 Gruppen und «Anderer Betrieb», gewählt in zwei Schritten ([ADR-0031](adr/0031-betriebsarten-saison-und-standplaetze.md)); neu sind Marronistand, Glace und Gelato, Foodtruck, Marktstand, Kiosk, Pop-up und Buvette, Dönerstand, Pizza-Lieferdienst, Bar und Metzgerei.
 
 ### Arbeitspakete
 
@@ -142,9 +142,9 @@ Der Ausbau bringt 27 Entscheide (E-01 bis E-27), je mit (a), (b) und Empfehlung 
 
 | Nr. | Vor | Frage | Empfehlung | Entwurf |
 | --- | --- | --- | --- | --- |
-| E-01 | AP-1 | Wörter des Baukastens | «Modul», «Funktion», «Option», «Umfang» (Schlank, Üblich, Alles, Eigene Auswahl) und «einschalten», nicht «Paket» und «freischalten» | [ADR-0022](adr/0022-funktionen-2-0-module-optionen-rollen-und-geraetemodus.md) |
-| E-02 | AP-1 | Was immer dabei ist | Selbstkontrolle, Allergene, Rezepte, Betriebskalender, Sichern und Löschen gehören zum Kern und lassen sich nie ausschalten: Die Selbstkontrolle ist Pflicht jedes Betriebs, Sichern und Löschen sind ein Recht der Person | [ADR-0022](adr/0022-funktionen-2-0-module-optionen-rollen-und-geraetemodus.md) |
-| E-03 | AP-13 | Beträge auf dem Bon | als Option, Standard aus, für Lieferung mit Fahrerkasse an; nie ein Beleg für Gäste, nie eine Zahlung | [ADR-0027](adr/0027-kuechenmonitor-und-bons-auf-einem-geraet.md) |
+| E-01 | AP-1 | Wörter des Baukastens | «Modul», «Funktion», «Option», «Umfang» (Schlank, Üblich, Alles, Eigene Auswahl) und «einschalten», nicht «Paket» | [ADR-0022](adr/0022-funktionen-2-0-module-optionen-rollen-und-geraetemodus.md) |
+| E-02 | AP-1 | Was immer dabei ist | Selbstkontrolle, Allergene, Rezepte, Betriebskalender, Sichern und Löschen gehören zum Kern und lassen sich nie ausschalten: Die Selbstkontrolle ist Pflicht jedes Betriebs, Sichern und Löschen sind ein Recht der Person. Checklisten, Übergabe und Schulungen lassen sich ausschalten, sind aber wie der Kern für jeden Betrieb immer verfügbar | [ADR-0022](adr/0022-funktionen-2-0-module-optionen-rollen-und-geraetemodus.md) |
+| E-03 | AP-13 | Beträge auf dem Bon | als Option, Standard aus; an beim Pizza-Lieferdienst (Lieferung mit Fahrerkasse); nie ein Beleg für Gäste, nie eine Zahlung | [ADR-0027](adr/0027-kuechenmonitor-und-bons-auf-einem-geraet.md) |
 | E-04 | AP-13 | Wörter des Küchenmonitors | «Küchenmonitor», «Bon», «Gästebestellung», «Pass», «Ausgegeben», «Zurückholen», «Abholnummer» | [ADR-0027](adr/0027-kuechenmonitor-und-bons-auf-einem-geraet.md) |
 | E-05 | AP-13 | Daten von Gästen | Adresse und Telefon nur bei Lieferung, gelöscht am Ende des Geschäftstags; bei Vorbestellungen Name und Telefon bis 30 Tage nach der Abholung; keine Kundenkartei. Schafft neue Personendaten | [ADR-0027](adr/0027-kuechenmonitor-und-bons-auf-einem-geraet.md) |
 | E-06 | AP-15 | Stil der Dokumente | drei Stile auf hellem Papier: «Übersicht» (A4), «Streifen» (80 mm), «Formular» (zum Unterschreiben und für Behörden); kein Strichcode | [ADR-0026](adr/0026-dokument-ansicht-vor-dem-drucken.md) |

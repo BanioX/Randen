@@ -31,7 +31,7 @@ Widersprüche aus dem Abgleich:
 - **K-32:** AP-21 bis AP-25 und AP-30 bis AP-32 brauchen Server, Geld, KI oder Anbindungen; Abschnitt 0 sagt dazu NEIN.
 - **K-42:** Stempeln am eigenen Handy mit Standort. `Permissions-Policy` sperrt den Standort (`geolocation=()`, `_headers`, Zeile 9), der Test der Nebenwirkungen kennt ihn, und regeln.md (Zeile 79) schliesst die Überwachung einzelner Personen aus.
 
-**Datenschutz:** Solange nichts das Gerät verlässt, bearbeitet der Hersteller von Randen keine Daten der Betriebe und ist weder Verantwortlicher noch Auftragsbearbeiter (DSG Art. 5 Bst. j und k). Verantwortlich für die Daten der Mitarbeitenden und der Gäste ist der Betrieb. Mit einem Server wird dessen Betreiber Auftragsbearbeiter (DSG Art. 9), auch mit Ende-zu-Ende-Verschlüsselung; diese senkt das Risiko, ändert aber die Rolle nicht. Liegen Daten im Ausland, muss der Betrieb den Staat nennen (DSG Art. 19 Abs. 4). Die Quellen dazu kommen vor AP-20 in [`../fakten.md`](../fakten.md), Abschnitt «Arbeit und Zeit» (Datenschutz).
+**Datenschutz:** Solange nichts das Gerät verlässt, bearbeitet der Hersteller von Randen keine Daten der Betriebe und ist weder Verantwortlicher noch Auftragsbearbeiter (DSG Art. 5 Bst. j und k). Verantwortlich für die Daten der Mitarbeitenden und der Gäste ist der Betrieb. Mit einem Server wird dessen Betreiber Auftragsbearbeiter (DSG Art. 9), auch mit Ende-zu-Ende-Verschlüsselung; diese senkt das Risiko, ändert aber die Rolle nicht. Liegen Daten im Ausland, muss der Betrieb den Staat nennen (DSG Art. 19 Abs. 4). Die Quellen dazu kommen vor AP-20 in [`../fakten.md`](../fakten.md), Abschnitt «Arbeit und Zeit im Gastgewerbe und im Lebensmittelhandwerk» (Datenschutz).
 
 ## Entscheid (Vorlage)
 
@@ -59,7 +59,7 @@ Widersprüche aus dem Abgleich:
 - **Was der Server sieht:** Chiffretext, Grössen, Zeitpunkte, IP-Adressen, eine Kennung des Betriebs und der Geräte ohne Namen, Anmeldungen für Push. Nicht: Inhalte.
 - **Web Push über das Relais:** Den Text einer Mitteilung verschlüsselt ein Gerät des Betriebs für das Zielgerät; der Push-Dienst des Geräteherstellers sieht nur Chiffretext und Zeitpunkt. Wiederkehrendes («Schicht morgen», «Bestellung bis 14 Uhr») legt ein Gerät des Betriebs verschlüsselt mit der Sendezeit beim Relais ab; das Relais weiss nur, wann es senden soll. «Bon über Zeit» sendet das Gerät am Pass selbst, wenn es online ist.
 - **Ort:** Hosting in der Schweiz, mit einem Vertrag über die Auftragsbearbeitung mit jedem Betrieb.
-- **Kosten:** monatlich für Hosting, dazu die Domain. Beträge stehen nur in `docs/intern/`.
+- **Kosten:** monatlich für Hosting, dazu die Domain. Beträge stehen nur in `rettich-intern`.
 - **Verlust aller Geräte:** Ohne Schlüssel bleibt der Chiffretext unlesbar. Darum gibt es beim Einschalten einen Wiederherstellungscode auf Papier, den der Betrieb aufbewahrt.
 
 **(c) Dasselbe Relais im Gratis-Plan eines grossen Anbieters**
@@ -155,6 +155,6 @@ Was jedes Arbeitspaket in Stufe 1 einhält, damit Stufe 2 ohne Umbau möglich bl
 ## Offen
 
 - E-24 entscheidet Alban; die Empfehlung ist (a), nach Pilot und AP-19 dann (b).
-- Wer das Relais betreibt und was es kostet: nur in `docs/intern/`.
+- Wer das Relais betreibt und was es kostet: nur in `rettich-intern`.
 - Ob statt des Standorts ein Code am Gerät im Betrieb genügt, den das Handy beim Stempeln liest (kein Standort, nur Anwesenheit): mit AP-22 prüfen.
 - Die Quellen zu DSG Art. 5, 9 und 19 in `fakten.md`, bevor AP-20 beginnt.

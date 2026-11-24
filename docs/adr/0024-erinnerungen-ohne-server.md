@@ -22,7 +22,7 @@ Rettich zeigt zwei Wege ohne Server:
 
 Widersprüche aus dem Abgleich:
 
-- **K-24:** Der Auftrag nennt «Kalender-Abos als `.ics`». Ein Abo ist eine Adresse, die der Kalender regelmässig abruft; dafür braucht es einen Server. Mit einem Dienstplan gingen zudem Namen und Zeiten anderer Personen in den Kalender oder in einen Chat.
+- **K-24:** Der Auftrag wünscht Kalender, die sich selbst nachführen. Das ginge nur über eine Adresse, die der Kalender regelmässig abruft; dafür braucht es einen Server. Mit einem Dienstplan gingen zudem Namen und Zeiten anderer Personen in den Kalender oder in einen Chat.
 - **K-25:** Das Badge braucht auf iOS die Erlaubnis für Mitteilungen. `Notification` kommt im Code heute nicht vor ([`../nebenwirkungen.md`](../nebenwirkungen.md), «Kennt der Test, kommt heute nicht vor»).
 
 ## Entscheid
@@ -37,7 +37,7 @@ Randen schickt nie eine Mitteilung. Es gibt keinen Push, keinen Abruf im Hinterg
 
 ### 2. Die Kalenderdatei
 
-- **Kern:** `packages/core/src/calendar.ts` aus Rettich, rein und ohne Browser, erweitert um mehrere Termine je Datei (`VEVENT`), Wiederholung (`RRULE` täglich oder wöchentlich mit Wochentagen, Ende mit `UNTIL`), ausgelassene Tage (`EXDATE`), ganztägige Termine (`VALUE=DATE`), einen Hinweis vor dem Termin (`VALARM`, Vorlauf als Richtwert) und für geänderte oder gestrichene Schichten `SEQUENCE` und `STATUS:CANCELLED`.
+- **Kern:** `packages/core/src/domain/calendar-file.ts`, aus Rettich `calendar.ts`, umbenannt, weil `calendar` in Randen der Betriebskalender ist (ADR-0022, ADR-0031); rein und ohne Browser, erweitert um mehrere Termine je Datei (`VEVENT`), Wiederholung (`RRULE` täglich oder wöchentlich mit Wochentagen, Ende mit `UNTIL`), ausgelassene Tage (`EXDATE`), ganztägige Termine (`VALUE=DATE`), einen Hinweis vor dem Termin (`VALARM`, Vorlauf als Richtwert) und für geänderte oder gestrichene Schichten `SEQUENCE` und `STATUS:CANCELLED`.
 - **Format nach RFC 5545:** Zeilenende CRLF, Zeilen über 75 Byte umgebrochen, nie mitten in einem Zeichen, Sonderzeichen maskiert, `VTIMEZONE` Europe/Zurich mit Sommerzeitregel, Zeiten mit `TZID`, `DTSTAMP` in UTC.
 - **Feste UID je Termin**, gebildet nur aus Kennungen, nie aus Namen: zum Beispiel `haccp-<Messpunkt>@randen` für eine tägliche Messung oder `shift-<Schicht>@randen` für eine Schicht. Wer dieselbe Datei neu übernimmt, soll den Termin ändern statt ihn zu verdoppeln; auf dem iPhone ist das noch zu prüfen (Punkt 6).
 - **Inhalte:**
@@ -55,7 +55,7 @@ Randen schickt nie eine Mitteilung. Es gibt keinen Push, keinen Abruf im Hinterg
 - **Was im Termin steht:** nur, was zu tun ist, etwa «Temperatur messen: Kühlschrank 1» oder «Bestellschluss: Lieferant B, 14:00». Keine Messwerte, keine Beträge, kein Lohn.
 - **Ruhende Tage und Saison:** Geschlossene Wochentage, Ruhetage und Betriebsferien aus dem Betriebskalender (ADR-0031) stehen als ausgelassene Tage in der Serie. Eine Serie endet mit der Saison. In der Saisonpause entsteht keine neue Serie, bis auf den Termin «Saison beginnt».
 - **Eine Änderung heisst neu teilen.** Eine Datei ist eine Momentaufnahme. Ändern sich Plan, Messpunkte oder Bestelltage, zeigt «Heute» eine ruhige Zeile «Kalender neu teilen». Dafür merkt sich das Gerät je Inhalt nur Tag und Prüfsumme der zuletzt geteilten Datei, nicht ihren Inhalt (Vorschlag: `localStorage` `randen:calendar-shared`).
-- **Kein «Abo»:** Die App sagt «Kalenderdatei», «In den Kalender übernehmen» und «Ändert sich etwas, teilst du die Datei neu.». Die Wörter «Abo» und «abonnieren» kommen nicht vor; der Sprachtest aus ADR-0022 prüft das (K-24).
+- **Keine Kalenderadresse:** Die App sagt «Kalenderdatei», «In den Kalender übernehmen» und «Ändert sich etwas, teilst du die Datei neu.». Wörter für ein Abrufen über eine Adresse kommen nicht vor; der Sprachtest prüft das in allen Textkatalogen (ADR-0022, Punkt 4; K-24).
 
 ### 3. Teilen auf Tipp, und was hinausgeht
 
@@ -98,14 +98,14 @@ Echte Mitteilungen («Messung fällig», «Schicht morgen», «Bestellung bis 14
 ## Folgen
 
 - Neue Zeilen in `nebenwirkungen.md`: `Notification` (nur `requestPermission`, nach Tipp; Daten verlassen das Gerät nicht) und `setAppBadge` (neue Art im Test `apps/web/src/side-effects.test.ts`), dazu die Speicher-Schlüssel für Badge und zuletzt geteilte Kalenderdateien. SE-08 und SE-10 nennen die Kalenderdatei als neuen Nutzer.
-- Tests: Die Datei besteht einen Test nach RFC 5545 (CRLF, 75 Byte, Zeitzone, UID ohne Namen); Serien enden mit der Saison und lassen Ruhetage aus; die Zahl am Symbol stimmt mit «Heute» überein; die Erlaubnis wird nie ohne Tipp erfragt; keine Mitteilung wird je gezeigt; der Sprachtest findet «Abo» nirgends.
+- Tests: Die Datei besteht einen Test nach RFC 5545 (CRLF, 75 Byte, Zeitzone, UID ohne Namen); Serien enden mit der Saison und lassen Ruhetage aus; die Zahl am Symbol stimmt mit «Heute» überein; die Erlaubnis wird nie ohne Tipp erfragt; keine Mitteilung wird je gezeigt; der Sprachtest findet die Wörter seiner Liste in allen Textkatalogen nirgends (ADR-0022, Punkt 4).
 - Das Glossar bekommt «Kalenderdatei» und «Zahl am App-Symbol».
 - Eine Messung, die um 15 Uhr fällig wird, zeigt die Zahl erst nach dem nächsten Öffnen. Der Kalender erinnert pünktlich, wenn die Person die Datei übernommen hat.
 - Der Dienstplan im Kalender ist eine Kopie. Ändert sich eine Schicht, stimmt der Kalender erst nach dem neuen Teilen; die Zeile in «Heute» erinnert daran.
 
 ## Alternativen
 
-- **Kalender-Abo über eine Adresse:** verworfen. Es braucht einen Server, der die Daten des Betriebs ausliefert (Stufe 2).
+- **Kalender über eine Adresse, die er abruft:** verworfen. Es braucht einen Server, der die Daten des Betriebs ausliefert (Stufe 2).
 - **Mitteilungen ohne Server zu einer festen Zeit:** nicht möglich. Safari bietet nach heutigem Wissen keine Mitteilung, die ohne Server zu einer Uhrzeit erscheint; nicht auf einem Gerät geprüft.
 - **Mitteilungen zeigen, solange Randen offen ist:** verworfen. Sie kämen nur, wenn ohnehin jemand hinschaut, und widersprächen dem Satz «Randen schickt keine Mitteilungen».
 - **Zahl am Symbol ohne Erlaubnis, wie Rettich:** verworfen. Auf dem iPhone bliebe das Symbol leer.

@@ -5,12 +5,13 @@
 - **Entscheid von:** Alban für die Ausnahme selbst (23.11.2026, W13: «Ein Gerät, WLAN als Versuch»; «Bons verlassen das Gerät, aber nicht den Betrieb»). Die Grenzen in diesem ADR schreibt Claude nach Albans Auftrag (Abschnitt 0: Server, Konten, Sync und Push NEIN; Dienste mit Kosten NEIN) und seinen Wünschen vom 23.11.2026 (W1, W7, W13). Die Kürzel W, E, AP und K stehen im Masterplan [`../intern/ausbau.md`](../intern/ausbau.md).
 - **Ergänzt:** [ADR-0006](0006-data-stays-on-the-device.md) (einzige Ausnahme von «Betriebsdaten bleiben auf dem Gerät», nur für Gästebestellungen), [ADR-0027](0027-kuechenmonitor-und-bons-auf-einem-geraet.md) (derselbe Küchenmonitor auf zwei oder mehr Geräten)
 - **Betrifft:** [ADR-0003](0003-three-layers-local-first.md) (Kern ohne Browser, Äusseres über Ports), [ADR-0005](0005-contract-first-modules.md) (Befehle mit `commandId`), [ADR-0013](0013-iphone-ipad-web.md) (Abnahme auf echten Geräten), [ADR-0017](0017-sicherung-format-und-verschluesselung.md) (Sicherung als Weg zum zweiten Gerät), [ADR-0022](0022-funktionen-2-0-module-optionen-rollen-und-geraetemodus.md) (Option `pairing`, Gerätemodus «Pass»), [ADR-0023](0023-team-arbeitszeit-und-zeit-ledger.md) (Zeitbuchungen gehen nicht über die Kopplung), [ADR-0025](0025-konten-sync-und-push.md) (mehrere Geräte über einen Server), [ADR-0029](0029-kasse-und-belege.md) (Kasse und Belege bleiben auf einem Gerät), [ADR-0032](0032-erkennung-auf-dem-geraet.md) (QR-Code lesen)
+- **Ändert in AP-19:** CLAUDE.md, harte Regel «Nichts verlässt das Gerät»: Zusatz «ausser Gästebestellungen über die Kopplung im WLAN des Betriebs (ADR-0028)»; [ADR-0011](0011-no-partner-integrations.md), Zeile «Mehrere Geräte»: «dazu Bons über die Kopplung im WLAN (ADR-0028)»
 - **Löst:** K-04 für Stufe 1
 - **Gebaut in:** noch nicht. AP-19 «Kopplung im WLAN (Versuch)», nach AP-13 und sobald der Küchenmonitor auf einem Gerät im Pilot läuft.
 
 ## Kontext
 
-Albans wichtigstes neues Feature ist der Küchenmonitor (W1, W13): Eine Gästebestellung kommt herein, leuchtet auf, wird zubereitet und geht mit einem Tipp hinaus. ADR-0027 baut ihn auf einem Gerät: Erfassen und Schiene auf demselben iPad, ohne Netz. In vielen Betrieben stehen Theke und Ofen aber an verschiedenen Orten; beim Pizza-Lieferdienst nimmt eine Person am Telefon an, während eine andere backt (W7).
+Albans wichtigste neue Funktion ist der Küchenmonitor (W1, W13): Eine Gästebestellung kommt herein, leuchtet auf, wird zubereitet und geht mit einem Tipp hinaus. ADR-0027 baut ihn auf einem Gerät: Erfassen und Schiene auf demselben iPad, ohne Netz. In vielen Betrieben stehen Theke und Ofen aber an verschiedenen Orten; beim Pizza-Lieferdienst nimmt eine Person am Telefon an, während eine andere backt (W7).
 
 Alban hat am 23.11.2026 entschieden: zuerst ein Gerät, daneben ein Versuch ohne Server, bei dem zwei oder mehr Geräte des Betriebs einmal per QR-Code gekoppelt werden und verschlüsselt direkt im WLAN des Betriebs reden. Bons verlassen dabei das Gerät, aber nicht den Betrieb; es kostet nichts. Mehrere Geräte über einen Server bleiben Stufe 2.
 
@@ -109,6 +110,7 @@ Der Fingerabdruck im QR-Code schützt gegen ein drittes Gerät dazwischen: Die B
 - Das Protokoll aus Befehlen mit `commandId` und Nachholen ist die halbe Arbeit für Sync in Stufe 2 (ADR-0025). Die Ledger hängen nur an, darum gibt es kaum Konflikte.
 - Kasse, Belege, Lager, Team und Zeit bleiben auf einem Gerät des Betriebs (ADR-0023, ADR-0029). Die Sicherung bleibt der einzige Weg, den ganzen Betrieb auf ein anderes Gerät zu bringen.
 - Neue Zeilen in `nebenwirkungen.md`, eine geänderte Regel im Test der Nebenwirkungen, ein Eintrag im Glossar («Kopplung», «Hauptgerät»).
+- Mit AP-19 ziehen die harte Regel in CLAUDE.md und die Zeile «Mehrere Geräte» in ADR-0011 nach (siehe «Ändert in AP-19» oben); bis dahin gilt beides unverändert.
 
 ## Alternativen
 
