@@ -6,7 +6,7 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 
 **Risiko:** hoch = falsche Angaben zu Allergenen oder Selbstkontrolle, Datenverlust oder ein Hauptablauf, der nicht aufgeht · mittel = falsche Zahl oder irreführende Anzeige auf einem Nebenweg · tief = Schönheitsfehler.
 
-## Bestätigt (32)
+## Bestätigt (33)
 
 | Nr. | Bereich | Fehler | Risiko | Ort |
 | --- | --- | --- | --- | --- |
@@ -42,6 +42,7 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 | F-30 | Zahlen | Die Verweise auf das Modul Verkauf führen auf «Nicht gefunden – Diesen Eintrag gibt es nicht mehr»: «Verkäufe erfassen» und «Margen» in den Zahlen (mit «Erweitert» auch «Menu-Engineering»), «Verkäufe» oder «Umsatz» unter «＋ Erfassen» und «Alle» bei den Gerichten im Cockpit. Für `/numbers/sales`, `/numbers/margins` und `/numbers/menu-engineering` gibt es keine Route, seit die Zahlen den Platzhalter `numbers/*` ersetzt haben. Betrifft jeden Betrieb mit der Funktion Zahlen oder Verkäufe und den Demo-Betrieb | mittel | `apps/web/src/features/numbers/routes.tsx:9` |
 | F-31 | Demo | Die Packungen der Demo tragen ihre Grösse schon im Namen, die App hängt sie noch einmal an: «2 Sack à 10 kg à 10 kg» in Bestellung, Druck und PDF | tief | `packages/core/src/modules/demo/catalogue.ts:770`, `apps/web/src/features/purchasing/shared.tsx:52` |
 | F-32 | Produktion | Nach einem Wechsel zu einer anderen Produktion bleibt der Hinweis «Tippe auf …» mit dem zweiten Knopf «Etikett drucken» stehen, weil die Seite montiert bleibt | tief | `apps/web/src/features/production/ProductionRunPage.tsx:81` |
+| F-33 | Sicherung | **Eine ältere App holt die Sicherung einer neueren App ohne Hinweis zurück und verliert dabei still jedes Feld, das ihr Schema nicht kennt** (am Betrieb, an Personen, Artikeln und jeder anderen Zeile): Die Prüfung liest jede Zeile mit `z.object`, das unbekannte Felder abstreift, und schreibt die geprüften Werte statt der Datei (gegen ADR-0017, «unverändert geschrieben»); die Vorschau zeigt «passt», und eine neue Sicherung auf diesem Gerät hat die Felder nicht mehr. Abgelehnt wird nur eine höhere Formatversion, und `BACKUP_VERSION` bleibt bei neuen Feldern auf 1, ohne Regel oder Test, die das Erhöhen verlangen. Eine neue Tabelle oder ein neuer Wert einer Auswahl wird zwar abgelehnt, aber als «unbekannte Tabelle» oder «Zeile passt nicht» statt als Sicherung einer neueren Version. Gemeldet von der Suite (24.11.2026), mit einem Test nachgeprüft | hoch | `packages/core/src/modules/settings/backup.ts:124`, `packages/core/src/modules/settings/backup.ts:130`, `packages/core/src/modules/settings/use-cases.ts:167` |
 
 ## Gefunden, Gegenprüfung offen (9)
 

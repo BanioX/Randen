@@ -23,16 +23,19 @@ Jeder Entscheid mit Folgen steht hier als eigene Datei `NNNN-titel.md` (ADR-0001
 | [0017](0017-sicherung-format-und-verschluesselung.md) | Sicherung: Format und Verschlüsselung | Entwurf, zur Bestätigung durch Alban | 2026-11-15 |
 | [0018](0018-speisekarte.md) | Speisekarte: aus den Rezepten, Gästeansicht auf dem Gerät, Export als Datei | angenommen, ergänzt durch 0019 | 2026-11-15 |
 | [0019](0019-drucken-und-sichern-ueber-pdf-und-teilen.md) | Drucken und Sichern über PDF und Teilen | angenommen, ergänzt durch 0026 (Entwurf) | 2026-11-16 |
-| [0020](0020-suite-der-firma.md) | Suite der Firma: getrennte Apps, eine Herkunft pro Produkt, ein ruhiger Absender | Entwurf, zur Bestätigung durch Alban | 2026-11-16 |
+| [0020](0020-suite-der-firma.md) | Suite der Firma: getrennte Apps, eine Herkunft pro Produkt, ein ruhiger Absender | Entwurf, zur Bestätigung durch Alban; ergänzt durch 0035 (Entwurf) | 2026-11-16 |
 | [0021](0021-zurueck-durch-das-system-ohne-zweite-bewegung.md) | Zurück durch das System ohne zweite Bewegung | angenommen | 2026-11-17 |
-| [0022](0022-funktionen-2-0-module-optionen-rollen-und-geraetemodus.md) | Funktionen 2.0: Module, Optionen, Rollen und Gerätemodus | Entwurf, zur Bestätigung durch Alban | 2026-11-23 |
+| [0022](0022-funktionen-2-0-module-optionen-rollen-und-geraetemodus.md) | Funktionen 2.0: Module, Optionen, Rollen und Gerätemodus | Entwurf, zur Bestätigung durch Alban; Punkt 10 (feste Rollen) ersetzt durch 0034 (Entwurf) | 2026-11-23 |
 | [0023](0023-team-arbeitszeit-und-zeit-ledger.md) | Team, Arbeitszeit und Zeit-Ledger | Entwurf, zur Bestätigung durch Alban | 2026-11-23 |
 | [0024](0024-erinnerungen-ohne-server.md) | Erinnerungen ohne Server | Entwurf, zur Bestätigung durch Alban | 2026-11-23 |
 | [0025](0025-konten-sync-und-push.md) | Konten, Sync und Push (Stufe 2) | Entwurf, zur Bestätigung durch Alban (Entscheidungsvorlage) | 2026-11-23 |
 | [0026](0026-dokument-ansicht-vor-dem-drucken.md) | Dokument-Ansicht vor dem Drucken | Entwurf, zur Bestätigung durch Alban | 2026-11-23 |
 | [0027](0027-kuechenmonitor-und-bons-auf-einem-geraet.md) | Küchenmonitor und Bons auf einem Gerät | Entwurf, zur Bestätigung durch Alban | 2026-11-23 |
-| [0028](0028-kopplung-von-geraeten-im-wlan-des-betriebs.md) | Kopplung von Geräten im WLAN des Betriebs | Entwurf, zur Bestätigung durch Alban | 2026-11-23 |
+| [0028](0028-kopplung-von-geraeten-im-wlan-des-betriebs.md) | Kopplung von Geräten im WLAN des Betriebs | Entwurf, zur Bestätigung durch Alban; ergänzt durch 0033 und 0034 (Entwurf) | 2026-11-23 |
 | [0029](0029-kasse-und-belege.md) | Kasse und Belege: Kassenbuch, Belege mit Bild, Monatspaket | Entwurf, zur Bestätigung durch Alban | 2026-11-23 |
-| [0030](0030-daten-der-mitarbeitenden.md) | Daten der Mitarbeitenden: Minimierung, Sichtbarkeit, Aufbewahrung, Verschlüsselung | Entwurf, zur Bestätigung durch Alban | 2026-11-23 |
+| [0030](0030-daten-der-mitarbeitenden.md) | Daten der Mitarbeitenden: Minimierung, Sichtbarkeit, Aufbewahrung, Verschlüsselung | Entwurf, zur Bestätigung durch Alban; Option `team.wageVisibility` ersetzt durch 0034 (Entwurf) | 2026-11-23 |
 | [0031](0031-betriebsarten-saison-und-standplaetze.md) | Betriebsarten, Saison und Standplätze | Entwurf, zur Bestätigung durch Alban | 2026-11-23 |
 | [0032](0032-erkennung-auf-dem-geraet.md) | Erkennung auf dem Gerät: WebAssembly, Texterkennung, Codes und Sprache | Entwurf, zur Bestätigung durch Alban | 2026-11-23 |
+| [0033](0033-vermittler-fuer-die-kopplung.md) | Vermittler für die Kopplung | Entwurf, zur Bestätigung durch Alban | 2026-11-24 |
+| [0034](0034-rollenprofile-stufen-und-arbeitsplatz.md) | Rollenprofile, Stufen und Arbeitsplatz je Rolle | Entwurf, zur Bestätigung durch Alban | 2026-11-24 |
+| [0035](0035-plattformfaehig-bauen-fuer-die-suite.md) | Plattformfähig bauen für die Suite Onestrand | Entwurf, zur Bestätigung durch Alban | 2026-11-24 |

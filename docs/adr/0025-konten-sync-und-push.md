@@ -6,12 +6,15 @@
 - **Entscheid von:** Claude, nach Albans Auftrag (Abschnitt 0: «Server, Konten, Sync oder Push bauen» NEIN, «nur ADR-Entwurf, Entscheidungsvorlage und Nahtstellen»; Stufe 2 mit AP-20 bis AP-24) und seinem Entscheid vom 23.11.2026 (W13, Punkt 3: mehrere Geräte über einen Server bleiben Stufe 2). Die Kürzel W, E, AP und K stehen im Masterplan [`../intern/ausbau.md`](../intern/ausbau.md), die Kürzel TD in [`../schulden.md`](../schulden.md).
 - **Würde ändern:** [ADR-0006](0006-data-stays-on-the-device.md) (Punkt 1: «Kein Server, kein Konto»), die harte Regel «Nichts verlässt das Gerät» in CLAUDE.md und `connect-src` in `apps/web/public/_headers`. Das geschieht erst mit einem neuen ADR nach Albans Entscheid.
 - **Betrifft:** [ADR-0003](0003-three-layers-local-first.md) (sync-fähig ab Tag 1, ein Betrieb ist eine Küche), [ADR-0007](0007-stock-ledger.md) (Chargen), [ADR-0011](0011-no-partner-integrations.md) (mehrere Geräte), [ADR-0017](0017-sicherung-format-und-verschluesselung.md) (Sicherung und Schlüssel), [ADR-0020](0020-suite-der-firma.md) (Konten mit Passkeys, Domain), [ADR-0023](0023-team-arbeitszeit-und-zeit-ledger.md) (Zeit-Ledger), [ADR-0024](0024-erinnerungen-ohne-server.md) (Push bleibt Stufe 2), [ADR-0027](0027-kuechenmonitor-und-bons-auf-einem-geraet.md) (Bon-Ledger), [ADR-0028](0028-kopplung-von-geraeten-im-wlan-des-betriebs.md) (Kopplung im WLAN), [ADR-0029](0029-kasse-und-belege.md) (Kassenbuch mit Prüfkette), [ADR-0030](0030-daten-der-mitarbeitenden.md) (Daten der Mitarbeitenden)
+- **Abgrenzung:** Der Vermittler aus [ADR-0033](0033-vermittler-fuer-die-kopplung.md) (Albans JA vom 24.11.2026, W15) ist nicht der Server dieser Vorlage. Er reicht nur den verschlüsselten Handschlag der Kopplung weiter, damit gekoppelte Geräte ohne erneutes Scannen neu verbinden, trägt keine Betriebsdaten und ändert an E-24 nichts.
 - **Löst:** K-30, K-31, K-32 und den Teil von K-42, der Stufe 2 betrifft
 - **Gebaut in:** nicht vor Albans Entscheid E-24. Danach AP-20 (Konten und Sync), AP-21 (Web Push), AP-22 (Zugang für Mitarbeitende) und AP-24 (mehrere Standorte). Die Nahtstellen (Punkt 8) gelten ab heute für jedes Arbeitspaket.
 
 ## Kontext
 
 Heute hält ein Gerät die Daten eines Betriebs (ADR-0006, Konsequenzen; ADR-0015). Mehrere Geräte tauschen nur Dateien aus: die Sicherung (ADR-0017), ab AP-3 Zeitbuchungen per Datei (E-14, ADR-0023) und die Kalenderdatei (ADR-0024). Ab AP-19 kommt die Kopplung im WLAN des Betriebs dazu, nur für Gästebestellungen (ADR-0028); das ist Albans einzige Ausnahme von ADR-0006 (W13).
+
+Seit dem 24.11.2026 verbinden sich gekoppelte Geräte ohne erneutes Scannen neu, über den Vermittler aus [ADR-0033](0033-vermittler-fuer-die-kopplung.md) (W15). Er reicht nur den verschlüsselten Handschlag weiter und trägt keine Betriebsdaten; Daten über Netze bleiben Sache dieser Vorlage und von E-24.
 
 Ohne Server geht nicht:
 

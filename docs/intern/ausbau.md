@@ -1,12 +1,12 @@
 # Ausbau von Randen: Masterplan
 
-Für Alban und für jede Session, die am Ausbau arbeitet. Stand 23.11.2026, geschrieben in Teil A. Grundlage sind Albans Auftrag ([`auftraege/ausbau-auftrag.md`](auftraege/ausbau-auftrag.md)) und seine Wünsche und Entscheide vom 23.11.2026 (W1 bis W13, Abschnitt 0.2). Wo die Wünsche vom Auftrag abweichen, gehen sie vor.
+Für Alban und für jede Session, die am Ausbau arbeitet. Stand 24.11.2026, geschrieben in Teil A. Grundlage sind Albans Auftrag ([`auftraege/ausbau-auftrag.md`](auftraege/ausbau-auftrag.md)) und seine Wünsche und Entscheide vom 23. und 24.11.2026 (W1 bis W18, Abschnitt 0.2; im Wortlaut in [`auftraege/wuensche-2026-11.md`](auftraege/wuensche-2026-11.md)). Wo die Wünsche vom Auftrag abweichen, gehen sie vor. Am 24.11.2026 kamen W14 bis W18 dazu: Rollen mit eigenem Arbeitsplatz, Handys der Mitarbeitenden, der Vermittler für die Kopplung, Rollenprofile mit Stufen, Onestrand als Firma und Dachmarke und die Suite im eigenen Repo `BanioX/business-suite` mit ihren Bauregeln R-1 bis R-12 ([`auftraege/suite-bauregeln-2026-11-24.md`](auftraege/suite-bauregeln-2026-11-24.md), Abschnitt 11).
 
 **Öffentlich lesbar.** Das Repo `BanioX/Randen` ist seit 13.11.2026 öffentlich und bleibt es vorerst (W12). Diese Datei ist darum für alle lesbar. Sie schreibt ruhig und ohne Preise. Abschnitt 7 (Geschäftsmodell) zieht auf Albans Wort nach `rettich-intern` um (E-23).
 
-**Jede Session** liest zuerst `CLAUDE.md` und diese Datei, nimmt das nächste offene Paket aus Abschnitt 9, baut es nach den Regeln aus Abschnitt 1.3 und führt danach den Stand nach (Abschnitt 9.2). Albans Entscheide in Abschnitt 0 gelten für jede Session.
+**Jede Session** liest zuerst `CLAUDE.md` und diese Datei, nimmt das nächste offene Paket aus Abschnitt 9, baut es nach den Regeln aus Abschnitt 1.3, allgemeine Teile zusätzlich plattformfähig nach den Bauregeln der Suite (Abschnitt 11), und führt danach den Stand nach (Abschnitt 9.2). Albans Entscheide in Abschnitt 0 gelten für jede Session.
 
-Inhalt: [0. Albans Entscheide](#0-albans-entscheide) · [1. Ziel und Leitsätze](#1-ziel-und-leitsätze) · [2. Der Baukasten](#2-der-baukasten) · [3. Stufen](#3-stufen) · [4. Arbeitspakete](#4-arbeitspakete) · [5. Reihenfolge](#5-reihenfolge) · [6. Widersprüche und Lösungen](#6-widersprüche-und-lösungen) · [7. Geschäftsmodell](#7-geschäftsmodell) · [8. Entscheide für Alban](#8-entscheide-für-alban) · [9. Stand](#9-stand) · [10. Quellen](#10-quellen)
+Inhalt: [0. Albans Entscheide](#0-albans-entscheide) · [1. Ziel und Leitsätze](#1-ziel-und-leitsätze) · [2. Der Baukasten](#2-der-baukasten) · [3. Stufen](#3-stufen) · [4. Arbeitspakete](#4-arbeitspakete) · [5. Reihenfolge](#5-reihenfolge) · [6. Widersprüche und Lösungen](#6-widersprüche-und-lösungen) · [7. Geschäftsmodell](#7-geschäftsmodell) · [8. Entscheide für Alban](#8-entscheide-für-alban) · [9. Stand](#9-stand) · [10. Quellen](#10-quellen) · [11. Onestrand und die Suite](#11-onestrand-und-die-suite)
 
 ---
 
@@ -23,9 +23,17 @@ Es gelten CLAUDE.md, Arbeitsweise 4 und ADR-0006. Ohne JA gilt NEIN.
 | Dienste, die Geld kosten (Domain, Hosting, Push-Dienst, Stores) | **NEIN** |
 | Sprachmodelle oder fremde KI-Dienste aufrufen (ADR-0011) | **NEIN**: nur Verfahren, die auf dem Gerät laufen |
 
-Dazu kommt ein einziges JA vom 23.11.2026 (W13): Gästebestellungen dürfen von einem Gerät des Betriebs zu einem anderen gehen, über eine Kopplung im WLAN des Betriebs, ohne Server und ohne fremden Dienst, als Versuch. Das ist die einzige Ausnahme von ADR-0006, mit den Grenzen aus [ADR-0028](../adr/0028-kopplung-von-geraeten-im-wlan-des-betriebs.md). Für alle anderen Daten und für jeden Server gilt die Tabelle oben unverändert.
+Dazu kommen zwei JA von Alban und ein Entscheid, den er Claude überlassen hat. Jeder ist eng begrenzt:
 
-### 0.2 Wünsche und Entscheide vom 23.11.2026 (W1 bis W13)
+1. **Kopplung im WLAN (W13, 23.11.2026):** Gästebestellungen dürfen von einem Gerät des Betriebs zu einem anderen gehen, über eine Kopplung im WLAN des Betriebs, ohne fremden Dienst, als Versuch. Grenzen in [ADR-0028](../adr/0028-kopplung-von-geraeten-im-wlan-des-betriebs.md).
+2. **Vermittler für den Handschlag (W15, 24.11.2026, E-28):** Alban sagt JA zu einer eng begrenzten Ausnahme vom «Server: NEIN» der Tabelle oben und von ADR-0006, **nur für den Handschlag der Kopplung**. Ein kleiner Vermittler auf Cloudflare im Gratis-Plan reicht Angebot und Antwort verschlüsselt weiter und löscht sie nach der Zustellung, spätestens nach 60 Sekunden. Betriebsdaten gehen nie über ihn; sie laufen weiter direkt im WLAN des Betriebs. Grenzen in [ADR-0033](../adr/0033-vermittler-fuer-die-kopplung.md).
+3. **Handys der Mitarbeitenden (W14, 24.11.2026, E-29):** Auf die Frage nach privaten Handys sagte Alban «Du entscheidest nach Sinn». Claude hat entschieden: gefilterte Daten nach den Rechten der Person, nur über die Kopplung im WLAN des Betriebs mit dem Vermittler für den Handschlag, mit Ablauf des Profils und Sperren; Fernlöschung erst in Stufe 2. Grenzen in [ADR-0034](../adr/0034-rollenprofile-stufen-und-arbeitsplatz.md) und Abschnitt 2.18.
+
+Für alle anderen Daten und jeden anderen Server gilt die Tabelle oben unverändert: Konten, Sync, Push und jeder Server, der Betriebsdaten trägt oder lesen kann, bleiben NEIN. Der Vermittler ist kein Schritt zu Stufe 2 (E-24).
+
+Onestrand und die Suite (W17, W18) ändern an dieser Tabelle nichts: Plattformfähig bauen kostet nichts, lässt keine Daten das Gerät verlassen und hält kein Paket auf (Abschnitt 11). Was Geld kostet, etwa die Marke «Onestrand» (E-30), bleibt Albans Entscheid.
+
+### 0.2 Wünsche und Entscheide vom 23. und 24.11.2026 (W1 bis W18)
 
 Albans Worte stehen kurz und wörtlich in «…», danach, was daraus gilt.
 
@@ -44,6 +52,11 @@ Albans Worte stehen kurz und wörtlich in «…», danach, was daraus gilt.
 | W11 | «Was ist mit Metzgerei und Bäckerei?» | Metzgerei und Bäckerei (mit Konditorei und Confiserie) gehören dazu: vorverpackte Ware mit voller Kennzeichnung, Verkauf nach Gewicht, Zerlegen mit Ausbeute, Backplan und Retouren, Vorbestellungen, Rückverfolgbarkeit, Nachtarbeit, eigene Gesamtarbeitsverträge. Modul «Laden und Theke», AP-18 |
 | W12 | «bleibt es aktuell öffentlich wegen ci/cd» | `BanioX/Randen` ist seit 13.11.2026 öffentlich und bleibt es vorerst, weil die Gratis-Minuten der CI für private Repos aufgebraucht waren. Alban nimmt in Kauf, dass `docs/intern` lesbar ist, und kann das Repo später privat stellen (rund 90 von 2000 Minuten im Monat nach heutigem Rhythmus). CLAUDE.md, README und ADR-0020 nennen den wahren Stand (Teil A). Strategie bleibt hier, ruhig und ohne Preise (E-23) |
 | W13 | «… ich will dieses feature unbedingt», Entscheid «Ein Gerät, WLAN als Versuch (Recommended)» | Der Küchenmonitor ist Albans wichtigstes neues Feature und kommt gleich nach AP-0 und AP-1. (1) Zuerst auf einem Gerät: Bons erfassen und anzeigen auf demselben iPad (Gerätemodus «Pass»). (2) Daneben ein Versuch ohne Server: Geräte des Betriebs werden einmal per QR-Code gekoppelt und reden verschlüsselt direkt im WLAN des Betriebs. Bons verlassen das Gerät, aber nicht den Betrieb; es kostet nichts. Eigener ADR mit Grenzen (ADR-0028), Zeile in `docs/nebenwirkungen.md`. (3) Mehrere Geräte über einen Server bleiben Stufe 2 |
+| W14 | «Wir müssen nicht nur Betrieb sondern auch Mitarbeiter Rollen definieren. Je nach dem sieht der ganze Screen oder die Funktionen unten ganz anders aus.» «Der QR Code enthält das Rollenprofil»; Entscheid zu privaten Handys «Du entscheidest nach Sinn»; Rückfrage «erfinden wir hier gerade eine art near field communication?» | (1) Jede Rolle hat ihren **Arbeitsplatz**: Startseite, Leiste unten, «＋ Erfassen» und Cockpit folgen dem Rollenprofil (Abschnitt 2.17). Wareneingang und Bestellungen sieht, wer sie braucht, nicht Service und Küche. (2) Die Inhaberin hält den **Schlüssel des Betriebs** (Albans «Hauptcode»); Mitarbeitende scannen eine **Einladung** mit Person, Rollenprofil, Ablauf und Unterschrift des Betriebs, und ihr Randen richtet sich danach ein. (3) Private Handys bekommen Daten nach E-29: gefiltert an der Quelle, nur über die Kopplung im WLAN des Betriebs, mit Hinweis beim Einladen. (4) Korrektur nach Albans Rückfrage: Ohne Server gibt es keine Fernlöschung und keine Erkennung in der Nähe (eine Web-App sucht kein WLAN ab; Web NFC und Web Bluetooth fehlen in Safari). Darum in Stufe 1 **Ablauf des Profils** (Vorschlag 30 Tage, still verlängert bei jeder Kopplung, ohne Netz geprüft) und **Sperren**; Fernlöschung erst in Stufe 2. AP-2, AP-19, Abschnitt 2.18, [ADR-0034](../adr/0034-rollenprofile-stufen-und-arbeitsplatz.md) |
+| W15 | «einmal Koppeln reicht bis entkoppelt wird weil chef einen rauswirft»; Entscheid «Vermittler bauen (Recommended)» | Einmal koppeln reicht, bis die Inhaberin sperrt. Albans JA zu einer eng begrenzten Ausnahme von ADR-0006 und vom «Server: NEIN» nur für den Handschlag (E-28, Abschnitt 0.1): Ein kleiner **Vermittler** auf Cloudflare im Gratis-Plan reicht Angebot und Antwort verschlüsselt weiter und löscht sie nach der Zustellung, spätestens nach 60 Sekunden. Betriebsdaten laufen nur direkt im WLAN des Betriebs. Handy und iPad verbinden sich von selbst, sobald Randen auf beiden offen ist. Vor einem bezahlten Plan fragt Claude Alban. AP-19, [ADR-0033](../adr/0033-vermittler-fuer-die-kopplung.md) |
+| W16 | «Die Rolle Chef sollte auch in Hierarchien sein», «der chef muss wie einen manager haben der vielleicht löhne sieht und einen der löhne nicht sieht» | **Rollenprofile** aus Rechten statt einer festen Liste: je Funktion «nichts», «sehen», «bedienen» oder «verwalten», dazu sieben heikle Rechte mit Schloss. **Vorlagen** von Inhaber:in (fest) bis Lernende:r; der Betrieb kopiert und passt an («Manager:in mit Löhnen», «Manager:in ohne Löhne»). Regeln der Weitergabe; Rechte gelten je Betrieb; wer mehrere Betriebe hat, wechselt auf dem Gerät (Stufe 1, getrennte Daten), die Übersicht über alle kommt mit dem Server (AP-24). Vorschau «So sieht Randen für diese Rolle aus». Durchgesetzt an der Nahtstelle der Use Cases und beim Senden an fremde Handys; auf einem gemeinsamen Gerät bleibt es Sichtschutz. Abschnitt 2.7, AP-2, [ADR-0034](../adr/0034-rollenprofile-stufen-und-arbeitsplatz.md) |
+| W17 | «Onestrand.ch ist meine neue Website. Onestrand ist die Dachmarke / Firmenname. Quasi als Business Suite»; «Randen (werde den Namen sicher anpassen) bleibt für Branche Gastro» | Die Firma und Dachmarke heisst **Onestrand**, Website onestrand.ch. Onestrand wird eine Suite für Branchen; Randen bleibt die Ausgabe für die Gastronomie, ihr Name ist offen (E-27); weitere Branchen wie Facility und Hotels kommen dazu. Rettich bleibt Haushalt, getrennt und öffentlich. Die Idee, die Plattform im Randen-Repo aufzuteilen, ersetzt W18. Marke E-30, Adresse E-31 |
+| W18 | Weitergeleitet von Alban (Nachricht der Suite, `docs/randen.md`, Abschnitt 4): «Bitte baue ab jetzt die allgemeinen Teile aus deinem Masterplan … **plattformfähig** nach den Regeln R-1 bis R-12» | Die Suite wird im eigenen Repo `BanioX/business-suite` geplant. **Randen geht vor**: AP-0 und AP-13 werden nicht aufgehalten. Die allgemeinen Teile (AP-1, AP-2, AP-3 bis AP-6, AP-8, AP-15, AP-16, AP-19) baut Randen plattformfähig nach R-1 bis R-12. Die Suite übernimmt jeden fertigen Teil einmal (**Ernte** mit Stempel des Randen-Commits) und ist danach seine Quelle; Randen bekommt ihn als **gestempelte Kopie** zurück. Datenbank `randen`, Präfix `randen:`, Sicherungsformat `randen-backup` und Cloudflare-Projekt `randen` werden nie umbenannt. Zwei Befunde der Suite: Das Zurückholen einer Sicherung aus einer neueren Version verliert still neue optionale Felder (AP-0); ADR-0032 fehlte (seit `e0f0907` behoben). Abschnitt 11, [ADR-0035](../adr/0035-plattformfaehig-bauen-fuer-die-suite.md) |
 
 ### 0.3 Annahmen (von Claude entschieden, Alban kann jede ändern)
 
@@ -72,6 +85,20 @@ Für den Plan entschieden:
 - Schreibweise «Marroni».
 - Reihenfolge der Pakete nach Abschnitt 5, mit begründeter Abweichung vom Auftrag.
 
+Am 24.11.2026 dazu, aus W14 bis W18 (die Einzelheiten zu Rollen und Handys stehen in ADR-0033 und ADR-0034, Abschnitte «Annahmen»):
+
+- Stufen und heikle Rechte der Vorlagen (Abschnitt 2.7), ihre Leisten (2.17) und die Abbildung der alten Rolle `other` auf Aushilfe sind Claudes Wahl; AP-2 legt sie mit der Vorschau fest. Personalkosten, auch als Summe, brauchen «Löhne sehen», weil eine Summe in einem kleinen Team die Löhne verrät.
+- Ein Profil je Person und Betrieb; wer zwei Aufgaben hat, bekommt eine Kopie, die beide abdeckt.
+- Ein Schloss steht nur neben heiklen Rechten im Editor, nie an einer Funktion, in der Navigation oder im Katalog (K-64).
+- AP-2 hat drei Teile: Rollenprofile, Arbeitsplatz und mehrere Betriebe gleich nach AP-13; die Daten der Mitarbeitenden vor AP-3; die Einladung per QR mit dem Schlüssel des Betriebs zusammen mit AP-19, Teil 3, weil die Einladung das Angebot der Kopplung trägt (ADR-0034, Punkt 14).
+- «Handys der Mitarbeitenden» ist eine eigene Funktion `staff_phones` im Modul «Team und Zeit»; sie bleibt beim Einrichten aus und kommt mit AP-19 ins Register.
+- Auf kein Handy, auch nicht das eigene Handy der Inhaberin, gehen in Stufe 1 Löhne (auch nicht der eigene), Margen, Einkaufspreise, Umsatz, Kasse, Stunden oder Abwesenheiten anderer und Gründe von Abwesenheiten («Grenze für Handys», ADR-0034, Punkt 9).
+- Das Hauptgerät (ADR-0028, Punkt 5) hält den Schlüssel des Betriebs, baut die Lesekopie und unterschreibt Einladungen; im kleinen Betrieb ist es das iPad am Pass.
+- AP-7 (Checklisten) und der Betriebskalender aus AP-17 zählen als allgemeine Teile, weil R-1 die Bausteine `checks` und `calendar` nennt, obwohl die Liste der Suite sie nicht aufführt.
+- «Der Vermittler als eigenes Projekt» (R-10) heisst: eigenes Code-Projekt ohne «randen» in Pfaden und Nachrichten, ausgeliefert im Worker `randen` unter derselben Herkunft (ADR-0033, Punkt 2; K-57).
+- Den Ledger-Helfer (R-8) legt das erste Paket an, das ihn braucht, in `platform/ledger/` (ADR-0035). Hält er AP-13 auf, baut AP-13 sein Ledger wie geplant und AP-16 zieht es nach, mit einer Schuld in `docs/schulden.md`.
+- Der Abschnitt zur Suite steht als Abschnitt 11 am Ende, damit die Nummern 0 bis 10, auf die ADRs und andere Dateien zeigen, gleich bleiben.
+
 ---
 
 ## 1. Ziel und Leitsätze
@@ -86,22 +113,26 @@ Randen wird das ruhige Betriebssystem eines Lebensmittelbetriebs, vom Marronista
 
 1. **Erledigt statt verwaltet.** Jede tägliche Handlung dauert unter 10 Sekunden. Ein Foto oder ein Tippen ersetzt das Formular; Randen zählt, was heute von Hand gezählt wird (W8).
 2. **Ein Baukasten: Jede Küche wählt ihre Komplexität, bis zur einzelnen Option** (W6). Ein Kern, den jeder Betrieb hat, dazu Module mit Funktionen und Optionen. Ein Imbiss zu zweit sieht nach dem Einrichten nichts von Dienstplan und Stempeln, eine Kantine mit 40 Mitarbeitenden sieht alles, der Marronistand die kleinste Einrichtung (Abschnitt 2.15).
-3. **Local-first bleibt der Kern.** Was ohne Server geht, kommt zuerst. Was einen Server braucht, wird vorbereitet (Ports, Felder, ADR), aber nicht gebaut (Abschnitt 0.1). Die einzige Ausnahme ist die Kopplung im WLAN des Betriebs für Bons (W13).
+3. **Local-first bleibt der Kern.** Was ohne Server geht, kommt zuerst. Was einen Server braucht, wird vorbereitet (Ports, Felder, ADR), aber nicht gebaut (Abschnitt 0.1). Die Ausnahmen sind eng begrenzt: die Kopplung im WLAN des Betriebs für Bons (W13) und für gefilterte Daten auf Handys der Mitarbeitenden (E-29), dazu der Vermittler nur für den verschlüsselten Handschlag (E-28).
 4. **Recht nur mit Quelle.** Arbeitsrecht, Hygiene, Steuer und Buchführung werden behandelt wie HACCP: nur aus `docs/fakten.md`, mit Marke nach Regel L-R17 (in `fakten.md` «L-17» genannt) und «gültig ab», in der App als «Richtwert» bezeichnet und vom Betrieb änderbar (ADR-0012).
 5. **Schweiz zuerst:** Arbeitsgesetz, L-GAV des Gastgewerbes, GAV für Bäckerei und Fleisch, kantonale Feiertage, CHF, Lernende, Militär- und Zivildienst.
 6. **Die ersten Kunden setzen die Reihenfolge** (W7, W10): Imbiss, Dönerstand, Pizza-Lieferdienst und die kleine Kaffeebar. Was sie täglich brauchen (Bons, Varianten, Kasse, Aushilfen, Hygiene), kommt zuerst.
 7. **Pflicht ist an nichts gebunden.** Selbstkontrolle, Allergene, Rezepte, Kalender, Sichern, Zurückholen und Löschen gehören zum Kern, sind nie schaltbar und hängen nie an `availability` (E-02).
+8. **Jede Rolle sieht ihren Arbeitsplatz** (W14, W16). Wer bont, sieht Bons; wer einkauft, sieht Lager und Belege; Löhne, Zahlen und Kasse sieht nur, wer das Recht hat. Was eine Person nicht braucht, steht nicht auf ihrem Bildschirm und geht nie auf ihr Handy.
+9. **Allgemeines plattformfähig, Randen zuerst** (W18). Was jede Branche braucht (Register, Rechte, Zeit, Erinnerungen, Dokumente, Kasse, Kopplung), baut Randen so, dass die Suite es einmal übernehmen kann. Die Küche geht vor: Keine Regel der Suite hält AP-0, AP-13 oder den ersten Pilot auf.
 
 ### 1.3 Regeln für jedes Paket
 
-1. **Abschnitt 0.1 bleibt.** Server, Konten, Sync, Push NEIN; Dienste mit Kosten NEIN; Sprachmodelle und fremde KI-Dienste NEIN. W4 erlaubt Umbauten im Code und hebt keine harte Regel und kein NEIN auf. Bei diesen Themen fragt jede Session immer.
-2. **Einzige Ausnahme von ADR-0006** ist die Kopplung von Geräten im WLAN des Betriebs für Bons (W13), mit den Grenzen aus ADR-0028.
+1. **Abschnitt 0.1 bleibt.** Server, Konten, Sync, Push NEIN, ausser dem Vermittler für den Handschlag (E-28); Dienste mit Kosten NEIN; Sprachmodelle und fremde KI-Dienste NEIN. W4 erlaubt Umbauten im Code und hebt keine harte Regel und kein NEIN auf. Bei diesen Themen fragt jede Session immer.
+2. **Ausnahmen von ADR-0006**, jede mit ihren Grenzen und sonst keine: Bons über die Kopplung im WLAN des Betriebs (W13, ADR-0028); gefilterte Daten auf Handys der Mitarbeitenden über dieselbe Kopplung (E-29, ADR-0034); der verschlüsselte Handschlag über den Vermittler (E-28, ADR-0033). Betriebsdaten gehen nie über den Vermittler.
 3. **Umbau schrittweise.** Jede Änderung an Daten kommt mit Dexie-Migration und Test. Eine Sicherung vom 23.11.2026 (Format v1) muss sich nach jedem Paket zurückholen lassen (eingefrorene Testdatei aus AP-0). Kennungen werden nur angehängt, nie umbenannt oder entfernt. `main` ist Production (CLAUDE.md, Arbeitsweise 10).
 4. **Geschäftsmodell nur hier.** Preise, Abo, Freemium und Open Source stehen nur in dieser Datei, nie in UI-Texten, Demo-Daten, Commits oder Kommentaren im Code. Code, Kommentare, Texte und Commits beschreiben `availability` nur als Feld des Registers (ADR-0022, Punkt 13).
 5. **Recht nur mit Quelle.** Jede Zahl aus Arbeitsrecht, Hygiene, Steuer und Buchführung steht zuerst in `docs/fakten.md` mit Marke nach L-R17 und «gültig ab». Ohne Quelle keine Zahl; in der App heisst sie «Richtwert» und ist änderbar.
 6. **Erste Kunden zuerst** (W7, W10). Was sie nicht brauchen, bleibt für sie ausgeschaltet.
 7. **Keine echten Namen** von Firmen, Personen oder Plattformen in Doku ausserhalb von `docs/intern`, in Demo-Daten, Fixtures, Commits und UI-Texten. Beispiele heissen «Kaffeebar am Bahnhof», «Plattform 1», «Musterweg 12, 8000 Beispielstadt».
-8. **Definition of Done, ergänzt** (CLAUDE.md, mit AP-1 nachgeführt): Jede neue Funktion hat ihre Kennung im Register, ihre Optionen, ihre Rollen, ihren Teil unter «Erweitert», ihre Stufe und ihre Texte in `messages.ts`. Jedes Paket trägt seine Funktion selbst ins Register ein, wenn es sie baut; das Register enthält nie eine Funktion ohne Seiten. Jedes Paket führt Nebenwirkungen, Schulden, Glossar, Lernbuch und Demo-Daten nach.
+8. **Definition of Done, ergänzt** (CLAUDE.md, mit AP-1 nachgeführt): Jede neue Funktion hat ihre Kennung im Register, ihre Optionen, ihre Startwerte in den Vorlagen der Rollenprofile, ihren Teil unter «Erweitert», ihre Stufe und ihre Texte in `messages.ts`; jede neue Operation trägt `access` (Stufe und heikle Rechte, R-4) und erscheint im Arbeitsplatz nur, wo das Profil sie erlaubt. Jedes Paket trägt seine Funktion selbst ins Register ein, wenn es sie baut; das Register enthält nie eine Funktion ohne Seiten. Jedes Paket führt Nebenwirkungen, Schulden, Glossar, Lernbuch und Demo-Daten nach.
+9. **Plattformfähig bauen** (W18, Abschnitt 11): Ein allgemeines Paket nennt unter «Suite» die Bauregeln R-1 bis R-12, die für es gelten, baut seine allgemeinen Teile in `platform/` mit neutralen Namen und lässt die Teile der Gastronomie in `domain/` und `modules/`. Herkunftsnamen (`randen`, `randen:`, `randen-backup`, Cloudflare-Projekt `randen`) werden nie umbenannt. Hält eine Regel AP-0 oder AP-13 auf, geht das Paket vor, und die Abweichung steht als Schuld in `docs/schulden.md`.
+10. **Ehrlich über Schutz:** Auf einem gemeinsamen Gerät sind Rechte und PIN ein Sichtschutz. Eine echte Grenze ist nur, was nie auf ein Gerät gelangt: der Filter beim Senden an fremde Handys (W16, Punkt 6). Die App sagt das so.
 
 ---
 
@@ -111,7 +142,7 @@ Entschieden in [ADR-0022](../adr/0022-funktionen-2-0-module-optionen-rollen-und-
 
 ### 2.1 Wörter
 
-Sie gelten in App, Doku und Glossar.
+Sie gelten in App, Doku und Glossar. Die Kennungen zu Rollen und Handys stehen in [ADR-0034](../adr/0034-rollenprofile-stufen-und-arbeitsplatz.md); wo es abweicht, gilt das ADR. Kennungen der allgemeinen Teile sind neutral (R-5).
 
 | Wort in der App | Kennung im Code | Bedeutung |
 | --- | --- | --- |
@@ -121,7 +152,23 @@ Sie gelten in App, Doku und Glossar.
 | Option | `featureOptions` | Feineinstellung je Funktion, gespeichert am Betrieb |
 | Umfang | `lean`, `usual`, `all`, `custom` | «Schlank», «Üblich», «Alles», «Eigene Auswahl»: setzt nur Startwerte. Nie «Paket» |
 | einschalten | – | Nie «freischalten», «kaufen», «Abo» |
-| Rolle | `StaffRole` | Wer welche Funktion sieht und bedient |
+| Rollenprofil, in der App «Rolle» | `AccessProfile`, Tabelle `accessProfiles` | Rechte einer Person in einem Betrieb: eine Stufe je Funktion und die heiklen Rechte; aus einer Vorlage kopiert und anpassbar (W16). `StaffMember.role` bleibt gespeichert und wird nur noch gelesen |
+| Vorlage | `domain/access-templates.ts` | Startwerte eines Rollenprofils, Daten im Code. «Inhaber:in» (`owner`) ist fest und gehört zur Plattform, alle anderen sind Vorlagen der Gastronomie (R-4) |
+| Stufe | `none`, `view`, `operate`, `manage` | «nichts», «sehen», «bedienen», «verwalten», je Funktion. Nicht die Stufen 1 bis 3 des Ausbaus |
+| Heikles Recht | `see_wages`, `see_figures`, `see_cash`, `correct_others_time`, `manage_people`, `manage_settings`, `export_delete_data` | eigener Schalter mit Schloss: «Löhne sehen», «Zahlen und Margen sehen», «Kasse sehen», «Arbeitszeit anderer korrigieren», «Personen und Rollen verwalten», «Einstellungen des Betriebs», «Daten exportieren und löschen» |
+| Datenklasse | `plain`, `amounts`, `wages`, `cash`, `own_person`, `health`, `guest_contact`, `device_secret` | Klasse der Felder einer Tabelle; trägt Prüfung, Abfragen und den Filter beim Senden |
+| Arbeitsplatz | berechnet, `platform/access/workspace.ts` | Startseite, Leiste unten, «＋ Erfassen», Cockpit und «Mehr» einer Person, zusammengesetzt aus Rollenprofil und eingeschalteten Funktionen (W14). Nicht der Posten im Dienstplan |
+| Einladung | Tabelle `invitations` | QR-Code mit Betrieb, Person, Rollenprofil, Frist des Ablaufs, Angebot der Kopplung und Unterschrift des Betriebs, 10 Minuten gültig; vorher ein QR-Code «Randen installieren» |
+| Schlüssel des Betriebs | Tabellen `businessKeys` (Betrieb) und `deviceKeys` (Gerät) | Schlüsselpaar (ECDSA P-256) auf dem Hauptgerät, das Einladungen, Profile und Verlängerungen unterschreibt; Albans «Hauptcode» (W14). Entsteht bei der ersten Einladung |
+| Wiederherstellungscode | – | Code aus 26 Zeichen auf Papier, mit dem ein neues Hauptgerät den Schlüssel des Betriebs aus der Sicherung zurückholt |
+| Lesekopie | – | was ein Handy bekommt: die erlaubten Zeilen ohne gesperrte Felder |
+| Grenze für Handys | – | was nie auf ein Handy geht, gleich welche Rechte (Abschnitt 2.18) |
+| Vermittler | Skript unter `/relay/*` | reicht nur den verschlüsselten Handschlag der Kopplung weiter (ADR-0033). Nie «Server» in der App |
+| Ablauf des Profils | `expiresAt` | Tag, an dem ein Handy die Daten des Betriebs selbst löscht, wenn keine Kopplung es verlängert hat |
+| Sperren | `revoke` | Die Inhaberin entfernt ein Handy: Sperrliste, nichts mehr senden, Vermittler stellt nichts mehr zu. Nicht «Fernlöschung» |
+| plattformfähig | – | gebaut nach den Bauregeln R-1 bis R-12 der Suite, sodass die Suite den Teil übernehmen kann (W18). Nur im Plan und in der Doku, nie in der App |
+| Ernte | – | einmalige Übernahme eines fertigen allgemeinen Teils durch die Suite, mit Stempel des Randen-Commits (Abschnitt 11.4) |
+| gestempelte Kopie | `vendor/onestrand/…` | Teil der Suite in Randen, mit Herkunftsvermerk des Commits; in Randen nicht von Hand geändert |
 | Gerätemodus | `DeviceMode`: `normal`, `pass`, `clock` | «Normal», «Pass», «Stempeluhr»; gespeichert auf dem Gerät |
 | Ansicht «Erweitert» | `useDetailed` | wie heute, pro Gerät |
 | Gästebestellung | `GuestOrder` | Was Gäste bestellen. «Bestellung» allein bleibt die Bestellung beim Lieferanten (`PurchaseOrder`) |
@@ -169,15 +216,17 @@ Sie gelten in App, Doku und Glossar.
 | Modul | – (Gruppe im Register) | Katalog zeigt Module; ein Tipp schaltet die vorgeschlagenen Funktionen des Moduls ein |
 | Funktion | Betrieb (`Business.modules`) | Einrichten schlägt vor, jede einzeln schaltbar |
 | Option | Betrieb (`Business.featureOptions`) | aufklappbar je Funktion |
-| Rolle | Betrieb (Rolle der Person, Standard im Register) | Inhaber:in |
+| Rollenprofil | Betrieb (Profile als Zeilen je Betrieb, Profil der Person je Betrieb; R-4) | wer «Personen und Rollen verwalten» hat, nach den Regeln der Weitergabe (2.7) |
+| Arbeitsplatz | nirgends, berechnet aus Rollenprofil, Funktionen und Gerätemodus | – |
+| Profil auf einem Handy | Handy (eigene Tabelle mit Ablauf, nicht in der Sicherung) | Einladung (2.18) |
 | Gerätemodus | Gerät (`localStorage` `randen:device-mode`) | auf dem Gerät, Verlassen mit PIN |
 | Ansicht «Erweitert» | Gerät (`randen:extras`) | wie heute |
 
-Ausschalten blendet nur aus: Daten bleiben und rechnen weiter, Adressen bleiben erreichbar (ADR-0015). Eine Rolle ohne Zugriff blendet genauso aus.
+Ausschalten blendet nur aus: Daten bleiben und rechnen weiter, Adressen bleiben erreichbar (ADR-0015). Die Stufe «nichts» blendet genauso aus. Neue Speicherschlüssel auf dem Gerät entstehen nur über eine Hilfsfunktion mit Präfix; bestehende `randen:*` bleiben (R-7).
 
 ### 2.3 Das Register `FEATURE_CATALOG`
 
-Datei `packages/core/src/domain/feature-catalog.ts`, reine Daten, einzige Quelle für Navigation, Einrichten, Katalog-Seite und Tests. Je Eintrag:
+Getrennt nach R-3: Die Mechanik (Funktion, Abhängigkeiten über alle Stufen, Umfang, Optionen, `stage`, `availability`, Gerätemodus) steht in `packages/core/src/platform/features/`, die Einträge der Gastronomie in `packages/core/src/domain/feature-catalog.ts`, reine Daten, einzige Quelle für Navigation, Einrichten, Katalog-Seite und Tests. Liegt beim Start von AP-1 die Mechanik der Suite als gestempelte Kopie bereit (Schritt R2, Abschnitt 11.4), übernimmt AP-1 sie, statt sie zu bauen. Je Eintrag:
 
 | Feld | Inhalt |
 | --- | --- |
@@ -187,17 +236,17 @@ Datei `packages/core/src/domain/feature-catalog.ts`, reine Daten, einzige Quelle
 | `requires` | harte Abhängigkeiten, über alle Stufen aufgelöst (Ein- und Ausschalten) |
 | `uses` | weiche Abhängigkeiten: nutzt sie, wenn an |
 | `options` | Liste `{ key, type, default, values?, detailed }`; `type` ist `boolean`, `enum`, `number`, `minutes`, `rappen`, `time`, `list`; `key` in camelCase |
-| `roles` | Zugriff je Rolle: `all`, `work`, `none` (Abschnitt 2.7) |
+| `access` | heikle Rechte, die Teile der Funktion brauchen (etwa «Löhne sehen» für Lohnkosten im Dienstplan). Die Stufe je Operation steht an der Operation der Schnittstelle (R-4), die Startwerte je Vorlage in den Vorlagen der Gastronomie (`domain/`, Abschnitt 2.7). Ersetzt das Feld `roles` mit `all`, `work`, `none` aus ADR-0022, Punkt 3 (K-52) |
 | `suggest` | je Betriebsart `on`, `answer`, `off`, dazu die Antworten, die einschalten |
 | `detailed` | Kennungen der Teile, die nur «Erweitert» zeigt |
 | `stage` | `local` oder `server`; heute stehen nur gebaute Funktionen mit `local` im Register |
 | `availability` | heute immer `available`; für Kern-Teile per Test nie etwas anderes |
 
-Texte stehen nie im Kern (K-08): Name, ein Satz und «Was du danach siehst» je Funktion, Name und Satz je Modul, Name je Option in `apps/web/src/features/settings/messages.ts` unter `catalog.functions`, `catalog.groups`, `catalog.options`. Ein Test verlangt für jede Kennung alle Texte und prüft sie auf «du», «ss», Ausrufezeichen und verbotene ganze Wörter («Paket», «Pakete», «freischalten», «Abo»); «Monatspaket» bleibt erlaubt.
+Gruppen, Vorschläge und Rollen sind im Register nur Kennungen (R-3). Texte stehen nie im Kern (K-08): Name, ein Satz und «Was du danach siehst» je Funktion, Name und Satz je Modul, Name je Option in `apps/web/src/features/settings/messages.ts` unter `catalog.functions`, `catalog.groups`, `catalog.options`; Texte der Plattform-Teile in `apps/web/src/platform/<baustein>/messages.ts`, ohne «Randen» und ohne Wörter der Gastronomie (R-1, R-5, R-12). Ein Test verlangt für jede Kennung alle Texte und prüft sie auf «du», «ss», Ausrufezeichen und verbotene ganze Wörter («Paket», «Pakete», «freischalten», «Abo»); «Monatspaket» bleibt erlaubt.
 
 ### 2.4 Kern und Module
 
-Zusammen: 9 Teile im Kern, 11 Module mit dem Kern, 31 schaltbare Funktionen (11 bestehende, 20 neue). Dazu kommt in Stufe 2 das Modul «Geräte und Netz» mit drei Funktionen, die erst mit ihrem Paket ins Register kommen. `Business.modules` bekommt darum `max(64)` statt `max(20)` an allen drei Stellen (K-09).
+Zusammen: 9 Teile im Kern, 11 Module mit dem Kern, 32 schaltbare Funktionen (11 bestehende, 21 neue; `staff_phones` neu aus W14). Dazu kommt in Stufe 2 das Modul «Geräte und Netz» mit drei Funktionen, die erst mit ihrem Paket ins Register kommen. `Business.modules` bekommt darum `max(64)` statt `max(20)` an allen drei Stellen (K-09).
 
 **Kern** · `core` · «Was jede Küche braucht, immer dabei.» · Stufe lokal · nie schaltbar, nie an `availability` gebunden (LMG Art. 26, K-34)
 
@@ -260,11 +309,12 @@ Belege und Lieferscheine lesen, Barcode und QR-Rechnung sind Optionen des Kerns 
 
 | Funktion | Kennung | Braucht | Status |
 | --- | --- | --- | --- |
-| Team | `team` | – | besteht; erweitert in AP-2 |
+| Team | `team` | – | besteht; erweitert in AP-2 um Rollenprofile, Arbeitsplatz und Einladung |
 | Stempeln | `time_clock` | `team` | neu in AP-3 |
 | Dienstplan | `roster` | `team` (nutzt `time_clock`, `absences`, `numbers`) | neu in AP-4 |
 | Abwesenheiten und Saldi | `absences` | `team` | neu in AP-5 |
 | Monatsabschluss und Lohn-Export | `payroll_export` | `time_clock` (nutzt `absences`) | neu in AP-6 |
+| Handys der Mitarbeitenden | `staff_phones` | `team` (nutzt `kitchen_display`, `roster`, `time_clock`) | neu in AP-19, Teil 3 (Abschnitt 2.18) |
 
 **Selbstkontrolle** · `self_check` · «Mehr als die Pflicht: Listen, Übergabe und Schulungen.» · Stufe lokal. Die Pflicht selbst ist Kern (`haccp`).
 
@@ -326,37 +376,90 @@ Diese elf bilden `LEGACY_MODULE_IDS`. Ein Betrieb ohne Liste hat diese elf (mit 
 
 ### 2.6 Abhängigkeiten zwischen Modulen
 
-- **Hart** (Register `requires`): `dispatch` → `production`; `guest_delivery` → `kitchen_display`; `time_clock`, `roster`, `absences`, `trainings` → `team`; `payroll_export` → `time_clock` → `team`; `packed_labels`, `bake_plan` → `production`. Einschalten zieht die Kette mit, Ausschalten nimmt alles mit, was darauf baut, über alle Stufen (heute nur eine).
-- **Weich** (Register `uses`): Küchenmonitor nutzt Speisekarte (Kacheln), Verkäufe (Buchen) und Kassenbuch (Umsatz); Kasse und Belege nutzt Einkauf (an Lager buchen), Zahlen und Team und Zeit (Lohn im Paket); Dienstplan nutzt Stempeln, Abwesenheiten und Zahlen (Personalkosten); Backplan nutzt Auslieferung, Vorbestellungen, Verkäufe; Bilder für Gäste nutzt Speisekarte und Standplätze.
+- **Hart** (Register `requires`): `dispatch` → `production`; `guest_delivery` → `kitchen_display`; `time_clock`, `roster`, `absences`, `trainings`, `staff_phones` → `team`; `payroll_export` → `time_clock` → `team`; `packed_labels`, `bake_plan` → `production`. Einschalten zieht die Kette mit, Ausschalten nimmt alles mit, was darauf baut, über alle Stufen (heute nur eine).
+- **Weich** (Register `uses`): Küchenmonitor nutzt Speisekarte (Kacheln), Verkäufe (Buchen) und Kassenbuch (Umsatz); Kasse und Belege nutzt Einkauf (an Lager buchen), Zahlen und Team und Zeit (Lohn im Paket); Dienstplan nutzt Stempeln, Abwesenheiten und Zahlen (Personalkosten); Backplan nutzt Auslieferung, Vorbestellungen, Verkäufe; Bilder für Gäste nutzt Speisekarte und Standplätze; Handys der Mitarbeitenden nutzt Küchenmonitor (Bons und Lieferungen), Dienstplan (Schichten) und Stempeln (Option am Handy).
 - Kasse und Belege braucht hart nur den Kern. Kein Modul braucht hart «Zahlen».
 
-### 2.7 Rollen und Standard je Modul
+### 2.7 Rollenprofile, Stufen und Weitergabe
 
-Rollen heute: `owner` Inhaber:in, `chef` Küchenchef:in, `cook` Köch:in, `service` Service, `purchasing` Einkauf, `other` Andere. Neu in AP-2: `counter` Verkauf, `driver` Fahrer:in, `helper` Aushilfe, `trainee` Lernende:r. Eine Person kann mehrere Rollen haben (`StaffMember.roles`).
+Entschieden in [ADR-0034](../adr/0034-rollenprofile-stufen-und-arbeitsplatz.md) (Punkte 1 bis 5 und 8) nach W14 und W16; bei einer Abweichung gilt das ADR. Ersetzt die feste Rollenliste mit `all`, `work` und `none` aus ADR-0022, Punkt 10, und die Option `team.wageVisibility` (K-52). Allgemeiner Teil, Baustein `access` (R-4): Nur «Inhaber:in» gehört zur Plattform, die übrigen Vorlagen sind Daten der Gastronomie in `domain/access-templates.ts`.
 
-Zugriff: `all` = sehen, bedienen, Beträge und Einstellungen; `work` = mitarbeiten ohne Lohn, Marge, Kassenstand und Einstellungen; `none` = ausgeblendet wie eine ausgeschaltete Funktion. Inhaber:in hat immer `all` (K-16). Jede Person sieht ihre eigenen Stunden, Saldi und ihren eigenen Lohn.
+**Rollenprofile statt einer festen Liste.** Ein Rollenprofil (in der App «Rolle», im Code `AccessProfile`) gibt jeder Funktion des Registers eine Stufe, Kern-Teile eingeschlossen, und schaltet daneben die heiklen Rechte. Profile sind Zeilen der Tabelle `accessProfiles` des Betriebs und reisen in der Sicherung. Jede Person hat je Betrieb ein Profil (`StaffMember.profileId`); wer zwei Aufgaben hat, bekommt eine Kopie, etwa «Köch:in und Service». «Inhaber:in» ist fest, keine Zeile, weder änderbar noch löschbar.
 
-| Modul | owner | chef | cook, trainee | service | counter | driver | helper | purchasing | other |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Kern | all | all | work | work | work | work | work | work | work |
-| Küche | all | all | work | none | none | none | work | work | work |
-| Einkauf | all | all | work | none | none | none | none | all | none |
-| Speisekarte und Gäste | all | all | work | work | work | none | work | none | work |
-| Küchenmonitor | all | all | work | work | work | work | work | none | work |
-| Kasse und Belege | all | work | none | work | work | work | work | work | none |
-| Team und Zeit | all | work | work | work | work | work | work | work | work |
-| Selbstkontrolle | all | all | work | work | work | work | work | work | work |
-| Zahlen | all | all, Personalkosten nur nach E-11 | none | none | none | none | none | none | none |
-| Standplätze | all | all | work | work | work | work | work | work | work |
-| Laden und Theke | all | all | work | none | work | none | work | work | none |
+| Stufe | Kennung | Heisst |
+| --- | --- | --- |
+| nichts | `none` | ausgeblendet wie eine ausgeschaltete Funktion: kein Einstieg, keine Karte im Cockpit, nichts in «＋ Erfassen» und Suche; die Daten rechnen weiter (ADR-0008) |
+| sehen | `view` | Listen und Einzelheiten lesen |
+| bedienen | `operate` | die täglichen Handlungen der Funktion: Wareneingang buchen, Temperatur messen, Bon weiterschalten, selbst stempeln |
+| verwalten | `manage` | Stammdaten, Vorlagen und Optionen der Funktion; Einträge anderer stornieren oder ändern, soweit die Funktion das kennt |
 
-`work` in «Team und Zeit» heisst: eigene Stempelungen, eigener Plan, eigene Saldi. Lohnbeträge sieht nur `owner` (E-11). Der Betrieb kann jede Zelle ändern, nur nicht die Zeile `owner`.
+Jede Stufe schliesst die tieferen ein. Nicht zu verwechseln mit den Stufen 1 bis 3 des Ausbaus (Abschnitt 3).
+
+**Heikle Rechte** sind eigene Schalter mit einem Schloss im Editor, unabhängig von den Stufen. Das Schloss steht nie an einer Funktion, in der Navigation oder im Katalog (K-64).
+
+| Heikles Recht | Kennung | Öffnet |
+| --- | --- | --- |
+| Löhne sehen | `see_wages` | Ansätze, Bruttolohn, Lohnkosten im Dienstplan, Personalkosten in den Zahlen, auch als Summe |
+| Zahlen und Margen sehen | `see_figures` | Wareneinsatz, Marge, Deckungsbeitrag, Umsatz, Budget und Kostenquoten |
+| Kasse sehen | `see_cash` | Kassenstand, erwarteter Betrag und Differenz im Tagesabschluss, Fahrerkassen anderer; ohne das Recht zählt «bedienen» blind |
+| Arbeitszeit anderer korrigieren | `correct_others_time` | Buchungen anderer sehen und korrigieren, mit Grund |
+| Personen und Rollen verwalten | `manage_people` | Personen anlegen, Rollen zuweisen und bearbeiten, Handys einladen und sperren, nach den Regeln der Weitergabe |
+| Einstellungen des Betriebs | `manage_settings` | Funktionen und Optionen schalten, Angaben des Betriebs, Gerätemodus verlassen |
+| Daten exportieren und löschen | `export_delete_data` | Sichern, Zurückholen, Exportieren, Monatspaket, «Alles löschen» |
+
+Ohne jedes Recht sieht jede Person ihre eigenen Stunden, Saldi, Abwesenheiten und ihren Lohn, ändert ihre PIN und gibt «Meine Daten» aus (ADR-0030). Gründe von Abwesenheiten mit Gesundheitsbezug sieht ausser der Person nur Inhaber:in; kein Profil kann das bekommen.
+
+**Vorlagen der Gastronomie** (aus ADR-0034, Punkt 3; Startwerte, die AP-2 je Funktion festlegt). Stufen: «–» nichts, «S» sehen, «B» bedienen, «V» verwalten. Allergene, Betriebskalender und Erinnerungen sieht jede Vorlage.
+
+| Vorlage | Lager, Artikel | Rezepte | Allergene | Selbstkontrolle | Küche | Einkauf | Speisekarte | Küchenmonitor | Kasse, Belege | Team, Zeit | Zahlen | Laden, Theke | Standplätze |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Inhaber:in (fest) | V | V | V | V | V | V | V | V | V | V | V | V | V |
+| Geschäftsführung | V | V | V | V | V | V | V | V | V | V | V | V | V |
+| Manager:in | V | V | V | V | V | V | V | V | V | V | V | V | V |
+| Küchenchef:in | V | V | V | V | V | V | V | V | B | V | S | V | S |
+| Schichtleitung | B | S | S | V | B | B | S | V | B | B | – | B | B |
+| Köch:in | S | S | S | B | B | S | S | B | – | B | – | B | B |
+| Service | – | – | S | B | – | – | S | B | B | B | – | – | B |
+| Verkauf | S | – | S | B | – | – | S | B | B | B | – | B | B |
+| Einkauf | V | S | S | B | S | V | – | – | B | B | – | S | – |
+| Fahrer:in | – | – | S | B | – | – | – | B | B | B | – | – | – |
+| Aushilfe | S | S | S | B | B | – | S | B | B | B | – | B | B |
+| Lernende:r | S | S | S | B | B | – | S | B | – | B | – | B | B |
+
+| Vorlage | Löhne sehen | Zahlen und Margen sehen | Kasse sehen | Arbeitszeit anderer korrigieren | Personen und Rollen verwalten | Einstellungen des Betriebs | Daten exportieren und löschen |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Inhaber:in (fest) | ja | ja | ja | ja | ja | ja | ja |
+| Geschäftsführung | ja | ja | ja | ja | ja | ja | ja |
+| Manager:in | – | ja | ja | ja | ja | – | – |
+| Küchenchef:in | – | ja | – | ja | – | – | – |
+| Schichtleitung | – | – | – | ja | – | – | – |
+| alle übrigen | – | – | – | – | – | – | – |
+
+- **Kennungen der Vorlagen:** `management` (Geschäftsführung), `manager`, `head_chef` (Küchenchef:in), `shift_lead`, `cook`, `service`, `counter` (Verkauf), `purchasing`, `driver`, `helper`, `trainee`; dazu das feste Profil `owner`.
+- **«Manager:in mit Löhnen» und «Manager:in ohne Löhne»** (W16): zwei Kopien von Manager:in, eine mit dem Schalter «Löhne sehen». Der Editor schlägt beide vor, sobald jemand Manager:in kopiert.
+- **«Team, Zeit» bedienen** heisst: selbst stempeln, eigener Plan, eigene Verfügbarkeiten; verwalten heisst: Plan und Abwesenheiten aller.
+- **Kopie mit Herkunft:** Ändert Randen später eine Vorlage, bietet der Editor die Änderung der Kopie an und übernimmt sie nie still. Eine neue Funktion hat in einer Kopie die Stufe ihrer Vorlage, sonst «nichts».
+- **Umzug:** `StaffMember.role` bleibt gespeichert und wird nur gelesen. `owner` wird Inhaber:in; `chef`, `cook`, `service` und `purchasing` werden Kopien von Küchenchef:in, Köch:in, Service und Einkauf; `other` wird eine Kopie von Aushilfe. Weil heute nichts Rollen prüft, verliert niemand etwas; danach zeigt Randen einmal «Prüfe die Rollen deines Teams».
+
+**Regeln der Weitergabe** (W16, Punkt 3), reine Funktionen im Kern mit Eigenschaftstests. Ein Profil A liegt **unter** einem Profil B, wenn A in jeder Funktion höchstens die Stufe von B hat, kein heikles Recht hat, das B fehlt, und nicht gleich B ist; das Merkmal Inhaber:in zählt als eigenes Recht über allen anderen.
+
+1. Niemand vergibt eine Stufe oder ein Recht, das sein eigenes Profil nicht hat.
+2. Niemand ändert eine Person mit gleich vielen oder mehr Rechten: Zuweisen, PIN zurücksetzen, Handy einladen oder sperren und austreten lassen geht nur bei Personen, deren Profil unter dem eigenen liegt. Profile, die sich nicht vergleichen lassen, zählen nicht als darunter.
+3. Inhaber:innen ändert nur eine Inhaberin oder ein Inhaber.
+4. Mindestens eine Inhaberin oder ein Inhaber bleibt immer; ein Befehl, der die letzte entfernt, ändert oder austreten lässt, scheitert.
+5. Niemand ändert sein eigenes Profil. Alles braucht zusätzlich «Personen und Rollen verwalten», und jede Änderung ist ein Ereignis mit `actor`.
+
+**Rechte je Betrieb** (W16, Punkt 4): Ein Profil gilt nur in seinem Betrieb; eine Person kann in Betrieb A Manager:in und in Betrieb B nichts sein. Wer mehrere Betriebe führt, legt sie auf seinem Gerät als getrennte Betriebe an und wechselt unter «Mehr › Betrieb wechseln» (Stufe 1, AP-2). Die Datenbank `randen` hält sie nebeneinander, jede Zeile mit ihrer `businessId`; das Gerät merkt sich den offenen Betrieb in `meta`. Kein Verweis und keine Summe über Betriebe; die Übersicht über alle Betriebe einer Firma kommt mit dem Server (Stufe 2, AP-24).
+
+**Durchgesetzt** wird an der Nahtstelle der Use Cases: Jede Operation trägt das Pflichtfeld `access` (Funktion, Stufe, heikle Rechte, nur eigene Daten ja oder nein), `createUseCases` prüft, ein fehlendes Recht ergibt `no_access`, und zusammenfassende Abfragen lassen Beträge ohne Recht weg, statt «fehlt» zu zeigen. Jede Tabelle nennt für ihre Felder eine **Datenklasse** (`plain`, `amounts`, `wages`, `cash`, `own_person`, `health`, `guest_contact`, `device_secret`); dieselbe Angabe trägt später den Filter beim Senden an Handys (Abschnitt 2.18). Auf einem gemeinsamen Gerät mit «Person wechseln» und PIN bleibt es ein Sichtschutz, und die App sagt das (Abschnitt 1.3, Regel 10).
+
+**Einfach statt vieler Schalter** (W16, Punkt 5): Editor unter «Betrieb › Team › Rollen», Start aus einer Vorlage, Rechte als ruhige Sätze je Modul («Bucht Wareneingang, Abschreiber und Inventur»), heikle Rechte mit Schloss und Rückfrage, Stufen, die die Person nicht vergeben darf, sichtbar, aber nicht wählbar; dazu die Vorschau «So sieht Randen für diese Rolle aus» (Abschnitt 2.17).
 
 ### 2.8 Gerätemodus
 
 - Werte: `normal` («Normal»), `pass` («Pass», Küchenmonitor im Vollbild, ab AP-13), `clock` («Stempeluhr», ab AP-3). AP-1 baut nur den Rahmen und `normal`.
 - Gespeichert in `localStorage` unter `randen:device-mode`, nicht in der Sicherung; neue Zeile in `docs/nebenwirkungen.md` (K-41).
-- Rahmen ohne `AppShell`, wie die Gästeansicht. Verlassen mit langem Druck (2 Sekunden) auf «Verlassen», ab AP-2 zusätzlich mit der PIN einer Rolle mit `all`. Anleitung «Geführter Zugriff» für das iPad in der App.
+- Rahmen ohne `AppShell`, wie die Gästeansicht. Verlassen mit langem Druck (2 Sekunden) auf «Verlassen», ab AP-2 zusätzlich mit der PIN einer Person mit dem Recht «Einstellungen des Betriebs». Anleitung «Geführter Zugriff» für das iPad in der App.
 - Zwei Fenster auf demselben Gerät teilen den Modus; die Abholanzeige ist darum eine eigene Adresse, kein Modus.
 - Adressen: `/pass` (Pass), `/pass/pickup` (Abholanzeige) und `/clock` (Stempeluhr) laufen wie die Gästeansicht ohne `AppShell`; die Dokument-Ansicht `/document` hat einen eigenen Kopf mit Zurück und Teilen.
 
@@ -391,6 +494,7 @@ Zeiten und Schwellen ohne Quelle sind Annahmen und heissen in der App «Richtwer
 | | `amounts` | ja, nein | nein | an beim Pizza-Lieferdienst (Lieferung mit Fahrerkasse, E-03) |
 | | `shortTicket` | ja, nein | nein | Pizza ja |
 | | `pairing` | ja, nein | nein, Versuch | AP-19 |
+| | `autoConnect` | ja, nein | ja | AP-19, Teil 2; nur wenn `pairing` an |
 | `guest_delivery` | `targetMinutes` | Minuten | 30 | – |
 | | `assignDriver` | ja, nein | ja | – |
 | | `paymentNote` | ja, nein | ja | – |
@@ -420,9 +524,14 @@ Zeiten und Schwellen ohne Quelle sind Annahmen und heissen in der App «Richtwer
 | `payroll_export` | `tips` | ja, nein | nein | – |
 | | `tipsKey` | `hours`, `fixed` | `hours` | – |
 | | `tipsAhv` | `yes`, `no`, `trustee` | `trustee` | – |
-| `team` | `wageVisibility` | `owner`, `owner_chef` | `owner` (E-11) | – |
+| `team` | `wageVisibility` | entfällt (W16) | – | ersetzt durch das heikle Recht «Löhne sehen» je Rollenprofil (2.7, E-11) |
+| `staff_phones` | `profileDays` | 7, 30, 90 | 30 (Richtwert) | Ablauf des Profils auf dem Handy (2.18) |
+| | `autoConnect` | ja, nein | ja | «Automatisch verbinden» über den Vermittler; aus heisst Neu verbinden mit zwei QR-Codes (ADR-0033, Punkt 6) |
+| | `clockOnPhone` | ja, nein | nein | Stempeln am eigenen Handy, nie mit Standort (W14, Punkt 5); erst wenn E-14 (b) gilt |
 
-Neue Felder am Betrieb, alle optional: `featureOptions` (AP-1), `businessDayEndsAt` (AP-13, «04:00»), `ruleSet`, `seasonal`, `smallBusiness` (AP-2), `canton` (AP-5, gefragt beim ersten Bedarf), `vatMethod` (`none`, `effective`, `flat_rate`, `imbiss_flat`, `unknown`) und `flatRates` (AP-16), `calendar` (AP-17).
+Neue Felder am Betrieb, alle optional: `featureOptions` (AP-1), `businessDayEndsAt` (AP-13, «04:00», als neutrale Option nach R-9), `ruleSet`, `seasonal`, `smallBusiness` (AP-2), `canton` (AP-5, gefragt beim ersten Bedarf), `vatMethod` (`none`, `effective`, `flat_rate`, `imbiss_flat`, `unknown`) und `flatRates` (AP-16), `calendar` (AP-17).
+
+Neue Tabellen mit neutralen Namen, an einer Stelle mit Schema, Indizes und Kennzeichen (R-7): `accessProfiles` und die PIN des Geräts (AP-2; ADR-0030), `businessKeys`, `invitations`, `memberDevices` und, auf dem Gerät ausserhalb der Sicherung, `deviceKeys` (AP-2, Teil 3; ADR-0034), Zeit-Ledger (AP-3), Kassenbuch, Tagesumsatz und Belege mit Dateien als Blob (AP-16), `pairings` und die Sperrliste (AP-19; ADR-0028, ADR-0033). Namen, die hier noch fehlen, legt das Paket fest. Neues Feld an der Person: `StaffMember.profileId` (AP-2).
 
 ### 2.11 Betriebsarten
 
@@ -510,7 +619,7 @@ Legende: **An** = vorgeschlagen; **Antwort** = die genannte Frage entscheidet; a
 | Produktionsküche | `production`, `planning`, `dispatch`, `numbers`, `places`, `checklists`, `team`, `time_clock`, `roster` | `packed_labels` (Laden) | `haccp.scope` full | Arbeitsgesetz |
 | Anderer Betrieb | Umfang «Üblich»: `menu_card`, `cash_book` | Ware, Team, Selbst machen | – | Arbeitsgesetz |
 
-Für `team`, `time_clock` und `roster` gehen die Antworten der Art vor: Bei «Ich allein oder zu zweit» bleiben alle drei aus (Leitsatz 2); «Mit einem anderen Programm» lässt `time_clock` aus; «Schichten: nein» lässt `roster` aus, wo die Art ihn nur als Antwort führt.
+Für `team`, `time_clock` und `roster` gehen die Antworten der Art vor: Bei «Ich allein oder zu zweit» bleiben alle drei aus (Leitsatz 2); «Mit einem anderen Programm» lässt `time_clock` aus; «Schichten: nein» lässt `roster` aus, wo die Art ihn nur als Antwort führt. `staff_phones` schlägt keine Art vor; der Betrieb schaltet es selbst ein, sobald AP-19 gebaut ist.
 
 ### 2.14 Die ersten Kunden in einem Satz je Betrieb
 
@@ -535,7 +644,7 @@ Eine Person am Marronistand:
 | Demo | Art | Paket | Zeigt |
 | --- | --- | --- | --- |
 | Dönerstand Beispiel | `kebab` | AP-12 | Bons an der Theke, Drehspiess, Restspiess, Kasse mit Bargeld |
-| Pizzakurier Beispiel | `pizza_delivery` | AP-12 | Lieferung, Fahrer:innen mit Stempeln und Fahrerkassen, Teig-Chargen |
+| Pizzakurier Beispiel | `pizza_delivery` | AP-12 | Lieferung, Fahrer:innen mit Stempeln und Fahrerkassen, Teig-Chargen; Rollenprofile Fahrer:in, Köch:in und Service mit der Vorschau ihres Arbeitsplatzes |
 | Imbiss Beispiel | `takeaway` | AP-12 | der schlanke Fall zu zweit |
 | Kaffeebar Beispiel | `cafe` | AP-12 | Rezept je Getränk, Gebäck vom Tag, Aushilfen mit Stempeln |
 | Saisonstand Beispiel | `chestnut_stand` | AP-12 | Marroni im Winter, Glace im Sommer, Standplätze, Bewilligungen, Saisonabschluss |
@@ -543,35 +652,88 @@ Eine Person am Marronistand:
 | Tagesrestaurant Beispiel, Kantine Beispiel | `lunch`, `canteen` | AP-4 | Dienstplan, Stempeln, Abwesenheiten |
 | Metzgerei Beispiel, Bäckerei Beispiel | `butcher`, `bakery` | AP-18 | Zerlegen, Backplan, Vorbestellungen, Etiketten |
 
+### 2.17 Arbeitsplatz je Rolle
+
+Zu W14 («Je nach dem sieht der ganze Screen oder die Funktionen unten ganz anders aus»), entschieden in [ADR-0034](../adr/0034-rollenprofile-stufen-und-arbeitsplatz.md), Punkte 6 und 7, gebaut in AP-2, Teil 1. Der Arbeitsplatz ist nie von Hand eingestellt, sondern berechnet: eingeschaltete Funktionen des Betriebs, geschnitten mit den Stufen des Rollenprofils.
+
+- **Was folgt:** Startseite (Cockpit und «Heute»), Leiste unten, «＋ Erfassen» und «Mehr». «＋ Erfassen» zeigt nur Handlungen mit «bedienen»; das Cockpit nur Karten der sichtbaren Funktionen, Beträge nur mit dem heiklen Recht; «Mehr» endet immer mit «Mein Bereich» (Plan, Stunden, «Meine Daten», PIN). Was fehlt, ist ausgeblendet wie eine ausgeschaltete Funktion; die Daten rechnen weiter (ADR-0015).
+- **Regel für die Leiste unten** auf dem iPhone, höchstens fünf Einträge: zuerst «Heute», in der Mitte «＋ Erfassen», sobald die Rolle in einer eingeschalteten Funktion «bedienen» hat, zuletzt «Mehr». Die übrigen Plätze füllt die Reihenfolge der Vorlage mit Einstiegen, die die Rolle sieht; fehlt einer, rückt der nächste nach. Auf dem iPad stehen alle sichtbaren Einstiege in Gruppen wie heute. Die Regel aus 2.15 (Kasse als vierter Eintrag am Stand) ist ein Fall davon.
+- **Der Gerätemodus geht vor:** Im Modus «Pass» oder «Stempeluhr» zeigt das Gerät den Modus, gleich wer davorsteht (ADR-0022, Punkt 11).
+- **Wo:** Die Regel ist allgemein (`platform/access/workspace.ts`, neutrale Wörter, R-1, R-5); die Einstiege, ihre Reihenfolge je Vorlage und die Seiten bleiben in Randen.
+
+| Vorlage | Startseite zeigt | Leiste unten | «＋ Erfassen» | Nicht zu sehen |
+| --- | --- | --- | --- | --- |
+| Inhaber:in im Imbiss zu zweit | Cockpit wie heute | Heute, Lager, ＋, Rezepte, Mehr | alles | nichts |
+| Service | offene Bons, Allergene der Karte, meine Schicht | Heute, Bons, ＋, Karte, Mehr | Bon erfassen, Reinigung abhaken | Lager, Wareneingang, Bestellungen, Rezepte, Zahlen, Löhne, Kassenstand |
+| Köch:in | Messungen und Aufgaben von heute, was heute abläuft, Produktion | Heute, Aufgaben, ＋, Rezepte, Mehr; am Pass im Gerätemodus «Pass» | Temperatur, Produktion | Wareneingang buchen, Bestellungen auslösen, Belege, Kasse, Zahlen, Löhne |
+| Einkauf | Ablauf, Bestellvorschlag, erwartete Lieferungen | Heute, Lager, ＋, Einkauf, Mehr | Wareneingang, Beleg, Bestellung | Bons, Speisekarte, Zahlen, Löhne, Kassenstand |
+| Fahrer:in | meine Lieferungen, meine Schicht | Heute, Lieferungen, Mein Plan, Mehr | – | Lager, Rezepte, Einkauf, Zahlen, Löhne, Kasse des Betriebs |
+| Küchenchef:in | Cockpit der Küche mit Wareneinsatz und Marge, Bons, Selbstkontrolle | Heute, Lager, ＋, Rezepte, Mehr | alles der Küche, Korrektur von Arbeitszeit | Löhne und Kassenstand, Rollen anderer |
+| Manager:in ohne Löhne | Umsatz, Wareneinsatz, Kasse, Stunden des Teams ohne Franken | Heute, Zahlen, ＋, Team, Mehr | alles ausser Lohn | Löhne |
+| Aushilfe | meine Schicht, Aufgaben, Allergene | Heute, Aufgaben, Mein Plan, Mehr | Reinigung abhaken | Lager buchen, Einkauf, Zahlen, Löhne, Kassenstand |
+
+Die Zeile Küchenchef:in ist Claudes Ergänzung nach denselben Regeln; die übrigen stehen so in ADR-0034, Punkt 6.
+
+- **Vorschau** «So sieht Randen für diese Rolle aus» im Editor: Startseite und Leiste unten in klein, für iPhone und iPad, berechnet von derselben Funktion wie der echte Arbeitsplatz (W16, Punkt 5); auch in den Demos (AP-12).
+- **Ohne Team** (allein oder zu zweit) handelt Inhaber:in, es erscheint keine PIN, und alles bleibt so schlank wie nach AP-1. **Auf einem gemeinsamen Gerät** wechselt der Arbeitsplatz mit «Person wechseln» und PIN. **Auf einem Handy** folgt er dem Profil der Einladung, und es liegt nur die Lesekopie darauf (2.18).
+- **Test:** für jede Vorlage und jede Betriebsart der ersten Kunden keine Spur einer Funktion mit «nichts» in Leiste, Cockpit, «＋ Erfassen», Suche und Listen.
+
+### 2.18 Handys der Mitarbeitenden
+
+Zu W14 und W15. Entschieden von Claude auf Albans Wort «Du entscheidest nach Sinn» (E-29), mit der Korrektur nach seiner Rückfrage; die Regeln stehen in [ADR-0034](../adr/0034-rollenprofile-stufen-und-arbeitsplatz.md), Punkte 9 bis 12, und [ADR-0033](../adr/0033-vermittler-fuer-die-kopplung.md), Punkte 6 bis 9. Funktion `staff_phones` im Modul «Team und Zeit», gebaut in AP-19, Teil 3, mit der Einladung aus AP-2, Teil 3.
+
+1. **Gefiltert an der Quelle.** Das Hauptgerät (ADR-0028, Punkt 5) baut für jedes eingeladene Handy eine **Lesekopie** mit zwei Filtern: den Rechten der Person und der **Grenze für Handys**. Was nicht gesendet wird, kann auf dem Handy nicht liegen. Die Grenze gilt für jedes eingeladene Handy, auch das eigene Handy der Inhaberin.
+2. **Nur über die Kopplung im WLAN des Betriebs.** Die Lesekopie läuft direkt zwischen den Geräten (ADR-0028: `iceServers: []`, nur lokale Kandidaten). Der Vermittler reicht nur den verschlüsselten Handschlag weiter (E-28); über ihn gehen nie Betriebsdaten. Ein Server für Daten bleibt Stufe 2 (E-24, AP-22).
+3. **Einladung statt Konto.** Am Hauptgerät zeigt, wer «Personen und Rollen verwalten» hat, zwei QR-Codes: «Randen installieren» (nur die Adresse) und «Einladung» (Betrieb, Person, Rollenprofil, Frist, Angebot der Kopplung, Unterschrift mit dem Schlüssel des Betriebs, 10 Minuten gültig), gelesen in der installierten App, weil Safari und die App getrennte Daten haben. Das Handy prüft die Unterschrift, zeigt den Hinweis mit der Information nach DSG und antwortet mit einem QR-Code. Danach nimmt es nur Unterschriebenes an: neues Profil, Verlängerung, «Profil löschen».
+4. **Danach von selbst.** Handy und Hauptgerät verbinden sich über den Vermittler, sobald Randen auf beiden offen ist (W15); im Hintergrund nie (Grenze von iOS, ADR-0033, Punkt 7).
+5. **Ablauf des Profils.** Jedes Profil auf einem Handy läuft ab (Option `profileDays`, Vorschlag 30 Tage). Jede Verbindung verlängert es still, unterschrieben vom Hauptgerät; das Handy verlängert sich nie selbst. Geprüft wird ohne Netz; eine zurückgestellte Uhr verlängert nichts. Ohne Verlängerung löscht Randen die Daten des Betriebs auf dem Handy selbst; drei Tage vorher ein ruhiger Hinweis.
+6. **Sperren.** Wer «Personen und Rollen verwalten» hat und die Person unter sich, sperrt das Handy auf dem Hauptgerät: Sperrliste, nichts mehr senden und annehmen, der Vermittler stellt nichts mehr zu; ist das Handy gerade verbunden, bekommt es vorher «Profil löschen». Tritt eine Person aus, sperrt der Löschplan ihr Handy. Die Person kann die Daten des Betriebs jederzeit selbst löschen («Daten dieses Betriebs löschen» unter «Mehr»).
+7. **Keine Fernlöschung in Stufe 1.** Ohne Server erreicht nichts ein Handy ausserhalb des WLAN des Betriebs. Fernlöschung mit Schlüsselwechsel kommt erst mit Stufe 2 (ADR-0025, AP-22). Bildschirmfotos verhindert kein System; darum liegt auf Handys nur die Lesekopie.
+8. **Freiwillig.** Alles geht auch am Gerät des Betriebs; niemand muss sein privates Handy nutzen (ADR-0034, Punkt 12).
+
+| Daten | Aufs Handy | Bedingung |
+| --- | --- | --- |
+| eigener Plan, eigene Stunden und Saldi; eigene Abwesenheiten nur als «abwesend» | ja | immer |
+| Plan des Teams: Kurzname und Schichten | ja | `roster` an, Stufe «sehen» |
+| Karte mit Allergenen | ja | Stufe «sehen» in der Speisekarte |
+| offene Bons | ja | Stufe «bedienen» im Küchenmonitor |
+| Aufgaben und Messpunkte des Tages | ja | Stufe «bedienen» in der Selbstkontrolle |
+| zugeteilte Lieferungen mit Adresse und Telefon | erst nach E-05 und E-33 | nur die eigene Tour, gelöscht am Ende des Geschäftstags |
+| Löhne (auch der eigene), Margen, Einkaufspreise, Umsatz, Kasse, Stunden und Abwesenheiten anderer, Gründe von Abwesenheiten, Schlüssel | nie | Grenze für Handys, gleich welche Rechte |
+
+**Was das Handy zurückschickt** (R-10; jeder Befehl mit `commandId`, auf dem Hauptgerät gegen das Profil geprüft): in Stufe 1 nur Befehle des Küchenmonitors nach ADR-0028, Punkt 4, wenn die Rolle ihn bedient. Stempeln am eigenen Handy (Option `clockOnPhone`, ohne Standort) erst mit E-14 (b); weitere Handlungen, etwa Aufgaben abhaken oder Messungen erfassen, nach E-32.
+
+**Mehrere Betriebe:** Auf einem Handy erscheint jeder Betrieb, der die Person eingeladen hat, als eigener Betrieb mit eigenem Profil und eigenem Ablauf (Abschnitt 2.7, «Rechte je Betrieb»).
+
 ---
 
 ## 3. Stufen
 
 | Stufe | Was | Pakete | Bedingung |
 | --- | --- | --- | --- |
-| **1: lokal, ohne Server** | Alles läuft auf dem Gerät des Betriebs, offline, ohne Konto. Mehrere Geräte nur über Dateien, die die Person selbst weitergibt, und für Bons über die Kopplung im WLAN des Betriebs (Versuch) | Teil A, AP-0 bis AP-19 | kostenlos; Abschnitt 0.1 und ADR-0006, mit der Ausnahme aus W13 |
-| **2: braucht Server** | Konten, Sync, Push, Zugang für Mitarbeitende, Speisekarte im Netz, mehrere Standorte, Assistent | AP-20 bis AP-25 | nur mit Albans JA (Abschnitt 0.1, E-24); bis dahin nur [ADR-0025](../adr/0025-konten-sync-und-push.md) als Entscheidungsvorlage und Nahtstellen im Code |
+| **1: lokal, ohne Server** | Alles läuft auf dem Gerät des Betriebs, offline, ohne Konto. Mehrere Geräte nur über Dateien, die die Person selbst weitergibt, und über die Kopplung im WLAN des Betriebs: Bons zwischen Geräten des Betriebs (Versuch), gefilterte Daten auf Handys der Mitarbeitenden mit Ablauf und Sperren; der Vermittler reicht nur den verschlüsselten Handschlag weiter | Teil A, AP-0 bis AP-19 | kostenlos; Abschnitt 0.1 und ADR-0006, mit den Ausnahmen aus W13, E-28 und E-29 |
+| **2: braucht Server** | Konten, Sync, Push, Zugang für Mitarbeitende über Netze mit Fernlöschung, Speisekarte im Netz, mehrere Standorte mit Übersicht über alle Betriebe, Assistent | AP-20 bis AP-25 | nur mit Albans JA (Abschnitt 0.1, E-24); bis dahin nur [ADR-0025](../adr/0025-konten-sync-und-push.md) als Entscheidungsvorlage und Nahtstellen im Code |
 | **3: Vision** | Aushilfen-Pool, anonymer Branchenvergleich, Anbindungen | AP-30 bis AP-32 | nur in diesem Plan; braucht Server, Geld, Recht oder eine Änderung von CLAUDE.md durch Alban |
 
-**Was Stufe 1 für Stufe 2 vorbereitet**, ohne einen Server zu bauen: UUIDv7, `updatedAt`, `deletedAt`, `commandId` und Ereignisse mit `actor` (bestehen); Ledger, die nur anfügen (Lager, Zeit, Kassenbuch, Bons); im Register das Feld `stage` (lokal oder Server) und das Feld `availability`; die Kopplung per QR aus AP-19 als Muster für das Koppeln weiterer Geräte; Befehle mit `commandId`, damit dieselben Befehle später über einen Abgleich oder eine Anbindung kommen können (ADR-0011).
+**Was Stufe 1 für Stufe 2 vorbereitet**, ohne einen Server zu bauen: UUIDv7, `updatedAt`, `deletedAt`, `commandId` und Ereignisse mit `actor` (bestehen); Ledger, die nur anfügen (Lager, Zeit, Kassenbuch, Bons); im Register das Feld `stage` (lokal oder Server) und das Feld `availability`; die Kopplung per QR aus AP-19 als Muster für das Koppeln weiterer Geräte; Kennung und Schlüssel der Kopplung, Schlüssel des Betriebs und Einladungen als Bausteine für Konten und Fernlöschung (ADR-0033, ADR-0034); Rollenprofile je Betrieb, die ein Server später nur durchsetzen muss; Befehle mit `commandId`, damit dieselben Befehle später über einen Abgleich oder eine Anbindung kommen können (ADR-0011).
 
 ---
 
 ## 4. Arbeitspakete
 
-Jedes Paket nennt Modul, Ziel, Umfang, Abnahme, Abhängigkeiten, Grösse, Stufe, die ADRs, die Entscheide, die vorher fallen sollten (Abschnitt 8), und den Stand (offen, in Arbeit, fertig). Jedes Paket ergibt einen oder mehrere PRs mit je einem Thema.
+Jedes Paket nennt Modul, Ziel, Umfang, Abnahme, Abhängigkeiten, Grösse, Stufe, die ADRs, die Entscheide, die vorher fallen sollten (Abschnitt 8), und den Stand (offen, in Arbeit, fertig). Allgemeine Pakete nennen unter **Suite** die Bauregeln R-1 bis R-12, die für sie gelten (W18, Abschnitt 11); Pakete der Gastronomie nennen dort, was sie von der Plattform nutzen. Jedes Paket ergibt einen oder mehrere PRs mit je einem Thema.
 
 Grössen: **S** ein kleiner PR; **M** ein bis zwei PRs mit neuem Feld, Abfrage oder Seite; **L** mehrere PRs oder neue Tabellen mit Befehlen, Seiten und Tests. Jedes Paket führt Register, Nebenwirkungen, Schulden, Glossar und Demo-Daten nach (Abschnitt 1.3, Regel 8).
 
-AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. AP-13 bis AP-19 sind neu aus W1, W2, W6 bis W11 und W13. Kürzel: **F-** Befund in `docs/fehler.md`, **TD-** Schuld in `docs/schulden.md`, **U-** Ungeklärtes in `docs/fehler.md`, **K-** Widerspruch (Abschnitt 6), **E-** Entscheid (Abschnitt 8).
+AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. AP-13 bis AP-19 sind neu aus W1, W2, W6 bis W11 und W13. Mit W14 bis W16 wachsen AP-2 (Rollenprofile, Stufen, Arbeitsplatz, mehrere Betriebe, Einladung per QR) und AP-19 (Vermittler, automatisches Neuverbinden, Handys der Mitarbeitenden); AP-22 behält nur, was über Netze geht. Kürzel: **F-** Befund in `docs/fehler.md`, **TD-** Schuld in `docs/schulden.md`, **U-** Ungeklärtes in `docs/fehler.md`, **K-** Widerspruch (Abschnitt 6), **E-** Entscheid (Abschnitt 8), **R-** Bauregel der Suite (Abschnitt 11.3), **S-** Entscheid der Suite (`docs/entscheide.md` in `BanioX/business-suite`).
 
 ### Teil A: Grundlage
 
 - **Modul:** – · **Ziel:** Plan, Entscheide und Fakten, bevor Code entsteht.
-- **Umfang:** Masterplan `docs/intern/ausbau.md` mit der Tabelle aus Abschnitt 0 des Auftrags (unverändert) und W1 bis W13; ADR-Entwürfe 0022 bis 0032 und `docs/adr/README.md`; `docs/fakten.md` Abschnitte 10 bis 13 («Arbeit und Zeit im Gastgewerbe und im Lebensmittelhandwerk», «Take-away, Lieferung und Stände», «Handwerk: Metzgerei und Bäckerei», «Buchführung, Kasse und Mehrwertsteuer»); `docs/plan.md` mit neuen Abschnitten und offenen Entscheiden; CLAUDE.md (Arbeitsweise 5), README und ADR-0020 nennen den wahren Stand «öffentlich seit 13.11.2026» (W12, Albans Entscheid); Bericht an Alban.
+- **Umfang:** Masterplan `docs/intern/ausbau.md` mit der Tabelle aus Abschnitt 0 des Auftrags (unverändert) und W1 bis W18; ADR-Entwürfe 0022 bis 0035 und `docs/adr/README.md` (0033 bis 0035 nachgetragen am 24.11.2026 zu W14 bis W18); `docs/fakten.md` Abschnitte 10 bis 13 («Arbeit und Zeit im Gastgewerbe und im Lebensmittelhandwerk», «Take-away, Lieferung und Stände», «Handwerk: Metzgerei und Bäckerei», «Buchführung, Kasse und Mehrwertsteuer»); `docs/plan.md` mit neuen Abschnitten und offenen Entscheiden; CLAUDE.md (Arbeitsweise 5), README und ADR-0020 nennen den wahren Stand «öffentlich seit 13.11.2026» (W12, Albans Entscheid); Bericht an Alban.
 - **Abnahme:** Kein Produktcode geändert; `pnpm check` grün (Format, Sprachtest); Links mit einem Skript von Hand geprüft.
 - **Braucht:** – · **Grösse:** M · **Stufe:** –
-- **ADR:** [ADR-0022] bis [ADR-0032], alle «Entwurf, zur Bestätigung durch Alban»
+- **ADR:** [ADR-0022] bis [ADR-0035], alle «Entwurf, zur Bestätigung durch Alban»
 - **Stand:** in Arbeit
 
 ### Stufe 1: lokal, ohne Server
@@ -579,46 +741,53 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 **AP-0 Fundament**
 
 - **Modul:** Kern, Zahlen (`sales`) · **Ziel:** Befunde mit hohem Risiko weg, Grundlage für neue Tabellen.
-- **Umfang:** (1) F-06 und TD-51: Zustand «Allergene nicht erfasst», ein Import und ein Rezept ohne Zutaten sind nie «allergenfrei» oder «vegan»; (2) F-07 Markt anlegen, F-16 Bedarf je Plantag, F-25 Demo löscht nur eigene Daten, U-01 Formular «Betrieb»; (3) F-30 und TD-44: Befehle `sales.record` und `sales.list` (Portionen je Gericht und Tag, Umsatz ohne Rezept) und echte Seiten statt «Nicht gefunden»; (4) F-27: «Heute» wechselt um Mitternacht; (5) Sicherung: fehlende neue Tabellen in alten Dateien gelten als leer, eingefrorene Testdatei «Sicherung Stand 23.11.2026»; (6) `fehler.md` und `plan.md` zählen gleich (K-39).
+- **Umfang:** (1) F-06 und TD-51: Zustand «Allergene nicht erfasst», ein Import und ein Rezept ohne Zutaten sind nie «allergenfrei» oder «vegan»; (2) F-07 Markt anlegen, F-16 Bedarf je Plantag, F-25 Demo löscht nur eigene Daten, U-01 Formular «Betrieb»; (3) F-30 und TD-44: Befehle `sales.record` und `sales.list` (Portionen je Gericht und Tag, Umsatz ohne Rezept) und echte Seiten statt «Nicht gefunden»; (4) F-27: «Heute» wechselt um Mitternacht; (5) Sicherung: fehlende neue Tabellen in alten Dateien gelten als leer, eingefrorene Testdatei «Sicherung Stand 23.11.2026»; eine Sicherung aus einer neueren Version wird locker gelesen oder mit klarem Satz abgelehnt, statt still neue optionale Felder zu verlieren (Befund der Suite, W18, K-62; als F in `fehler.md`); (6) `fehler.md` und `plan.md` zählen gleich (K-39).
 - **Abnahme:** Befunde gestrichen und je mit Test belegt; alte Sicherung kommt zurück; `pnpm check` grün.
 - **Braucht:** Teil A · **Grösse:** L · **Stufe:** lokal
 - **ADR:** [ADR-0008], [ADR-0017] · **Entscheide vorher:** –
+- **Suite:** Fundament der Gastronomie; wird von der Suite nicht aufgehalten (W18).
 - **Stand:** offen
 
 **AP-1 Funktionen 2.0**
 
 - **Modul:** Kern (Register) · **Ziel:** Jede Küche wählt ihre Komplexität bis zur Option (ADR-0022).
-- **Umfang:** (1) Register `FEATURE_CATALOG` mit Modulen, transitiven Abhängigkeiten, Optionen, Rollen-Standard, Vorschlägen, «Erweitert»-Teilen, Stufe und `availability`; (2) Migration: `LEGACY_MODULE_IDS`, `max(64)`, `Business.featureOptions`, «Anderer Betrieb» mit «Üblich», Demo mit eigener Liste; (3) Katalog «Betrieb › Funktionen» mit Gruppen, Suche, Karten, «Was du danach siehst», Optionen, «braucht Team»; (4) Umfang Schlank, Üblich, Alles, Eigene Auswahl; (5) Rahmen des Gerätemodus mit `normal`; Allergene in den Kern; (6) Regel für die Fragen «Dein Team» (sichtbar ab AP-3); Definition of Done in CLAUDE.md ergänzt.
+- **Umfang:** (1) Register mit Modulen, transitiven Abhängigkeiten, Optionen, Feld `access`, Vorschlägen, «Erweitert»-Teilen, Stufe und `availability`; die Mechanik in `platform/features/`, die Einträge der Gastronomie in `domain/feature-catalog.ts` (R-3), oder die Mechanik als gestempelte Kopie der Suite, wenn sie beim Start bereitliegt (R2); Importgrenze per ESLint und Test (R-2); (2) Migration: `LEGACY_MODULE_IDS`, `max(64)`, `Business.featureOptions`, «Anderer Betrieb» mit «Üblich», Demo mit eigener Liste; (3) Katalog «Betrieb › Funktionen» mit Gruppen, Suche, Karten, «Was du danach siehst», Optionen, «braucht Team»; (4) Umfang Schlank, Üblich, Alles, Eigene Auswahl; (5) Rahmen des Gerätemodus mit `normal`; Allergene in den Kern; (6) Regel für die Fragen «Dein Team» (sichtbar ab AP-3); Definition of Done in CLAUDE.md ergänzt.
 - **Abnahme:** Ein Imbiss zu zweit ist nach dem Einrichten so schlank wie heute; eine ausgeschaltete Funktion hinterlässt keine Spur in Navigation, Cockpit, «＋ Erfassen», Suche, Listen und Demo (Test); alter Betrieb ohne Liste, mit Liste und alte Sicherung bestehen die Tests.
 - **Braucht:** AP-0 · **Grösse:** L · **Stufe:** lokal
-- **ADR:** [ADR-0022] · **Entscheide vorher:** E-01, E-02
+- **ADR:** [ADR-0022], [ADR-0035] · **Entscheide vorher:** E-01, E-02
+- **Suite:** allgemein, Baustein `features`: R-1, R-2, R-3, R-5, R-7, R-12. Legt den Ordner `platform/`, die Importgrenze und die Tests für Plattform-Texte an, die alle späteren allgemeinen Pakete nutzen.
 - **Stand:** offen
 
-**AP-2 Team und Rollen**
+**AP-2 Team, Rollenprofile und Arbeitsplatz**
 
-- **Modul:** Team und Zeit (`team`) · **Ziel:** Wer im Betrieb arbeitet, mit Rechten, ohne mehr Daten als nötig (ADR-0030).
-- **Umfang:** (1) `StaffMember` mit Rollen-Liste (neu `counter`, `driver`, `helper`, `trainee`), Pensum, Vertragsart, Wochenstunden, Stundenlohn oder Monatslohn, Ein- und Austritt, `adultFrom` nur bei Jugendlichen, Lernende mit Berufsschultagen, Verfügbarkeiten freiwillig; (2) Regelwerk, Saisonbetrieb und Kleinbetrieb am Betrieb; (3) Rechte je Rolle in den Use Cases durchgesetzt; (4) PIN als Hash in eigener Tabelle des Geräts, nicht in der Sicherung; Person wechseln mit PIN; Verlassen des Gerätemodus mit PIN; (5) Datenblatt für Mitarbeitende und Löschplan beim Austritt; (6) U-02, U-03, TD-55.
-- **Abnahme:** Lohn sieht nur, wer darf (Test je Rolle); PIN nie im Export; ehrlicher Text «Die PIN schützt vor Blicken, nicht vor dem Auslesen des Geräts».
-- **Braucht:** AP-1 · **Grösse:** L · **Stufe:** lokal
-- **ADR:** [ADR-0022], [ADR-0030] · **Entscheide vorher:** E-11, E-12
+- **Modul:** Team und Zeit (`team`) · **Ziel:** Wer im Betrieb arbeitet, mit Rechten nach Rollenprofil und einem eigenen Arbeitsplatz je Rolle, ohne mehr Daten als nötig (W14, W16, ADR-0034, ADR-0030).
+- **Umfang, Teil 1, Rollenprofile und Arbeitsplatz** (gleich nach AP-13), in der Reihenfolge von ADR-0034, Punkt 14: (1) Mechanik in `platform/access` mit Stufen, heiklen Rechten, festem Profil `owner`, Regeln der Weitergabe und Eigenschaftstests; (2) Pflichtfeld `access` an jeder Operation, Prüfung an `createUseCases`, Weglassen in zusammenfassenden Abfragen, Fehler `no_access`, Datenklassen der Tabellen; (3) Vorlagen in `domain/access-templates.ts`, Tabelle `accessProfiles`, `StaffMember.profileId`, Umzug der alten Rollen und Test mit der alten Sicherung; (4) Person wechseln mit PIN (Hash in einer Tabelle des Geräts, nicht in der Sicherung); Gerätemodus verlassen mit der PIN einer Person mit «Einstellungen des Betriebs»; (5) Arbeitsplatz je Rolle (Abschnitt 2.17): Leiste, Cockpit, «＋ Erfassen» und «Mehr» aus den Rechten, Test «keine Spur» je Vorlage; (6) Editor unter «Betrieb › Team › Rollen» mit Vorschau «So sieht Randen für diese Rolle aus»; (7) mehrere Betriebe auf einem Gerät mit «Betrieb wechseln», alle in der Datenbank `randen` mit ihrer `businessId` (Abschnitt 2.7).
+- **Umfang, Teil 2, Daten der Mitarbeitenden** (vor AP-3): (8) `StaffMember` mit Pensum, Vertragsart, Wochenstunden, Stundenlohn oder Monatslohn, Ein- und Austritt, `adultFrom` nur bei Jugendlichen, Lernende mit Berufsschultagen, Verfügbarkeiten freiwillig; (9) Regelwerk, Saisonbetrieb und Kleinbetrieb am Betrieb; (10) Datenblatt für Mitarbeitende und Löschplan beim Austritt; (11) U-02, U-03, TD-55.
+- **Umfang, Teil 3, Einladung per QR** (zusammen mit AP-19, Teil 3, weil die Einladung das Angebot der Kopplung trägt): (12) Schlüssel des Betriebs (ECDSA P-256, Port `Signer`), entsteht bei der ersten Einladung auf dem Hauptgerät, mit Wiederherstellungscode auf Papier als Formular (ADR-0034, Punkt 11); (13) Einladung mit zwei QR-Codes, «Randen installieren» und «Einladung», 10 Minuten gültig, unterschrieben; Tabellen `businessKeys`, `invitations`, `memberDevices`, `deviceKeys`; (14) Hinweis beim Einladen mit der Information nach DSG und Teil «Handys» im Datenblatt (ADR-0034, Punkt 12).
+- **Abnahme:** Lohn sieht nur, wer «Löhne sehen» hat (Test je Vorlage); niemand vergibt ein Recht, das er nicht hat, und niemand ändert eine gleich- oder höhergestellte Person oder sich selbst (Eigenschaftstest); mindestens eine Inhaberin oder ein Inhaber bleibt; keine Spur einer Funktion mit «nichts» (Test je Vorlage und Betriebsart der ersten Kunden); Daten eines Betriebs erscheinen nie im anderen; eine gefälschte, veränderte, abgelaufene oder schon benutzte Einladung wird abgelehnt; PIN und privater Schlüssel nie im Export; ehrlicher Text «Die PIN schützt vor Blicken, nicht vor dem Auslesen des Geräts»; ein alter Betrieb mit alten Rollen und die eingefrorene Sicherung bestehen die Tests; ein Imbiss ohne Team bleibt so schlank wie nach AP-1.
+- **Braucht:** AP-1; Teil 1 kommt nach AP-13, damit Bons und Pass im Arbeitsplatz stehen; Teil 3 braucht AP-19, Teil 2 · **Grösse:** L (Teil 1 drei bis vier PRs, Teil 2 zwei, Teil 3 einer bis zwei) · **Stufe:** lokal
+- **ADR:** [ADR-0034], [ADR-0022], [ADR-0030], [ADR-0033] · **Entscheide vorher:** E-12; E-11 neu gefasst durch W16 (offen ist nur der Standard der Vorlagen)
+- **Suite:** allgemein, Bausteine `access` und `team`: R-1, R-2, R-4, R-5, R-7, R-12. Rechte nach W16, Profile als Zeilen je Betrieb, nur «Inhaber:in» fest, `access` an jeder Operation, derselbe Filter beim Senden; die elf Vorlagen der Gastronomie, die Datenklassen der Tabellen von Randen und die Namen der Vorlagen bleiben in `domain/` und `features/team` (R-1).
 - **Stand:** offen
 
 **AP-3 Stempeln**
 
 - **Modul:** Team und Zeit (`time_clock`) · **Ziel:** Arbeitszeit in unter 5 Sekunden, nach Gesetz und Vertrag nachvollziehbar (ADR-0023).
-- **Umfang:** (1) Zeit-Ledger mit `clock_in`, `break_start`, `break_end`, `clock_out`, `correction`; Minuten als Ganzzahl, Saldi berechnet; (2) Gerätemodus «Stempeluhr»: Vollbild, Kacheln mit Vorname, PIN, zwei Taps, Anleitung «Geführter Zugriff», offline; (3) Plausibilität: Uhr zurückgestellt, vergessen auszustempeln, Korrektur durch die Küchenleitung mit Grund; (4) Monatsblatt im Stil «Formular» über die Dokument-Ansicht; (5) harte Regel in CLAUDE.md «Arbeitszeit ändert nur das Zeit-Ledger»; (6) Fragen «Dein Team» im Einrichten sichtbar.
+- **Umfang:** (1) Zeit-Ledger mit `clock_in`, `break_start`, `break_end`, `clock_out`, `correction`; Minuten als Ganzzahl, Saldi berechnet; (2) Gerätemodus «Stempeluhr»: Vollbild, Kacheln mit Vorname, PIN, zwei Taps, Anleitung «Geführter Zugriff», offline; (3) Plausibilität: Uhr zurückgestellt, vergessen auszustempeln, Korrektur mit Grund durch eine Person mit «Arbeitszeit anderer korrigieren»; jede Zeitbuchung mit einem optionalen neutralen Verweis (R-8); (4) Monatsblatt im Stil «Formular» über die Dokument-Ansicht; (5) harte Regel in CLAUDE.md «Arbeitszeit ändert nur das Zeit-Ledger»; (6) Fragen «Dein Team» im Einrichten sichtbar.
 - **Abnahme:** Stempelung unter 5 Sekunden; Eigenschaftstest über beliebige Buchungsfolgen; Monatsblatt = Summe der Tage = Saldo; Tests für Schicht über Mitternacht (Tag des Beginns) und die Umstellung auf Sommer- und Winterzeit.
-- **Braucht:** AP-2, AP-15 · **Grösse:** L · **Stufe:** lokal
+- **Braucht:** AP-2 (beide Teile), AP-15 · **Grösse:** L · **Stufe:** lokal
 - **ADR:** [ADR-0023], [ADR-0030] · **Entscheide vorher:** E-13, E-14
+- **Suite:** allgemein, Baustein `time`: R-1, R-2, R-5, R-7, R-8, R-9, R-12. Zeit-Ledger über den Ledger-Helfer «nur anfügen» mit Prüfkette; Arbeitsgesetz neutral als Daten, L-GAV und GAV in Randen (R-9).
 - **Stand:** offen
 
 **AP-4 Dienstplan**
 
 - **Modul:** Team und Zeit (`roster`) · **Ziel:** Die Woche planen, die Regeln kennen, die Kosten sehen.
-- **Umfang:** (1) Woche und Monat, Schichtvorlagen mit geteiltem Dienst und Zimmerstunde, Posten, Ziehen und Ablegen mit Knopf als Alternative, Woche kopieren; (2) Regelprüfung gegen `fakten.md` (Ruhetage, Höchstarbeitszeit, Ruhezeit, Jugendliche) als Hinweis mit Quelle; (3) Lohnkosten der Woche gegen den erwarteten Umsatz (Prognose aus AP-10), nur für berechtigte Rollen; (4) Teilen als PDF, Bild und Kalenderdatei je Person (ADR-0024), mit Satz, was hinausgeht; (5) Plan gegen gestempelte Zeit; (6) Demos Tagesrestaurant und Kantine.
+- **Umfang:** (1) Woche und Monat, Schichtvorlagen mit geteiltem Dienst und Zimmerstunde, Posten, Ziehen und Ablegen mit Knopf als Alternative, Woche kopieren; (2) Regelprüfung gegen `fakten.md` (Ruhetage, Höchstarbeitszeit, Ruhezeit, Jugendliche) als Hinweis mit Quelle; (3) Lohnkosten der Woche gegen den erwarteten Umsatz (Prognose aus AP-10), nur mit «Löhne sehen»; (4) Teilen als PDF, Bild und Kalenderdatei je Person (ADR-0024), mit Satz, was hinausgeht; (5) Plan gegen gestempelte Zeit; (6) Demos Tagesrestaurant und Kantine.
 - **Abnahme:** Ein Verstoss gegen eine belegte Regel zeigt Hinweis und Quelle; Plan für 10 Personen in unter 10 Minuten (Ziel zum Messen); keine Vergleiche zwischen Personen.
 - **Braucht:** AP-3, AP-5, AP-10 · **Grösse:** L · **Stufe:** lokal
 - **ADR:** [ADR-0023], [ADR-0024] · **Entscheide vorher:** –
+- **Suite:** allgemein, Plan und Schichten im Baustein `team` oder `time` (das Paket legt es fest): R-1, R-2, R-5, R-9, R-12. Regelprüfung gegen das Arbeitsgesetz neutral; Posten der Küche, geteilter Dienst nach L-GAV und Zimmerstunde bleiben in Randen.
 - **Stand:** offen
 
 **AP-5 Abwesenheiten und Saldi**
@@ -628,6 +797,7 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 - **Abnahme:** Saldo eines Jahres stimmt mit der Formel der Kontrollstelle überein (Test mit Beispielen aus `fakten.md`); andere Personen sehen nur «abwesend».
 - **Braucht:** AP-3, AP-17 · **Grösse:** L · **Stufe:** lokal
 - **ADR:** [ADR-0023], [ADR-0030] · **Entscheide vorher:** E-16
+- **Suite:** allgemein, Baustein `absences`: R-1, R-2, R-5, R-7, R-8, R-9, R-12. Feiertage je Kanton als Daten mit Quelle und Gültigkeit, neutral; Saldi nach L-GAV in Randen.
 - **Stand:** offen
 
 **AP-6 Monatsabschluss und Lohn-Export**
@@ -637,6 +807,7 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 - **Abnahme:** Summe im Export = Summe der Monatsblätter; keine AHV-Nummer, Adresse oder Geburtsdatum in den Dateien.
 - **Braucht:** AP-3, AP-5, AP-16 · **Grösse:** M · **Stufe:** lokal
 - **ADR:** [ADR-0023], [ADR-0030] · **Entscheide vorher:** E-15
+- **Suite:** allgemein, Baustein `payroll`: R-1, R-2, R-5, R-8, R-9, R-12. Liest nur Ledger und Regelwerke; Zuschläge nach L-GAV und der Trinkgeld-Topf als Regeln von Randen.
 - **Stand:** offen
 
 **AP-7 Checklisten, Übergabe und Schulungen**
@@ -646,6 +817,7 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 - **Abnahme:** Liste «Schliessen» in unter 30 Sekunden abgehakt; Schulungen erscheinen im Bericht der Selbstkontrolle.
 - **Braucht:** AP-2, AP-17 · **Grösse:** M · **Stufe:** lokal
 - **ADR:** [ADR-0015], [ADR-0022] · **Entscheide vorher:** –
+- **Suite:** allgemein nach R-1, Baustein `checks` (in der Liste der Suite nicht genannt, Annahme in 0.3): R-1, R-2, R-5, R-12. Listen, Übergabe und Schulungsnachweise neutral; Vorlagen der Küche (Restspiess, Gebäck vom Tag) und die Messarten der Selbstkontrolle bleiben in Randen.
 - **Stand:** offen
 
 **AP-8 Erinnerungen ohne Server**
@@ -655,6 +827,7 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 - **Abnahme:** Datei besteht den Test nach RFC 5545 (CRLF, 75 Byte, Zeitzone); keine Mitteilung wird je gesendet; das Wort «Abo» kommt nicht vor.
 - **Braucht:** AP-1, AP-4 (Schichten) · **Grösse:** M · **Stufe:** lokal
 - **ADR:** [ADR-0024] · **Entscheide vorher:** –
+- **Suite:** allgemein, Bausteine `reminders` und `calendar`: R-1, R-2, R-5, R-12. Kalenderdatei und Zahl am App-Symbol neutral, mit dem App-Namen als Platzhalter; die Termine der Küche liefert Randen.
 - **Stand:** offen
 
 **AP-9 Schnell erfassen**
@@ -669,10 +842,11 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 **AP-10 Kostenradar**
 
 - **Modul:** Zahlen (`numbers`, `sales`) · **Ziel:** Personal und Ware in einer Zahl, ruhig im Cockpit.
-- **Umfang:** (1) Personalkostenquote und Prime Cost mit Formeln aus `fakten.md`, nur für berechtigte Rollen, «Lohn fehlt» statt Zahl; (2) Zeile im Cockpit «Einkaufspreis gestiegen: Butter +15 %, 4 Gerichte über dem Ziel» aus `priceWatch` (Nachtrag zu ADR-0016, kein «Alarm»); (3) Tagesabschluss einer Kasse als Datei mit einmaliger Zuordnung der Spalten (ADR-0029); (4) Prognose nach Wochentag mit einer offenen Regel, die auch Backplan und Dienstplan nutzen; (5) Seiten Margen und Menu-Engineering fertig; TD-24, F-13, TD-27 nach E-21. Bildschirm und Papier heissen «Personal- und Warenkosten»; «Kostenradar» bleibt nur der Name des Pakets.
+- **Umfang:** (1) Personalkostenquote und Prime Cost mit Formeln aus `fakten.md`, nur mit «Zahlen und Margen sehen» und, für die Personalkosten, «Löhne sehen»; «Lohn fehlt» statt Zahl; den Umsatz liest das Paket über die Umsatzquelle aus AP-16 (R-6); (2) Zeile im Cockpit «Einkaufspreis gestiegen: Butter +15 %, 4 Gerichte über dem Ziel» aus `priceWatch` (Nachtrag zu ADR-0016, kein «Alarm»); (3) Tagesabschluss einer Kasse als Datei mit einmaliger Zuordnung der Spalten (ADR-0029); (4) Prognose nach Wochentag mit einer offenen Regel, die auch Backplan und Dienstplan nutzen; (5) Seiten Margen und Menu-Engineering fertig; TD-24, F-13, TD-27 nach E-21. Bildschirm und Papier heissen «Personal- und Warenkosten»; «Kostenradar» bleibt nur der Name des Pakets.
 - **Abnahme:** Jede Zahl nennt ihre Quelle und sagt, wenn sie unvollständig ist; Prognose ist in `docs/` beschrieben und getestet.
 - **Braucht:** AP-0, AP-3, AP-9, AP-16 · **Grösse:** L · **Stufe:** lokal
 - **ADR:** [ADR-0016] (Nachtrag), [ADR-0029] · **Entscheide vorher:** E-18; E-21 für TD-27
+- **Suite:** Paket der Gastronomie; nutzt die Umsatzquelle (R-6) und die Rechte aus AP-2.
 - **Stand:** offen
 
 **AP-11 Gäste und Sichtbarkeit**
@@ -687,7 +861,7 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 **AP-12 Pilot-Kit**
 
 - **Modul:** Kern (Demo, Einrichten) · **Ziel:** Die ersten Kunden starten ohne Hilfe.
-- **Umfang:** (1) Demos Dönerstand, Pizzakurier, Imbiss, Kaffeebar und Saisonstand (Abschnitt 2.16); (2) Dauer des Einrichtens wird auf dem Gerät gemessen und der Person gezeigt, nie gesendet (K-29); (3) Frage nach einer Woche nach Rettich-ADR-0089, die Person schickt die Antwort selbst; (4) Anleitung zum Installieren für iPhone, iPad und Computer; (5) F-29, F-31, TD-29.
+- **Umfang:** (1) Demos Dönerstand, Pizzakurier, Imbiss, Kaffeebar und Saisonstand (Abschnitt 2.16), mit Rollenprofilen und der Vorschau ihres Arbeitsplatzes; (2) Dauer des Einrichtens wird auf dem Gerät gemessen und der Person gezeigt, nie gesendet (K-29); (3) Frage nach einer Woche nach Rettich-ADR-0089, die Person schickt die Antwort selbst; (4) Anleitung zum Installieren für iPhone, iPad und Computer; (5) F-29, F-31, TD-29.
 - **Abnahme:** Einrichten in unter 5 Minuten bei drei Testpersonen (beobachtet); jede Demo zeigt nur ihre Funktionen.
 - **Braucht:** AP-3, AP-7, AP-13, AP-14, AP-16, AP-17, E-19 · **Grösse:** L · **Stufe:** lokal
 - **ADR:** [ADR-0020], [ADR-0031] · **Entscheide vorher:** E-19
@@ -696,10 +870,11 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 **AP-13 Küchenmonitor auf einem Gerät**
 
 - **Modul:** Küchenmonitor (`kitchen_display`, `guest_delivery`) · **Ziel:** «Bestellung kommt rein, leuchtet auf, geht hinaus», auf einem iPad am Pass, ohne Netz (W1, W13, ADR-0027).
-- **Umfang:** (1) Gästebestellung mit Status-Ledger, Abholnummer je Geschäftstag, Kanal, Abgabe mit MWST-Satz, Kurz-Bon; `Business.businessDayEndsAt`; (2) Erfassen mit Kacheln der häufigsten Gerichte, Hinweis-Chips je Gericht (bis AP-14 ohne Wirkung auf Allergene, so beschriftet), Allergie-Hinweis des Gastes gross mit Wort; (3) Schiene mit Uhr, Farben, Aufleuchten nach WCAG, Ton nach «Monitor starten», Wake Lock, Weiterschalten mit einem Tipp, Rückgängig 5 Sekunden, Zurückholen 15 Minuten, Leiste «Alles offen»; Gerätemodus «Pass»; Abholanzeige als zweite Adresse; (4) Lieferung: Adresse, versprochene Zeit, Fahrer:in, Zahlart-Vermerk; Gästedaten am Ende des Geschäftstags gelöscht; (5) beim Ausgeben `Sale` je Gericht, Tag und Abgabe (`serving`, `source`), Zutaten nur mit Option; (6) Flächen: offene Bons in «Heute», Tagesliste, Detail mit Verlauf; Wartezeiten nur «Erweitert».
+- **Umfang:** (1) Gästebestellung mit Status-Ledger, Abholnummer je Geschäftstag, Kanal, Abgabe mit MWST-Satz, Kurz-Bon; `Business.businessDayEndsAt`; (2) Erfassen mit Kacheln der häufigsten Gerichte, Hinweis-Chips je Gericht (bis AP-14 ohne Wirkung auf Allergene, so beschriftet), Allergie-Hinweis des Gastes gross mit Wort; (3) Schiene mit Uhr, Farben, Aufleuchten nach WCAG, Ton nach «Monitor starten», Wake Lock, Weiterschalten mit einem Tipp, Rückgängig 5 Sekunden, Zurückholen 15 Minuten, Leiste «Alles offen»; Gerätemodus «Pass»; Abholanzeige als zweite Adresse; (4) Lieferung: Adresse, versprochene Zeit, Fahrer:in, Zahlart-Vermerk; Gästedaten am Ende des Geschäftstags gelöscht; (5) beim Ausgeben `Sale` je Gericht, Tag und Abgabe (`serving`, `source`), Zutaten nur mit Option; (6) Flächen: offene Bons in «Heute», Tagesliste, Detail mit Verlauf; Wartezeiten nur «Erweitert»; (7) jede neue Operation trägt schon `access` (R-4), geprüft wird ab AP-2; bis dahin sieht jede Person, was sie heute sieht.
 - **Abnahme:** Bon in unter 10 Sekunden; läuft offline auf einem iPad; kein Netz, keine neue Nebenwirkung ausser Wake Lock und Ton; Eigenschaftstest des Status-Ledgers; keine Zahl je Person.
 - **Braucht:** AP-0, AP-1 · **Grösse:** L · **Stufe:** lokal
-- **ADR:** [ADR-0027] · **Entscheide vorher:** E-03, E-04, E-05
+- **ADR:** [ADR-0027] · **Entscheide vorher:** E-03, E-04, E-05 (E-05 nur für die Lieferung; jetzt fragen)
+- **Suite:** Paket der Gastronomie, wird nicht aufgehalten (W18). Es nutzt den Ledger-Helfer (R-8) und legt `businessDayEndsAt` als neutrale Option an (R-9), wo das ohne Verzögerung geht; sonst baut es wie geplant, und AP-16 zieht nach (Schuld in `docs/schulden.md`).
 - **Stand:** offen
 
 **AP-14 Varianten von Gerichten**
@@ -718,15 +893,17 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 - **Abnahme:** Jede Druckseite öffnet die Ansicht; in der installierten iPhone-App führt Teilen zu «Drucken»; pdf.js läuft unter der heutigen CSP ohne `eval` und ohne WebAssembly; Grösse im Vorab-Cache gemessen.
 - **Braucht:** AP-0 · **Grösse:** M · **Stufe:** lokal
 - **ADR:** [ADR-0026], [ADR-0019], [ADR-0021] · **Entscheide vorher:** E-06, E-07
+- **Suite:** allgemein, Baustein `documents`: R-1, R-2, R-5, R-11, R-12. Dokument-Ansicht und Stile nehmen das Thema als Parameter statt fester Farben, den Namen aus der App; Plattform-Seiten nutzen Farben nur über semantische Tokens; Rotwein, Traube und Kork sind das Thema von Randen.
 - **Stand:** offen
 
 **AP-16 Kasse und Belege**
 
 - **Modul:** Kasse und Belege (`cash_book`, `vouchers`, `month_package`) · **Ziel:** Jeden Tag wissen, wie es steht, ohne Quittungen zu zählen (W8, ADR-0029).
-- **Umfang:** (1) Tagesabschluss mit Zählen nach Stückelung oder Total, Karte, Bezahl-App, Plattform, Wechselgeld; Kassenbuch als Ledger mit Prüfkette, kein Minussaldo, Differenz ruhig; schreibt `Sale` ohne Rezept je MWST-Satz; (2) «Wie steht es heute»: höchstens fünf Zahlen, Umsatz in der dunklen Karte, Zeilen `closing_open`, `vouchers_unchecked`, `cash_difference`, `driver_cash_open`, `month_package_ready` in «Heute»; (3) Beleg per Foto oder PDF als Ausgabe, Datei als Blob mit SHA-256; ein Befehl `vouchers.book` bucht Ausgabe, Wareneingang und Barausgabe zugleich; (4) Fahrerkassen; MWST-Methode am Betrieb mit Vorschau; (5) Monatspaket als ZIP ohne neue Abhängigkeit, Übersicht im Stil «Übersicht», CSV mit `LIESMICH.txt`, über `share-file.ts`, Nachträge statt Änderungen; Tagesabschluss als «Streifen».
+- **Umfang:** (1) Tagesabschluss mit Zählen nach Stückelung oder Total, Karte, Bezahl-App, Plattform, Wechselgeld; Kassenbuch als Ledger mit Prüfkette über den Ledger-Helfer (R-8), kein Minussaldo, Differenz ruhig; schreibt den Umsatz je MWST-Satz in eine eigene Tabelle, und die Zahlen lesen ihn über eine Umsatzquelle (R-6, K-60); die Verkäufe (`Sale`) des Küchenmonitors bleiben Portionen; (2) «Wie steht es heute»: nur mit «Zahlen und Margen sehen» oder «Kasse sehen», höchstens fünf Zahlen, Umsatz in der dunklen Karte, Zeilen `closing_open`, `vouchers_unchecked`, `cash_difference`, `driver_cash_open`, `month_package_ready` in «Heute»; (3) Beleg per Foto oder PDF als Ausgabe, Datei als Blob mit SHA-256 in eigener Tabelle (R-7); ein Befehl `vouchers.book` bucht Ausgabe und Barausgabe zugleich und den Wareneingang über einen Port, den Randen mit dem Lager-Ledger umsetzt (R-6); (4) Fahrerkassen; MWST-Methode am Betrieb mit Vorschau; (5) Monatspaket als ZIP ohne neue Abhängigkeit, Übersicht im Stil «Übersicht», CSV mit `LIESMICH.txt`, über `share-file.ts`, Nachträge statt Änderungen; Tagesabschluss als «Streifen».
 - **Abnahme:** Tagesabschluss unter einer Minute; jeder Franken zählt einmal (Tests); kein Text sagt «Buchhaltung», «Archiv» oder «Papier darf weg»; alte Sicherung kommt zurück.
 - **Braucht:** AP-0, AP-1, AP-15 · **Grösse:** L · **Stufe:** lokal
 - **ADR:** [ADR-0029] · **Entscheide vorher:** E-08, E-09, E-10
+- **Suite:** allgemein, Baustein `books`: R-1, R-2, R-5, R-6, R-7, R-8, R-9, R-12. MWST-Sätze mit Gültigkeit neutral als Daten; Fahrerkasse, Plattform als Zahlart und die Pauschale für Imbisse bleiben in Randen.
 - **Stand:** offen
 
 **AP-17 Betriebsarten, Saison und Standplätze**
@@ -736,6 +913,7 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 - **Abnahme:** Marronistand in höchstens 10 Bildschirmen eingerichtet, ein Tag mit 8 bis 9 Taps; ein Stand in der Pause hat keine offenen Zeilen; Imbiss zu zweit bleibt so schlank wie nach AP-1.
 - **Braucht:** AP-1, AP-16 · **Grösse:** L · **Stufe:** lokal
 - **ADR:** [ADR-0031], [ADR-0022] · **Entscheide vorher:** –
+- **Suite:** zum grössten Teil Gastronomie (Betriebsarten, Selbstkontrolle je Art, Standplätze). Der Betriebskalender ist allgemein nach R-1, Baustein `calendar` (Annahme in 0.3): R-1, R-2, R-5, R-9, R-12.
 - **Stand:** offen
 
 **AP-18 Laden und Theke**
@@ -747,13 +925,16 @@ AP-0 bis AP-12 und AP-20 bis AP-32 kommen aus dem Auftrag, zum Teil erweitert. A
 - **ADR:** [ADR-0031], [ADR-0015], [ADR-0007] · **Entscheide vorher:** E-05 (Vorbestellungen)
 - **Stand:** offen
 
-**AP-19 Kopplung im WLAN (Versuch)**
+**AP-19 Kopplung, Vermittler und Handys**
 
-- **Modul:** Küchenmonitor (Option `pairing`) · **Ziel:** Theke und Ofen auf zwei Geräten, ohne Server (W13, ADR-0028).
-- **Umfang:** (1) Kopplung per QR-Tausch: Angebot und Antwort mit Fingerabdruck, WebRTC-Datenkanal, `iceServers: []`, nur lokale Kandidaten; (2) übertragen werden nur Gästebestellungen und ihre Ereignisse, idempotent über `commandId`, Nachholen nach Abbruch; (3) Anzeige «verbunden» oder «getrennt», neu koppeln mit zwei QR-Codes, Entkoppeln löscht den Schlüssel; (4) QR lesen mit Kamera nach Tipp (ADR-0032 oder reiner JS-Leser); Zeile in `nebenwirkungen.md` mit «Alban, 23.11.2026, ADR-0028»; CLAUDE.md, harte Regel «Nichts verlässt das Gerät», bekommt den Zusatz «ausser Gästebestellungen über die Kopplung im WLAN des Betriebs (ADR-0028)», ADR-0011, Zeile «Mehrere Geräte», den Zusatz «dazu Bons über die Kopplung im WLAN (ADR-0028)»; (5) Messung auf zwei echten iPads im WLAN eines Betriebs: Dauer der Kopplung, Verhalten nach Sperre und App-Wechsel, Hotspot eines iPhones.
-- **Abnahme:** Option heisst «Versuch», bis Alban die Messung auf echten Geräten abnimmt; kein Server, kein STUN, kein TURN (Test); andere Tabellen gehen nie über die Kopplung (Test).
-- **Braucht:** AP-13, AP-12 (Monitor im Pilot in Gebrauch), E-17 oder ein reiner JS-Leser für QR-Codes · **Grösse:** L · **Stufe:** lokal
-- **ADR:** [ADR-0028], [ADR-0032] · **Entscheide vorher:** E-17 (oder reiner JS-Leser); E-14 (b) erst nach dem Versuch
+- **Modul:** Küchenmonitor (Option `pairing`) und Team und Zeit (`staff_phones`) · **Ziel:** Theke und Ofen auf zwei Geräten ohne Server (W13), einmal koppeln statt täglich scannen (W15), gefilterte Daten auf den Handys der Mitarbeitenden (W14, E-29). ADR-0028, ADR-0033, ADR-0034.
+- **Umfang, Teil 1, Kopplung im WLAN (Versuch, ADR-0028):** (1) Kopplung per QR-Tausch: Angebot und Antwort mit Fingerabdruck, WebRTC-Datenkanal, `iceServers: []`, nur lokale Kandidaten; (2) übertragen werden nur Gästebestellungen und ihre Ereignisse, idempotent über `commandId`, Nachholen nach Abbruch; (3) Anzeige «verbunden» oder «getrennt», neu koppeln mit zwei QR-Codes, Entkoppeln löscht den Schlüssel; (4) QR lesen mit Kamera nach Tipp (ADR-0032 oder reiner JS-Leser); Zeile in `nebenwirkungen.md` mit «Alban, 23.11.2026, ADR-0028»; CLAUDE.md, harte Regel «Nichts verlässt das Gerät», bekommt den Zusatz «ausser Gästebestellungen über die Kopplung im WLAN des Betriebs (ADR-0028)», ADR-0011, Zeile «Mehrere Geräte», den Zusatz «dazu Bons über die Kopplung im WLAN (ADR-0028)»; (5) Messung auf zwei echten iPads im WLAN eines Betriebs: Dauer der Kopplung, Verhalten nach Sperre und App-Wechsel, Hotspot eines iPhones.
+- **Umfang, Teil 2, Vermittler und automatisches Neuverbinden (ADR-0033, E-28):** (6) Schlüssel und Kennung der Kopplung aus ECDH und HKDF beim ersten Koppeln, gespeichert als nicht exportierbarer Schlüssel, nicht in der Sicherung; (7) Vermittler als eigenes Code-Projekt (Vorschlag `apps/relay/`) im Worker `randen` unter `/relay/*`, ein Durable Object je Kopplung mit Hibernation, nur `hello`, `offer`, `answer` und `bye`, verschlüsselt, gelöscht nach der Zustellung oder nach 60 Sekunden, keine Protokolle mit Inhalt, Sperre je Kennung; (8) automatisch verbinden: Hauptgerät und Pass halten eine ruhige Verbindung zum Vermittler, ein Gerät, das Randen öffnet, verbindet sich selbst; Rückfall auf zwei QR-Codes, wenn der Vermittler nicht antwortet; Option `autoConnect`; Anzeige im Wort; (9) `wrangler.jsonc` (Skript, Durable Object, `run_worker_first`, `preview_urls: false`), [`../previews.md`](../previews.md), Zeile `WebSocket` in `nebenwirkungen.md` mit «Alban, 24.11.2026, ADR-0033», CLAUDE.md-Zusatz «ausser dem verschlüsselten Handschlag der Kopplung über den Vermittler (ADR-0033)»; Einordnung nach DSG mit Quelle in `fakten.md` vor dem Bau.
+- **Umfang, Teil 3, Handys der Mitarbeitenden (ADR-0034, E-29, Abschnitt 2.18), zusammen mit AP-2, Teil 3 (Einladung):** (10) Einladung annehmen: QR-Codes lesen, Unterschrift prüfen, Hinweis und Information nach DSG, Antwort als QR-Code; das Handy richtet den Arbeitsplatz der Rolle ein; (11) Lesekopie mit den Rechten der Person und der Grenze für Handys (`platform/access/filter.ts`), über den Datenkanal; was die Rolle verliert, löscht das Handy beim nächsten Verbinden; (12) Befehle vom Handy in Stufe 1 nur die des Küchenmonitors (ADR-0028, Punkt 4), weitere nach E-32, Stempeln mit `clockOnPhone` erst mit E-14 (b); (13) Ablauf des Profils (`profileDays`), unterschrieben verlängert, ohne Netz geprüft, löscht selbst; Sperren mit Sperrliste, «Profil löschen» bei Verbindung und Meldung an den Vermittler; «Daten dieses Betriebs löschen» für die Person; (14) Funktion `staff_phones` ins Register; Datenblatt, Glossar («Vermittler», «Kennung der Kopplung», «Ablauf des Profils», «Sperren», «Lesekopie», «Grenze für Handys») und `nebenwirkungen.md` nachgeführt.
+- **Abnahme:** Teil 1 heisst «Versuch», bis Alban die Messung auf echten Geräten abnimmt; kein STUN, kein TURN, keine Betriebsdaten über den Vermittler und keine Anfrage an eine fremde Herkunft (Tests); im Speicher des Vermittlers steht nach einem Durchlauf höchstens eine Sperre; zwei Fenster koppeln, schliessen, öffnen wieder und verbinden sich ohne QR-Code (E2E mit Chromium und WebKit, Vermittler lokal); ein Profil ohne «Löhne sehen» bekommt nie ein Lohnfeld, ein Handy nie Kasse, Margen oder Zahlen (Test über alle Datentypen); der Ablauf löscht ohne Netz, eine zurückgestellte Uhr verlängert nicht; ein gesperrtes Handy bekommt nichts mehr; andere Tabellen als die Liste in 2.18 gehen nie über die Kopplung.
+- **Braucht:** Teil 1: AP-13, AP-12 (Monitor im Pilot in Gebrauch), E-17 oder ein reiner JS-Leser für QR-Codes. Teil 2: Teil 1, E-28 (JA). Teil 3: Teil 2, AP-2 Teil 1 (Profile, Datenklassen) und Teil 3 (Einladung); Lieferadressen auf Handys erst nach E-05 und E-33; weitere Befehle nach E-32; Stempeln am Handy nach E-14 (b) und AP-3 · **Grösse:** L (Teil 1 zwei PRs, Teil 2 zwei, Teil 3 zwei bis drei) · **Stufe:** lokal (der Vermittler trägt keine Betriebsdaten)
+- **ADR:** [ADR-0028], [ADR-0033], [ADR-0034], [ADR-0032] · **Entscheide vorher:** E-17 (oder reiner JS-Leser); E-28 und E-29 entschieden; E-05 und E-33 für Lieferadressen auf Handys; E-32 für weitere Befehle; E-14 (b) für das Stempeln am Handy
+- **Suite:** allgemein, Baustein `pairing`: R-1, R-2, R-4, R-5, R-7, R-10, R-12. Protokoll und Profil mit Ablauf in `platform/pairing/` mit einem Port für den Transport; die erlaubten Befehle gibt Randen hinein; der Vermittler ohne «randen» in Pfaden, Kennungen und Nachrichten, ausgeliefert im Worker `randen` unter derselben Herkunft (K-57).
 - **Stand:** offen
 
 ### Stufe 2: braucht Server
@@ -776,13 +957,13 @@ Nur mit JA in Abschnitt 0.1. Bis dahin nur [ADR-0025] und Nahtstellen (Abschnitt
 - **Braucht:** AP-20 · **Grösse:** M · **Stufe:** Server
 - **ADR:** [ADR-0025], [ADR-0024] · **Stand:** offen, wartet auf JA
 
-**AP-22 Zugang für Mitarbeitende**
+**AP-22 Zugang für Mitarbeitende über Netze**
 
-- **Modul:** Team und Zeit · **Ziel:** Eigener Plan, Verfügbarkeiten, Tausch, eigene Stunden am eigenen Handy.
-- **Umfang:** Rollen aus AP-2; Stempeln am eigenen Handy als Option mit Standort nur nach Einwilligung, nur «am Betrieb ja oder nein», nie Koordinaten oder Verlauf, immer auch am Gerät im Betrieb möglich (K-42); Handy der Fahrer:innen für Lieferungen.
-- **Abnahme:** Person sieht nur eigene Daten.
-- **Braucht:** AP-20 · **Grösse:** L · **Stufe:** Server
-- **ADR:** [ADR-0025], [ADR-0030] · **Stand:** offen, wartet auf JA
+- **Modul:** Team und Zeit (`staff_phones`) · **Ziel:** Eigener Plan, Verfügbarkeiten, Tausch und eigene Stunden am eigenen Handy auch ausserhalb des WLAN des Betriebs, mit echter Fernlöschung. Was im WLAN des Betriebs geht, baut schon AP-19, Teil 3.
+- **Umfang:** Rollenprofile aus AP-2 und Einladungen aus AP-19 über Konten; Fernlöschung mit Schlüsselwechsel und einem Befehl beim nächsten Kontakt mit dem Server (W14, korrigiert); Stempeln am eigenen Handy mit Standort nur nach Einwilligung, nur «am Betrieb ja oder nein», nie Koordinaten oder Verlauf, immer auch am Gerät im Betrieb möglich (K-42); Handy der Fahrer:innen für Lieferungen unterwegs; ob eine Person mit «Löhne sehen» diese auf dem eigenen Handy bekommt, entscheidet Alban hier.
+- **Abnahme:** Person sieht nur eigene und gefilterte Daten; der Server sieht nur Chiffretext; Sperren wirkt beim nächsten Kontakt.
+- **Braucht:** AP-20, AP-19 Teil 3 · **Grösse:** L · **Stufe:** Server
+- **ADR:** [ADR-0025], [ADR-0030], [ADR-0034] · **Stand:** offen, wartet auf JA
 
 **AP-23 Speisekarte im Netz**
 
@@ -822,31 +1003,34 @@ Nur mit JA in Abschnitt 0.1. Bis dahin nur [ADR-0025] und Nahtstellen (Abschnitt
 | --- | --- | --- |
 | 1 | Teil A | Plan, Entscheide und Fakten vor dem Code |
 | 2 | AP-0 Fundament | Allergen-Fehler sind die grösste Gefahr; Verkäufe, Mitternacht und Sicherung sind Voraussetzung für Bons und neue Tabellen |
-| 3 | AP-1 Funktionen 2.0 | Jedes neue Modul braucht Register, Optionen und Gerätemodus |
+| 3 | AP-1 Funktionen 2.0 | Jedes neue Modul braucht Register, Optionen und Gerätemodus; legt `platform/` und die Importgrenze an (W18) |
 | 4 | AP-13 Küchenmonitor auf einem Gerät | Albans wichtigste neue Funktion, zugesagt gleich nach Fundament und Modul-System (W13); braucht keinen Entscheid aus Abschnitt 0. E-03 und E-04 baut die Session mit der Empfehlung, die Gästedaten der Lieferung (E-05, [Datenfluss]) erst nach Albans Antwort |
-| 5 | AP-15 Dokument-Ansicht | W2; jedes spätere Papier (Tagesabschluss, Monatspaket, Monatsblatt) baut darauf; bringt pdf.js für AP-9 |
-| 6 | AP-14 Varianten | Die ersten Kunden bonieren Gerichte mit vielen Varianten; Allergene und Tierart je Variante sind Pflicht |
-| 7 | AP-16 Kasse und Belege | W8: Umsatz und Kasse jeden Tag ohne Quittungen zählen; Kassenbuch ist für Imbiss und Stand ausdrücklich verlangt |
-| 8 | AP-17 Betriebsarten, Saison und Standplätze | Döner und Pizza-Lieferdienst finden sich im Einrichten; Selbstkontrolle je Art; Stände und Saison (W9) |
-| 9 | AP-2 Team und Rollen | Pizza und Kaffeebar arbeiten mit Aushilfen; PIN schützt den Pass und die Stempeluhr |
-| 10 | AP-3 Stempeln | Aushilfen im Stundenlohn brauchen erfasste Zeit (W3) |
-| 11 | AP-7 Checklisten, Übergabe und Schulungen | Hygiene-Vorschriften im Alltag (W3), Restspiess am Abend, Schulung nach HyV |
-| 12 | AP-12 Pilot-Kit | Demos und Anleitung für die ersten Kunden; danach kann der Pilot starten |
-| 13 | AP-19 Kopplung im WLAN | Versuch, sobald der Monitor auf einem Gerät im Pilot läuft (W13) |
-| 14 | AP-5 Abwesenheiten und Saldi | Saldi nach L-GAV brauchen Ferien und Feiertage |
-| 15 | AP-6 Monatsabschluss und Lohn-Export | Lohn für die Treuhand (W3), ergänzt das Monatspaket |
-| 16 | AP-9 Schnell erfassen | Belege lesen statt tippen; braucht E-17 |
-| 17 | AP-10 Kostenradar | Personal und Ware zusammen, sobald Stunden und Umsatz da sind |
-| 18 | AP-4 Dienstplan | Für Restaurant, Kantine, Hotel; braucht Saldi und Prognose |
-| 19 | AP-8 Erinnerungen ohne Server | Kalenderdatei auch für Schichten, sobald der Dienstplan steht |
-| 20 | AP-11 Gäste und Sichtbarkeit | Bilder für Gäste, wenn Karte und Standplätze stehen |
-| 21 | AP-18 Laden und Theke | Metzgerei und Bäckerei sind nicht die ersten Kunden; braucht Prognose und Betriebsarten |
+| 5 | AP-2, Teil 1: Rollenprofile und Arbeitsplatz | W14 und W16: Sobald Bons und Pass stehen, sieht jede Rolle ihren eigenen Bildschirm; Service bont, die Küche sieht den Pass, Wareneingang und Zahlen bleiben bei Leitung und Einkauf. Früh, damit jede weitere Operation gleich mit `access` entsteht (R-4) und nichts nachgerüstet werden muss. Dazu «Betrieb wechseln» für mehrere Betriebe (W16, Punkt 4) |
+| 6 | AP-15 Dokument-Ansicht | W2; jedes spätere Papier (Tagesabschluss, Monatspaket, Monatsblatt) baut darauf; bringt pdf.js für AP-9 |
+| 7 | AP-14 Varianten | Die ersten Kunden bonieren Gerichte mit vielen Varianten; Allergene und Tierart je Variante sind Pflicht |
+| 8 | AP-16 Kasse und Belege | W8: Umsatz und Kasse jeden Tag ohne Quittungen zählen; Kassenbuch ist für Imbiss und Stand ausdrücklich verlangt |
+| 9 | AP-17 Betriebsarten, Saison und Standplätze | Döner und Pizza-Lieferdienst finden sich im Einrichten; Selbstkontrolle je Art; Stände und Saison (W9) |
+| 10 | AP-2, Teil 2: Daten der Mitarbeitenden | Pizza und Kaffeebar arbeiten mit Aushilfen; Pensum und Lohnart braucht das Stempeln |
+| 11 | AP-3 Stempeln | Aushilfen im Stundenlohn brauchen erfasste Zeit (W3) |
+| 12 | AP-7 Checklisten, Übergabe und Schulungen | Hygiene-Vorschriften im Alltag (W3), Restspiess am Abend, Schulung nach HyV |
+| 13 | AP-12 Pilot-Kit | Demos und Anleitung für die ersten Kunden; danach kann der Pilot starten |
+| 14 | AP-19 Kopplung, Vermittler und Handys, mit AP-2, Teil 3 (Einladung) | Teil 1 als Versuch, sobald der Monitor auf einem Gerät im Pilot läuft (W13); Teil 2, damit niemand täglich scannt (W15, E-28); Teil 3 mit der Einladung aus AP-2 für die Handys der Mitarbeitenden (W14, E-29); Lieferadressen erst nach E-05 und E-33 |
+| 15 | AP-5 Abwesenheiten und Saldi | Saldi nach L-GAV brauchen Ferien und Feiertage |
+| 16 | AP-6 Monatsabschluss und Lohn-Export | Lohn für die Treuhand (W3), ergänzt das Monatspaket |
+| 17 | AP-9 Schnell erfassen | Belege lesen statt tippen; braucht E-17 |
+| 18 | AP-10 Kostenradar | Personal und Ware zusammen, sobald Stunden und Umsatz da sind |
+| 19 | AP-4 Dienstplan | Für Restaurant, Kantine, Hotel; braucht Saldi und Prognose; die Schichten gehen danach auch auf die Handys |
+| 20 | AP-8 Erinnerungen ohne Server | Kalenderdatei auch für Schichten, sobald der Dienstplan steht |
+| 21 | AP-11 Gäste und Sichtbarkeit | Bilder für Gäste, wenn Karte und Standplätze stehen |
+| 22 | AP-18 Laden und Theke | Metzgerei und Bäckerei sind nicht die ersten Kunden; braucht Prognose und Betriebsarten |
 | – | AP-20 bis AP-25 | erst nach Albans JA (E-24, Abschnitt 0.1) |
 | – | AP-30 bis AP-32 | Vision |
 
-**Abweichung vom Auftrag** (Abschnitt 5 dort: Teil A, AP-0, AP-1, AP-2, AP-3, AP-4, AP-5, AP-7, AP-6, AP-8, AP-9, AP-10, AP-11, AP-12): Küchenmonitor, Dokument-Ansicht, Varianten, Kasse und Belege und Betriebsarten kommen vor AP-2; AP-4 rückt nach AP-10; AP-7 kommt vor AP-5. Grund: W7 (erste Kunden) und W13 (Küchenmonitor gleich nach Fundament und Modul-System). Der Auftrag erlaubt begründete Abweichungen.
+**Abweichung vom Auftrag** (Abschnitt 5 dort: Teil A, AP-0, AP-1, AP-2, AP-3, AP-4, AP-5, AP-7, AP-6, AP-8, AP-9, AP-10, AP-11, AP-12): Küchenmonitor, die Rollenprofile aus AP-2, Dokument-Ansicht, Varianten, Kasse und Belege und Betriebsarten kommen vor den Daten der Mitarbeitenden; AP-4 rückt nach AP-10; AP-7 kommt vor AP-5. Grund: W7 (erste Kunden), W13 (Küchenmonitor gleich nach Fundament und Modul-System) und W14 (Bildschirm je Rolle). Der Auftrag erlaubt begründete Abweichungen.
 
-**Wenn ein Paket wartet:** Fehlt ein Entscheid, den ein Paket vorher braucht, baut die Session den Teil, der nicht davon abhängt, oder nimmt das nächste Paket, dessen Abhängigkeiten erfüllt sind, und nennt das im Bericht. Die Abhängigkeiten stehen bei jedem Paket unter «Braucht». AP-3 braucht AP-15; AP-12 braucht AP-3, AP-7, AP-13, AP-14, AP-16, AP-17; die Reihenfolge oben erfüllt das.
+**Die Suite ändert die Reihenfolge nicht** (W18): Randen geht vor. AP-0 und AP-13 warten auf nichts aus der Suite. Liegt beim Start von AP-1 die Mechanik des Registers als gestempelte Kopie bereit (R2), nimmt AP-1 sie; sonst baut AP-1 sie selbst. Die Ernte eines fertigen Pakets (R3) geschieht in der Suite und hält das nächste Paket in Randen nicht auf.
+
+**Wenn ein Paket wartet:** Fehlt ein Entscheid, den ein Paket vorher braucht, baut die Session den Teil, der nicht davon abhängt, oder nimmt das nächste Paket, dessen Abhängigkeiten erfüllt sind, und nennt das im Bericht. Die Abhängigkeiten stehen bei jedem Paket unter «Braucht». AP-3 braucht beide Teile von AP-2 und AP-15; AP-12 braucht AP-3, AP-7, AP-13, AP-14, AP-16, AP-17; AP-19, Teil 3, braucht AP-2, Teil 1, und entsteht zusammen mit AP-2, Teil 3; für Lieferadressen braucht es E-05 und E-33; die Reihenfolge oben erfüllt das.
 
 ---
 
@@ -882,7 +1066,7 @@ Teil A hat jeden Punkt des Auftrags und der Wünsche gegen Code und Doku geprüf
 | K-24 | Kalender-Abo braucht Server | Kalenderdatei mit fester UID je Termin, neu teilen statt abonnieren; das Wort «Abo» kommt nicht vor | ADR-0024 |
 | K-25 | Badge braucht Erlaubnis für Mitteilungen | Erlaubnis nur nach Tipp, mit dem Satz «Erlaubt die Zahl am App-Symbol. Randen schickt keine Mitteilungen.» | ADR-0024 |
 | K-26 | «Kostenalarm» gegen ADR-0016 | Lesend, nicht gespeichert, eine ruhige Zeile im Cockpit, kein «Alarm» | AP-10 (Nachtrag zu ADR-0016, ruhige Zeile) |
-| K-27 | Formeln und Sichtbarkeit der Personalkosten | Formeln mit Quelle in `fakten.md`; nur berechtigte Rollen; «Lohn fehlt» statt einer Zahl | AP-10, ADR-0030 |
+| K-27 | Formeln und Sichtbarkeit der Personalkosten | Formeln mit Quelle in `fakten.md`; nur mit «Zahlen und Margen sehen», Personalkosten auch als Summe nur mit «Löhne sehen» (2.7); «Lohn fehlt» statt einer Zahl | AP-10, ADR-0030, ADR-0034 |
 | K-28 | Bild für Gäste | Nur der Betrieb auf dem Bild, kein Zeichen von Randen; Allergene berechnet, Lücken benannt | AP-11 |
 | K-29 | Messen ohne Analytics, Adresse ohne Domain | Messung auf dem Gerät, der Person gezeigt, nie gesendet; Adresse vor dem ersten Pilot festlegen | AP-12, E-19 |
 | K-30 | Konflikte bei Chargen | Chargen beim Abgleich aus den Bewegungen neu rechnen, Inventur als Differenz | ADR-0025 |
@@ -904,6 +1088,23 @@ Teil A hat jeden Punkt des Auftrags und der Wünsche gegen Code und Doku geprüf
 | K-46 | «du» gegenüber Mitarbeitenden | «du» bleibt | E-26 |
 | K-47 | Checklisten gegen Reinigungsplan | Reinigung bleibt im Kern; Öffnen, Schliessen und Mise en place als neue Listen | AP-7 |
 | K-48 | Kamera für Barcode | Kamera nur nach Tipp, Fallback Foto aus Dateien oder Eintippen, Zeile `getUserMedia` in `nebenwirkungen.md` | ADR-0032, AP-9 |
+| K-49 | Vermittler gegen ADR-0006, ADR-0028 und «Server: NEIN» (0.1) | Albans JA vom 24.11.2026 nur für den verschlüsselten Handschlag (E-28); Betriebsdaten nie über ihn; nach 60 Sekunden gelöscht; CLAUDE.md und die Zeile von ADR-0006 ziehen beim Bau nach | ADR-0033, AP-19 Teil 2 |
+| K-50 | Daten auf privaten Handys gegen ADR-0006 und W13 («nur Geräte des Betriebs») | E-29: gefiltert an der Quelle, nur über die Kopplung im WLAN des Betriebs, Hinweis beim Einladen, Ablauf und Sperren; nie Löhne, Margen, Kasse, Zahlen; CLAUDE.md-Zusatz beim Bau | ADR-0034, Abschnitt 2.18, AP-19 Teil 3 |
+| K-51 | Fernlöschung ohne Server (erste Fassung von W14) | Nicht möglich: kein Suchen im WLAN, kein Web NFC und kein Web Bluetooth in Safari. In Stufe 1 Ablauf des Profils und Sperren; Fernlöschung erst in Stufe 2 | ADR-0033 (Punkte 8 und 9), AP-19, AP-22 |
+| K-52 | Feste Rollen mit `all`, `work`, `none` (ADR-0022, Punkte 3 und 10) gegen Rollenprofile mit Stufen (W16) | ADR-0034 ersetzt Punkt 10; Feld `roles` im Register wird `access`; Option `team.wageVisibility` entfällt; alte Rollen ziehen ohne Verlust in Profile um | ADR-0034, Abschnitt 2.7, AP-2 |
+| K-53 | E-11 (Lohn nur Inhaber:in, Küchenchef:in nach Freigabe) gegen W16 (Manager:in mit und ohne Löhne) | «Löhne sehen» ist ein heikles Recht je Profil; Standard nur Inhaber:in und Geschäftsführung; Personalkosten auch als Summe nur mit diesem Recht | ADR-0034, E-11 |
+| K-54 | Rechte auf einem gemeinsamen Gerät sind kein Schutz | Ehrlich als Sichtschutz benannt; eine echte Grenze ist nur der Filter beim Senden an fremde Handys | ADR-0034, ADR-0030, Abschnitt 1.3 (Regel 10) |
+| K-55 | Stempeln am eigenen Handy (W14, Punkt 5) gegen K-18 und E-14 (Stempeluhr nur auf dem Gerät des Betriebs) | Stempeln am Handy kommt als Option ohne Standort erst, wenn Alban E-14 (b) wählt; bis dahin schickt ein Handy nur Befehle des Küchenmonitors (ADR-0034, Punkt 9) | E-14, E-29, AP-19 Teil 3 |
+| K-56 | Mehrere Betriebe auf einem Gerät gegen «ein Betrieb je Gerät» (die App öffnet heute genau einen Betrieb) | Die Datenbank `randen` hält mehrere Betriebe nebeneinander, jede Zeile mit ihrer `businessId`, der offene Betrieb steht in `meta`; nichts über Betriebe hinweg; Übersicht erst Stufe 2 | ADR-0034 (Punkt 8), AP-2, R-7 |
+| K-57 | R-10 «Vermittler als eigenes Projekt» gegen ADR-0033 «im selben Worker» | Eigenes Code-Projekt ohne «randen» in Pfaden und Nachrichten, ausgeliefert im Worker `randen` unter derselben Herkunft; ein eigenes Cloudflare-Projekt wäre eine fremde Herkunft in `connect-src` | ADR-0033, ADR-0035, AP-19 |
+| K-58 | W17 (Plattform im Randen-Repo aufteilen) gegen W18 (eigenes Repo der Suite) | W18 gilt: Randen baut allgemeine Teile in `platform/`-Ordnern und teilt sein Repo nicht in Pakete auf; die Suite erntet | ADR-0035, Abschnitt 11 |
+| K-59 | Neutrale Namen (R-5) gegen Wörter der Gastronomie in allgemeinen Teilen (etwa «Korrektur durch die Küchenleitung», Gerätemodus `pass`) | In `platform/` nur neutrale Wörter (Betrieb, Team, Arbeitsplatz) und der App-Name als Platzhalter; Wörter der Gastronomie nur in Einträgen, Vorlagen und Texten von Randen; die Kennung `pass` bleibt ein Wert der Gastronomie | ADR-0035, AP-1 bis AP-19 |
+| K-60 | R-6 (Umsatz in eigener Tabelle, Wareneingang über Port) gegen ADR-0029 (`Sale` ohne Rezept je MWST-Satz, `vouchers.book` bucht direkt ins Lager) | R-6 gilt: Tagesumsatz in eigener Tabelle, Zahlen lesen über eine Umsatzquelle; Wareneingang über einen Port, den Randen mit dem Lager-Ledger umsetzt; `Sale` bleibt für Portionen; Nachtrag zu ADR-0029 beim Bau | AP-16, AP-10, ADR-0029 |
+| K-61 | Herkunftsnamen gegen eine neue Marke | `randen` (Datenbank), `randen:` (Präfix), `randen-backup` (Sicherung) und das Cloudflare-Projekt `randen` werden nie umbenannt, auch wenn die Ausgabe einen anderen Namen bekommt (E-27) | ADR-0035, ADR-0020, Abschnitt 11.1 |
+| K-62 | Sicherung aus einer neueren Version verliert still neue optionale Felder (Befund der Suite) | Locker lesen oder neuere Sicherungen mit klarem Satz ablehnen; als F in `fehler.md` | AP-0, ADR-0017 |
+| K-63 | Lieferadresse auf dem Handy der Fahrerin, während E-05 offen ist | Erst nach Albans Antworten auf E-05 und E-33; dann nur die eigene Tour, gelöscht am Ende des Geschäftstags | E-05, E-33, AP-13, AP-19 Teil 3 |
+| K-64 | Schloss bei heiklen Rechten (W16) gegen «kein Schloss-Symbol» für `availability` (7.7) | Das Schloss steht nur neben heiklen Rechten im Profil, nie an einer Funktion, in der Navigation oder im Katalog | ADR-0034, Abschnitt 7.7 |
+| K-65 | R-7 (Dateien als Blob, nie als Data-URL in Zeilen) gegen heutige Fotos als Data-URL | Neue Dateien als Blob in eigener Tabelle (zuerst die Belege in AP-16); bestehende Fotos bleiben, ein Umzug nur mit eigenem Paket, Migration und Test | AP-16, R-7 |
 
 ---
 
@@ -917,6 +1118,7 @@ Zu W5 («open Source Ansatz oder Freemium») und W6 («dazu freischalten»). **D
 - **Öffentlich heisst nicht frei:** Bei einem öffentlichen, proprietären Repo dürfen andere den Code ansehen und auf GitHub forken, sonst nichts (Nutzungsbedingungen von GitHub, D.5). So steht es auch um Rettich.
 - **Abhängigkeiten nur permissiv** (MIT, Apache-2.0, ISC, Zlib; `pnpm licenses:check`). Diese Regel hält jedes Modell offen und bleibt. Eine GPL- oder AGPL-Abhängigkeit würde die Wahl auf Copyleft festlegen.
 - **Kopien aus Rettich** (`docs/rettich.md`): Eine neue Lizenz für Randen würde sie mitlizenzieren. Das ist zulässig, weil beides Alban gehört, gehört aber in den ADR, der die Lizenz ändert.
+- **Ernte in die Suite** (W18): Allgemeine Teile wandern als Kopie mit Stempel nach `BanioX/business-suite` und kommen als gestempelte Kopie zurück. Beide Repos gehören Alban; die Rechte bleiben bei ihm. Eine Lizenz, die Alban später für Randen oder die Suite wählt, gilt darum für die geernteten Teile in beiden; E-22 betrifft Randen und die Suite zusammen.
 - **Kosten je Betrieb** sind heute fast keine (statische Dateien im Gratis-Plan). Laufende Kosten entstehen erst mit Stufe 2.
 - **Befund, unabhängig vom Modell:** Im ausgelieferten Code fehlen die Lizenzhinweise der Abhängigkeiten. MIT verlangt den Copyright-Hinweis, Apache-2.0 die Hinweise aus einer `NOTICE`-Datei (Dexie hat eine). Randen braucht in jedem Modell eine Seite «Lizenzen von Drittanbietern»; das gehört als Schuld in `docs/schulden.md`.
 
@@ -951,6 +1153,8 @@ Frei heisst: ein Betrieb, ein Gerät oder mehrere Geräte, die je für sich arbe
 | Selbstkontrolle (Checklisten, Übergabe, Schulungen) | ja, immer | Teil der gesetzlichen Pflicht; hinter einer Schranke ein Risiko für den Betrieb und für den Ruf von Randen |
 | Küche, Einkauf, Speisekarte und Gäste | ja | läuft lokal |
 | Küchenmonitor | ja, auf einem Gerät und mit der Kopplung im WLAN | läuft ohne Server (W13) |
+| Handys der Mitarbeitenden im WLAN des Betriebs | ja, mit dem Vermittler für den Handschlag | die Daten laufen nur im WLAN des Betriebs (E-29); der Vermittler trägt keine Betriebsdaten und läuft im Gratis-Plan (E-28). Vor einem bezahlten Plan fragt Claude Alban (ADR-0033, Punkt 11) |
+| Rollenprofile und Arbeitsplatz je Rolle | ja, immer | läuft lokal und gehört zur Arbeit mit einem Team |
 | Kasse und Belege | ja | läuft lokal; W8 ist das stärkste Argument für kleine Betriebe |
 | Team und Zeit | ja, auf dem Gerät des Betriebs | läuft lokal; die Arbeitszeitkontrolle ist Pflicht |
 | Zahlen, Standplätze und Bewilligungen, Laden und Theke | ja | läuft lokal |
@@ -965,7 +1169,7 @@ Nur Dienste, die einen Server brauchen, und nur nach Albans JA zu Stufe 2 (E-24)
 | Abgleich über Netze, Ende-zu-Ende verschlüsselt | AP-20 | Geräte finden einander über Netze nicht ohne Vermittler; der Server sieht nur Chiffretext |
 | Küchenmonitor über Netze (Bons von unterwegs, Handy der Fahrer:innen) | AP-20, AP-22 | wie oben; im WLAN des Betriebs bleibt er frei |
 | Mitteilungen (Push) | AP-21 | braucht einen Push-Dienst |
-| Zugang für Mitarbeitende am eigenen Handy | AP-22 | Daten verlassen das Gerät des Betriebs |
+| Zugang für Mitarbeitende am eigenen Handy über Netze, mit Fernlöschung | AP-22 | Daten gehen über Netze; im WLAN des Betriebs bleibt der Zugang frei (AP-19) |
 | Speisekarte im Netz mit QR-Code | AP-23 | braucht eine öffentliche Adresse |
 | Mehrere Standorte | AP-24 | gemeinsame Rezepte und Personal über Geräte |
 | Sicherung im Netz, verschlüsselt | neu | Speicher auf einem Server; ergänzt die Datei, ersetzt sie nie |
@@ -995,8 +1199,9 @@ Nur Dienste, die einen Server brauchen, und nur nach Albans JA zu Stufe 2 (E-24)
 ### 7.8 Beiträge von aussen, Marke und Firma
 
 - **Beiträge:** Heute schreibt nur Claude im Auftrag von Alban, dazu Dependabot; die Rechtekette ist einfach. Fremde Beiträge nur mit Abtretung oder CLA, weil nur so Doppellizenz, Open Core und ein späterer Wechsel der Lizenz offen bleiben. Ein DCO genügt nur bei einer offenen Lizenz ohne solche Pläne. Wem Code gehört, den ein KI-Werkzeug im Auftrag schreibt, gehört zur Fachperson.
-- **Marke:** Keine Lizenz gibt Rechte an der Marke. Bei offenem Code schützt vor allem die eingetragene Marke; in der Schweiz entsteht das Markenrecht mit der Eintragung, und es steht dem zu, der zuerst hinterlegt (MSchG Art. 5 und 6). Darum vor jeder bewussten Veröffentlichung Marke und Name der Firma festlegen (E-27). Die Vorschläge für den Firmennamen sind seit dem 16.11.2026 öffentlich lesbar (`firmenname.md`).
-- **Rettich und die Suite:** Ein gemeinsames Modell ist nicht nötig. Gemeinsam sollten die Grundsätze sein: Was auf dem Gerät läuft, ist frei; was einen Server braucht, kann kosten; Export und Sicherung sind immer frei. Rettich bleibt öffentlich und proprietär, bis Alban anders entscheidet.
+- **Marke:** Keine Lizenz gibt Rechte an der Marke. Bei offenem Code schützt vor allem die eingetragene Marke; in der Schweiz entsteht das Markenrecht mit der Eintragung, und es steht dem zu, der zuerst hinterlegt (MSchG Art. 5 und 6). Der Name der Firma steht seit dem 24.11.2026: **Onestrand** (W17), mit der Website onestrand.ch. Vor jedem öffentlichen Auftritt der Suite die Marke «Onestrand» prüfen und anmelden lassen (E-30); den Namen der Ausgabe für die Gastronomie vor ihrem ersten Pilot festlegen (E-27). Die früheren Vorschläge für den Firmennamen sind seit dem 16.11.2026 öffentlich lesbar (`firmenname.md`).
+- **Rettich und die Suite:** Ein gemeinsames Modell ist nicht nötig. Gemeinsam sollten die Grundsätze sein: Was auf dem Gerät läuft, ist frei; was einen Server braucht, kann kosten; Export und Sicherung sind immer frei. Rettich bleibt Haushalt, getrennt, öffentlich und proprietär, bis Alban anders entscheidet; nichts aus Randen oder der Suite fliesst ins öffentliche Rettich-Repo.
+- **Onestrand und das Modell:** Was mit der Suite Geld verdienen soll, steht nicht in diesem Plan; die Suite legt es in Albans private Ablage. Für Randen gilt bis zu Albans Entscheid weiter Abschnitt 7.10, ruhig und ohne Preise. Welche Ausgaben die Suite hat, bestätigt Alban in der Sitzung der Suite (S-01), nicht hier.
 
 ### 7.9 Wenn Randen bewusst offen wird
 
@@ -1013,7 +1218,7 @@ Nur bei (b) oder (c) aus 7.10:
 - Dafür: hält jeden Weg offen, auch (b) und (c) später, weil Alban alle Rechte hält; keine Arbeit mit Beiträgen und Fragen von aussen; passt zu CLAUDE.md und ADR-0020; kostet nichts.
 - Dagegen: kein Vertrauensbeweis durch offenen Code; keine Beiträge von aussen.
 
-**(b) Fair Source oder Open Core.** Die App unter FSL-1.1-ALv2 in einem neuen öffentlichen Repo, die Teile auf dem Server proprietär im Abo. Voraussetzungen: Marke eingetragen, Name der Firma entschieden, `docs/intern` privat, neue Geschichte, CLA, Markenrichtlinie, Wächter-Test.
+**(b) Fair Source oder Open Core.** Die App unter FSL-1.1-ALv2 in einem neuen öffentlichen Repo, die Teile auf dem Server proprietär im Abo. Voraussetzungen: Marke eingetragen (E-30, E-27), `docs/intern` privat, neue Geschichte, CLA, Markenrichtlinie, Wächter-Test; der Name der Firma steht (Onestrand, W17).
 - Dafür: Betriebe, Treuhänder:innen und Fachleute können prüfen, dass nichts das Gerät verlässt; ein Mitbewerber darf zwei Jahre lang kein ähnliches Produkt daraus machen; danach wird jede Version Apache-2.0, ohne dass Alban etwas tun muss; Dienste auf dem Server bleiben bezahlbar.
 - Dagegen: für veröffentlichte Versionen nicht umkehrbar; kein «Open Source» im Sinn der OSI (in Texten nur «Fair Source» oder «Quelltext offen»); Aufwand für ein sauberes öffentliches Repo; ältere Versionen werden nach zwei Jahren für alle frei.
 
@@ -1021,7 +1226,7 @@ Nur bei (b) oder (c) aus 7.10:
 - Dafür: grösste Reichweite, «Open Source» als Wort, Beiträge möglich; mit AGPL und CLA auch eine Doppellizenz.
 - Dagegen: Mit Apache-2.0 darf jeder Anbieter Randen in ein geschlossenes Produkt einbauen; mit AGPL dürfen Mitbewerber es betreiben, wenn sie Änderungen offenlegen; das Geld hängt ganz an Diensten. Local-first-Produkte mit Abo, die eine einzelne Person trägt, sind schon am Aufwand gescheitert; die Offenlegung rettete dort das Produkt, nicht das Geschäft.
 
-**Empfehlung: (a) bis nach dem ersten Pilot** (E-22). Heute gibt es keinen Dienst, der Geld bringen kann (Stufe 2 ist NEIN), keine eingetragene Marke und keinen Firmennamen. Eine offene Lizenz jetzt gäbe das ganze Produkt aus der Hand, ohne dass etwas zu verkaufen bliebe, und liesse sich nicht zurücknehmen. Die ersten Kunden wählen nach Nutzen, Zeit und Preis, kaum nach der Lizenz (Annahme). (a) verbaut nichts: Ist die Marke eingetragen und läuft der erste Dienst mit Server, ist (b) der vorbereitete nächste Schritt. Neu prüfen nach dem ersten Pilot und vor dem ersten Server.
+**Empfehlung: (a) bis nach dem ersten Pilot** (E-22). Heute gibt es keinen Dienst, der Geld bringen kann (Stufe 2 ist NEIN; der Vermittler trägt keine Daten und ist kein solcher Dienst) und keine eingetragene Marke; den Namen der Firma gibt es seit dem 24.11.2026 (Onestrand). Seit W18 hängt die Wahl auch an der Suite, weil geerntete Teile in beiden Repos liegen. Eine offene Lizenz jetzt gäbe das ganze Produkt aus der Hand, ohne dass etwas zu verkaufen bliebe, und liesse sich nicht zurücknehmen. Die ersten Kunden wählen nach Nutzen, Zeit und Preis, kaum nach der Lizenz (Annahme). (a) verbaut nichts: Ist die Marke eingetragen und läuft der erste Dienst mit Server, ist (b) der vorbereitete nächste Schritt. Neu prüfen nach dem ersten Pilot und vor dem ersten Server.
 
 **Jetzt in jedem Fall, kostenlos:** Seite «Lizenzen von Drittanbietern» (7.1); `availability` neutral nach 7.7; nur permissive Abhängigkeiten; keine fremden Beiträge ohne Abtretung oder CLA. Die Recherche empfahl zudem, das Repo privat zu stellen; Alban hat am 23.11.2026 anders entschieden (W12). Der Wechsel auf privat bleibt jederzeit möglich, kostet nichts und zählt dann CI-Minuten gegen das Kontingent für private Repos.
 
@@ -1041,7 +1246,7 @@ Markierungen: **[Abschnitt 0: Server]**, **[Abschnitt 0: Geld]**, **[Abschnitt 0
 | E-02 | AP-1 | Kern und Modul Selbstkontrolle nie an `availability` gebunden: Selbstkontrolle mit Checklisten, Übergabe und Schulungen, Allergene, Rezepte, Kalender, Sichern und Löschen | bestätigen | Selbstkontrolle als Modul, wie W6 wörtlich | (a): Selbstkontrolle ist für jeden Betrieb Pflicht (LMG Art. 26), Sichern und Löschen sind ein Recht der Person. **[Lizenz]** (Geschäftsmodell, W5) | offen |
 | E-03 | AP-13 | Beträge auf dem Bon | Option, Standard aus; an beim Pizza-Lieferdienst (Lieferung mit Fahrerkasse); nie Beleg für Gäste, nie Zahlung, nur Schweiz | nie Beträge; den Betrag kennt die Kasse oder die Plattform | (a): Wer liefert, braucht den Betrag an der Tür. Eine Ausgabe für Deutschland oder Österreich ohne Kassenfunktion bleibt dein Entscheid | offen |
 | E-04 | AP-13 | Wörter des Küchenmonitors | «Küchenmonitor», «Bon», «Gästebestellung», «Pass», «Ausgegeben», «Zurückholen», «Abholnummer» | «Bonschiene», «Hinaus» | (a) | offen |
-| E-05 | AP-13 | Daten von Gästen | Lieferung: Adresse und Telefon bis Ende des Geschäftstags; Vorbestellung: Name und Telefon bis 30 Tage nach Abholung; keine Kundenkartei | dazu eine Kundenkartei mit Einwilligung, mit eigenem ADR | (a). **[Datenfluss]** | offen |
+| E-05 | AP-13, AP-19 Teil 3 | Daten von Gästen | Lieferung: Adresse und Telefon bis Ende des Geschäftstags, auch auf dem Handy der zugeteilten Fahrerin; Vorbestellung: Name und Telefon bis 30 Tage nach Abholung; keine Kundenkartei | dazu eine Kundenkartei mit Einwilligung, mit eigenem ADR | (a). **[Datenfluss]** | offen; **jetzt fragen**, bevor AP-13 die Lieferung baut. Für die Handys der Fahrer:innen kommt E-33 dazu (K-63) |
 | E-06 | AP-15 | Stil der Dokumente | drei Stile auf hellem Papier: «Übersicht» für Berichte und Monatspaket, «Streifen» für Tagesabschluss und Stempel-Beleg, «Formular» für Kontrolle, Monatsblatt, Lohn; kein Strichcode | überall nüchtern, Stil nur in der Ansicht | (a): sieht aus wie Rettich, spart Toner und wird nicht mit einem amtlichen Beleg verwechselt | offen |
 | E-07 | AP-15 | Drucken am Computer aus der Dokument-Ansicht | dasselbe PDF auf jedem Gerät | Druckansicht des Browsers wie heute | (a): jedes Gerät druckt dasselbe Papier | offen |
 
@@ -1052,10 +1257,10 @@ Markierungen: **[Abschnitt 0: Server]**, **[Abschnitt 0: Geld]**, **[Abschnitt 0
 | E-08 | AP-16 | Bild des Belegs behalten | Original mit Prüfsumme behalten; Randen sagt nie, das Papier dürfe weg | nichts behalten wie Rettich | (a): Buchungsbelege sind 10 Jahre aufzubewahren (OR Art. 958f); Rettich bleibt, wie es ist | offen |
 | E-09 | AP-16 | MWST im Wareneinsatz (offen seit ADR-0015) | Einstellung «MWST» am Betrieb entscheidet: effektiv rechnet netto, sonst brutto | immer netto | (a), mit Quelle in `fakten.md` | offen |
 | E-10 | AP-16 | Sicherung (ADR-0017, Entwurf) | Format v1 bleibt, neue Tabellen gelten in alten Dateien als leer; Bilder nur aus Monaten, die noch in keinem Monatspaket waren; Erinnerung wöchentlich, wenn nur ein Gerät mit Kasse die Daten hält; ADR-0017 bestätigen | Format v2 mit allen Bildern | (a) | offen |
-| E-11 | AP-2 | Wer sieht Lohn | nur Inhaber:in; Küchenchef:in nach Freigabe | Inhaber:in und Küchenchef:in, wie im Auftrag | (a): nur wer es für die Aufgabe braucht (DSV Art. 3) | offen |
+| E-11 | AP-2 | Wer sieht Lohn | nur Inhaber:in; Küchenchef:in nach Freigabe | Inhaber:in und Küchenchef:in, wie im Auftrag | (a): nur wer es für die Aufgabe braucht (DSV Art. 3) | neu gefasst durch W16 (24.11.2026): «Löhne sehen» ist ein heikles Recht je Rollenprofil, das der Betrieb jeder Kopie einer Vorlage geben kann. Offen ist nur der Standard: Vorschlag Inhaber:in und Geschäftsführung (Abschnitt 2.7) |
 | E-12 | AP-2 | Verschlüsselung in IndexedDB | keine in Stufe 1; PIN als Sichtschutz; Gerätecode und App-Sperre empfohlen | Lohn und Abwesenheiten mit einem Passwort verschlüsseln | (a): Eine PIN ist kein Schlüssel, ein vergessenes Passwort löscht Daten, die aufbewahrt werden müssen | offen |
 | E-13 | AP-3 | Foto beim Stempeln | nicht bauen | als Option, gelöscht nach dem Monatsblatt | (a): Die PIN genügt, ein Foto ist Überwachung | offen |
-| E-14 | AP-3 | Stempeluhr auf einem zweiten Gerät | Stufe 1 auf dem Gerät des Betriebs, Zusammenführen per Datei | die Kopplung im WLAN nach dem Versuch auch für Zeitbuchungen öffnen | (a) jetzt, (b) nach dem Versuch neu fragen. **[Datenfluss]** | offen |
+| E-14 | AP-3 | Stempeluhr auf einem zweiten Gerät | Stufe 1 auf dem Gerät des Betriebs, Zusammenführen per Datei | die Kopplung im WLAN nach dem Versuch auch für Zeitbuchungen öffnen | (a) jetzt, (b) nach dem Versuch. **[Datenfluss]** | offen; davon hängt seit E-29 auch das Stempeln am eigenen Handy ab (Option `clockOnPhone`, ohne Standort; ADR-0034, Punkt 9) |
 | E-15 | AP-6 | Was «Lohn» heisst | Export für die Treuhand: Stunden, Zuschläge, Abwesenheiten, Bruttolohn | volle Lohnabrechnung mit Abzügen | (a): (b) braucht alle Sozialversicherungen mit Quelle und trägt Haftung | offen |
 | E-16 | AP-5 | Abwesenheiten mit Gesundheitsbezug | Arten wie im Auftrag, nur Art, Datum, Grad | nur «bezahlt», «unbezahlt» und Ferien | (a). **[Datenfluss]** | offen |
 | E-17 | AP-19, AP-9 | CSP mit `'wasm-unsafe-eval'` | erlauben, alles aus eigener Herkunft | keine Texterkennung, keine Codes (QR nur mit reinem JS-Leser) | (a): nichts verlässt das Gerät. **[harte Regel]** | offen |
@@ -1065,7 +1270,7 @@ Markierungen: **[Abschnitt 0: Server]**, **[Abschnitt 0: Geld]**, **[Abschnitt 0
 
 | Nr. | Vor | Frage | (a) | (b) | Empfehlung | Antwort |
 | --- | --- | --- | --- | --- | --- | --- |
-| E-19 | AP-12 | Adresse der Pilotküchen ohne Domain | `randen.<konto>.workers.dev` wird die endgültige Adresse | Domain vor dem Pilot | (b), weil die Adresse vor dem ersten Pilot feststehen muss (ADR-0020) und ein späterer Wechsel die Daten der Küchen zurücklässt; sonst (a) bewusst. **[Abschnitt 0: Geld]** | offen |
+| E-19 | AP-12 | Adresse der Pilotküchen | `randen.<konto>.workers.dev` wird die endgültige Adresse | eine Unteradresse von onestrand.ch vor dem Pilot | (b), weil die Adresse vor dem ersten Pilot feststehen muss (ADR-0020) und ein späterer Wechsel die Daten der Küchen zurücklässt; sonst (a) bewusst | neu gefasst mit W17: Die Domain onestrand.ch gibt es; (b) kostet kein neues Geld. Welche Unteradresse, entscheidet Alban mit S-04 der Suite (Vorschlag dort eine Adresse nach Zweck statt nach Marke); der Schritt zu Cloudflare ist E-31 |
 
 ### 8.4 Später
 
@@ -1078,7 +1283,21 @@ Markierungen: **[Abschnitt 0: Server]**, **[Abschnitt 0: Geld]**, **[Abschnitt 0
 | E-24 | AP-20 | Server für Stufe 2 (ADR-0025) | ohne Server | Relais Ende-zu-Ende in der Schweiz | Relais im Gratis-Plan ohne Zusage zum Ort | (a) bis nach Pilot und Versuch AP-19, dann (b). **[Abschnitt 0: Server]** **[Abschnitt 0: Geld]** | offen |
 | E-25 | nach dem Pilot | Mehrere Sprachen | nach dem ersten Pilot, in den Sprachen der Pilotbetriebe | vor dem Pilot | – | (a), bis dahin kurze, einfache Texte | offen |
 | E-26 | jederzeit | «du» oder «Sie» (ADR-0010) | «du» bleibt, auch gegenüber Mitarbeitenden | «Sie» | – | (a) | offen |
-| E-27 | vor einer Veröffentlichung | Marke «Randen» anmelden und Name der Firma (ADR-0020) | vor jeder bewussten Veröffentlichung | später | – | (a). **[Abschnitt 0: Geld]** | offen |
+| E-27 | vor dem ersten Pilot | Name der Ausgabe für die Gastronomie (heute «Randen») und ihre Marke (ADR-0020, S-05 der Suite) | Namen vor dem ersten Pilot festlegen, Marke vor einer bewussten Veröffentlichung | später | – | (a); technische Namen bleiben in jedem Fall (K-61). **[Abschnitt 0: Geld]** für die Marke | Name der Firma entschieden: Onestrand (W17, 24.11.2026). Offen: Name der Ausgabe (Alban: «werde den Namen sicher anpassen») und ihre Marke |
+
+### 8.5 Entscheide vom 24.11.2026 (W14 bis W18)
+
+| Nr. | Vor | Frage | (a) | (b) | Empfehlung | Antwort |
+| --- | --- | --- | --- | --- | --- | --- |
+| E-28 | AP-19 Teil 2 | Vermittler für den Handschlag der Kopplung (ADR-0033) | ein eigener Vermittler im Worker `randen`, Gratis-Plan, nur der verschlüsselte Handschlag, gelöscht nach 60 Sekunden | weiter nur zwei QR-Codes je Verbindung | (a). **[Abschnitt 0: Server]** | **JA** (Alban, 24.11.2026: «Vermittler bauen (Recommended)»). Eng begrenzt; vor einem bezahlten Plan fragt Claude |
+| E-29 | AP-2, AP-19 Teil 3 | Daten des Betriebs auf privaten Handys der Mitarbeitenden (ADR-0034) | gefiltert an der Quelle, nur über die Kopplung im WLAN, Hinweis beim Einladen, Ablauf und Sperren, Stempeln als Option ohne Standort (nach E-14 (b)) | nur Geräte des Betriebs | (a). **[Datenfluss]** | **entschieden von Claude** auf Albans Wort «Du entscheidest nach Sinn» (24.11.2026); nach seiner Rückfrage korrigiert: keine Fernlöschung in Stufe 1 (Abschnitt 2.18) |
+| E-30 | vor dem ersten öffentlichen Auftritt der Suite | Marke «Onestrand» prüfen und beim IGE anmelden | erst eine Recherche nach ähnlichen Marken, dann anmelden; Gebühr rund CHF 350, genaue Gebühr und Klassen vor der Anmeldung beim IGE prüfen | später | (a) vor dem ersten öffentlichen Auftritt der Suite und bevor onestrand.ch Produkte zeigt; keine Rechtsberatung, im Zweifel eine Fachperson. **[Abschnitt 0: Geld]** | offen, Albans Entscheid |
+| E-31 | vor dem ersten Pilot, mit E-19 | onestrand.ch mit Cloudflare verbinden (S-04 der Suite) | Alban stellt die DNS-Zone von onestrand.ch zu Cloudflare (Gratis-Plan), vorher E-Mail und Website übernehmen; Claude bereitet vor und begleitet am Bildschirm | alles bleibt auf `workers.dev` | (a); der Schritt gehört Alban, weil er sein Konto beim Anbieter der Domain braucht | offen, Albans Schritt |
+| E-32 | AP-19 Teil 3 | Welche Befehle ein Handy an das Hauptgerät schicken darf (ADR-0034, Offen) | in Stufe 1 nur Befehle des Küchenmonitors | jede Handlung, für die die Rolle «bedienen» hat | (a), nach dem Versuch der Kopplung (b) je Funktion. **[Datenfluss]** | offen |
+| E-33 | AP-19 Teil 3 | Adressen von Gästen auf dem Handy der Fahrer:innen (ADR-0034, Offen) | nur die eigene Tour, gelöscht am Ende des Geschäftstags | nie, die Adresse steht auf dem Streifen | (a), erst nach E-05. **[Datenfluss]** | offen |
+| E-34 | nach einem stabilen Pilot | Umzug des Codes von Randen ins Repo der Suite (Schritt R5, ADR-0035) | nach einem stabilen Pilot, mit Probelauf unter einer Vorschau-Adresse | Randen bleibt in seinem Repo und bekommt nur gestempelte Kopien | (c) sofort: nein. Empfehlung (a); die Adresse ändert sich in keinem Fall | offen, auf Albans Wort |
+
+**Nicht hier entschieden:** Welche Ausgaben die Suite hat (Vorschlag dort: vier Ausgaben nach Arbeitsweise, S-01), wie ihre Adressen heissen (S-04) und wie die Ausgaben heissen (S-05), bestätigt Alban in der Sitzung der Suite. Randen übernimmt das Ergebnis über E-19, E-27 und E-31.
 
 Was Claude ohne Rückfrage entschieden hat, steht in Abschnitt 0.3.
 
@@ -1090,45 +1309,49 @@ Was Claude ohne Rückfrage entschieden hat, steht in Abschnitt 0.3.
 
 In der Reihenfolge aus Abschnitt 5. Stand: **offen**, **in Arbeit** oder **fertig**; wartet ein Paket auf einen Entscheid, steht dieser dabei.
 
-| Schritt | Paket | Modul | Stufe | Grösse | Stand | Erledigt (Datum, PRs) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | Teil A Grundlage | – | – | M | in Arbeit | – |
-| 2 | AP-0 Fundament | Kern, Zahlen | lokal | L | offen | – |
-| 3 | AP-1 Funktionen 2.0 | Kern (Register) | lokal | L | offen | – |
-| 4 | AP-13 Küchenmonitor auf einem Gerät | Küchenmonitor | lokal | L | offen | – |
-| 5 | AP-15 Dokument-Ansicht vor dem Drucken | Kern (Drucken) | lokal | M | offen | – |
-| 6 | AP-14 Varianten von Gerichten | Kern (Rezepte) | lokal | L | offen | – |
-| 7 | AP-16 Kasse und Belege | Kasse und Belege | lokal | L | offen | – |
-| 8 | AP-17 Betriebsarten, Saison und Standplätze | Kern, Standplätze und Bewilligungen | lokal | L | offen | – |
-| 9 | AP-2 Team und Rollen | Team und Zeit | lokal | L | offen | – |
-| 10 | AP-3 Stempeln | Team und Zeit | lokal | L | offen | – |
-| 11 | AP-7 Checklisten, Übergabe und Schulungen | Selbstkontrolle | lokal | M | offen | – |
-| 12 | AP-12 Pilot-Kit | Kern (Demo, Einrichten) | lokal | L | offen | – |
-| 13 | AP-19 Kopplung im WLAN (Versuch) | Küchenmonitor | lokal | L | offen | – |
-| 14 | AP-5 Abwesenheiten und Saldi | Team und Zeit | lokal | L | offen | – |
-| 15 | AP-6 Monatsabschluss und Lohn-Export | Team und Zeit | lokal | M | offen | – |
-| 16 | AP-9 Schnell erfassen | Kern, Kasse und Belege | lokal | L | offen | – |
-| 17 | AP-10 Kostenradar | Zahlen | lokal | L | offen | – |
-| 18 | AP-4 Dienstplan | Team und Zeit | lokal | L | offen | – |
-| 19 | AP-8 Erinnerungen ohne Server | Kern | lokal | M | offen | – |
-| 20 | AP-11 Gäste und Sichtbarkeit | Speisekarte und Gäste | lokal | M | offen | – |
-| 21 | AP-18 Laden und Theke | Laden und Theke | lokal | L | offen | – |
-| – | AP-20 Konten und Sync | Geräte und Netz | Server | L | offen, wartet auf E-24 | – |
-| – | AP-21 Web Push | Geräte und Netz | Server | M | offen, wartet auf E-24 | – |
-| – | AP-22 Zugang für Mitarbeitende | Team und Zeit | Server | L | offen, wartet auf E-24 | – |
-| – | AP-23 Speisekarte im Netz | Speisekarte und Gäste | Server | M | offen, wartet auf E-24 und eine Adresse | – |
-| – | AP-24 Mehrere Standorte | Geräte und Netz | Server | L | offen, wartet auf E-24 | – |
-| – | AP-25 Assistent | – | Server | L | offen, wartet auf JA zur KI | – |
-| – | AP-30 Aushilfen-Pool je Region | Team und Zeit | 3 | L | Vision | – |
-| – | AP-31 Anonymer Branchenvergleich | Zahlen | 3 | L | Vision | – |
-| – | AP-32 Anbindungen | alle | 3 | L | Vision | – |
+| Schritt | Paket | Modul | Stufe | Grösse | Suite | Stand | Erledigt (Datum, PRs) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Teil A Grundlage | – | – | M | – | in Arbeit | – |
+| 2 | AP-0 Fundament | Kern, Zahlen | lokal | L | Gastro | offen | – |
+| 3 | AP-1 Funktionen 2.0 | Kern (Register) | lokal | L | allgemein | offen | – |
+| 4 | AP-13 Küchenmonitor auf einem Gerät | Küchenmonitor | lokal | L | Gastro | offen | – |
+| 5 | AP-2, Teil 1: Rollenprofile und Arbeitsplatz | Team und Zeit | lokal | L | allgemein | offen | – |
+| 6 | AP-15 Dokument-Ansicht vor dem Drucken | Kern (Drucken) | lokal | M | allgemein | offen | – |
+| 7 | AP-14 Varianten von Gerichten | Kern (Rezepte) | lokal | L | Gastro | offen | – |
+| 8 | AP-16 Kasse und Belege | Kasse und Belege | lokal | L | allgemein | offen | – |
+| 9 | AP-17 Betriebsarten, Saison und Standplätze | Kern, Standplätze und Bewilligungen | lokal | L | Gastro, Kalender allgemein | offen | – |
+| 10 | AP-2, Teil 2: Daten der Mitarbeitenden | Team und Zeit | lokal | (in AP-2) | allgemein | offen | – |
+| 11 | AP-3 Stempeln | Team und Zeit | lokal | L | allgemein | offen | – |
+| 12 | AP-7 Checklisten, Übergabe und Schulungen | Selbstkontrolle | lokal | M | allgemein | offen | – |
+| 13 | AP-12 Pilot-Kit | Kern (Demo, Einrichten) | lokal | L | Gastro | offen | – |
+| 14 | AP-19 Kopplung, Vermittler und Handys, mit AP-2, Teil 3 | Küchenmonitor, Team und Zeit | lokal | L | allgemein | offen; Lieferadressen auf Handys warten auf E-05 und E-33 | – |
+| 15 | AP-5 Abwesenheiten und Saldi | Team und Zeit | lokal | L | allgemein | offen | – |
+| 16 | AP-6 Monatsabschluss und Lohn-Export | Team und Zeit | lokal | M | allgemein | offen | – |
+| 17 | AP-9 Schnell erfassen | Kern, Kasse und Belege | lokal | L | Gastro | offen | – |
+| 18 | AP-10 Kostenradar | Zahlen | lokal | L | Gastro | offen | – |
+| 19 | AP-4 Dienstplan | Team und Zeit | lokal | L | allgemein | offen | – |
+| 20 | AP-8 Erinnerungen ohne Server | Kern | lokal | M | allgemein | offen | – |
+| 21 | AP-11 Gäste und Sichtbarkeit | Speisekarte und Gäste | lokal | M | Gastro | offen | – |
+| 22 | AP-18 Laden und Theke | Laden und Theke | lokal | L | Gastro | offen | – |
+| – | AP-20 Konten und Sync | Geräte und Netz | Server | L | – | offen, wartet auf E-24 | – |
+| – | AP-21 Web Push | Geräte und Netz | Server | M | – | offen, wartet auf E-24 | – |
+| – | AP-22 Zugang für Mitarbeitende über Netze | Team und Zeit | Server | L | – | offen, wartet auf E-24 | – |
+| – | AP-23 Speisekarte im Netz | Speisekarte und Gäste | Server | M | – | offen, wartet auf E-24 und eine Adresse | – |
+| – | AP-24 Mehrere Standorte | Geräte und Netz | Server | L | – | offen, wartet auf E-24 | – |
+| – | AP-25 Assistent | – | Server | L | – | offen, wartet auf JA zur KI | – |
+| – | AP-30 Aushilfen-Pool je Region | Team und Zeit | 3 | L | – | Vision | – |
+| – | AP-31 Anonymer Branchenvergleich | Zahlen | 3 | L | – | Vision | – |
+| – | AP-32 Anbindungen | alle | 3 | L | – | Vision | – |
+
+«Suite» sagt, ob ein Paket allgemeine Teile hat, die die Suite erntet (Abschnitt 11.2). Ist ein allgemeines Paket fertig, steht in «Erledigt» auch der Commit, ab dem die Suite ernten kann.
 
 ### 9.2 Nach jedem Paket
 
 1. **Bericht an Alban** nach 9.3.
-2. **In dieser Datei:** die Zeile in 9.1 (Stand, Datum, PRs) und die Zeile «Stand» beim Paket in Abschnitt 4; beantwortete Entscheide in Abschnitt 8 (Spalte «Antwort» mit Datum und, wo kurz, Albans Worten); neue Annahmen in 0.3; Abweichungen von der Reihenfolge mit Grund in Abschnitt 5; neue Widersprüche als K-49 und folgende in Abschnitt 6. Was ein Paket nicht geschafft hat, steht als Rest beim Paket oder als eigenes Paket mit der nächsten freien Nummer (AP-26 bis AP-29 sind frei).
+2. **In dieser Datei:** die Zeile in 9.1 (Stand, Datum, PRs) und die Zeile «Stand» beim Paket in Abschnitt 4; beantwortete Entscheide in Abschnitt 8 (Spalte «Antwort» mit Datum und, wo kurz, Albans Worten); neue Annahmen in 0.3; Abweichungen von der Reihenfolge mit Grund in Abschnitt 5; neue Widersprüche mit der nächsten freien Nummer nach K-65 in Abschnitt 6. Was ein Paket nicht geschafft hat, steht als Rest beim Paket oder als eigenes Paket mit der nächsten freien Nummer (AP-26 bis AP-29 sind frei).
 3. **In der übrigen Doku:** `docs/plan.md` (Stand und Gebaut), `docs/adr/README.md` (wenn Alban einen Entwurf bestätigt: Status «angenommen»), `docs/fehler.md`, `docs/schulden.md`, `docs/nebenwirkungen.md`, `docs/glossar.md`, `docs/lernbuch.md`, `docs/fakten.md` (jede neue Zahl mit Quelle).
 4. **Prüfen und ausliefern** nach CLAUDE.md: `pnpm check` mit `ALL=GREEN`, Previews bei sichtbarer Änderung, Branch und `main` auf demselben Commit.
+5. **Für die Suite**, wenn das Paket allgemein ist: im Bericht an Alban den Commit nennen, ab dem die Suite ernten kann (R3), und die Zeile in 11.2 nachführen. In das Repo der Suite schreibt die Randen-Session nie; Bitten an die Suite gehen über Alban.
 
 ### 9.3 Bericht an Alban (Abschnitt 6 des Auftrags)
 
@@ -1144,13 +1367,13 @@ Danach den Stand in dieser Datei nachführen (9.2).
 
 ### 9.4 Folge-Prompt für jede weitere Session
 
-> Lies `CLAUDE.md` und `docs/intern/ausbau.md`. Nimm das nächste offene Arbeitspaket, baue es nach den Regeln dort, führe den Stand nach und berichte mir kurz. Es gelten Albans Entscheide in `docs/intern/ausbau.md`.
+> Lies `CLAUDE.md` und `docs/intern/ausbau.md`. Nimm das nächste offene Arbeitspaket, baue es nach den Regeln dort, allgemeine Teile plattformfähig nach Abschnitt 11, führe den Stand nach und berichte mir kurz. Es gelten Albans Entscheide in `docs/intern/ausbau.md`.
 
 ---
 
 ## 10. Quellen
 
-Die Recherchen für Teil A (Doku und ADRs, Code, Rettich, Arbeitsrecht, Jugendschutz und Feiertage, Lohn und Datenschutz, Küchenmonitor und Geräte, Geschäftsmodell, Take-away und Lieferung, Buchführung und Kasse, Stände, Betriebsarten, Metzgerei und Bäckerei) lagen im Arbeitsordner der Session vom 23.11.2026 und sind **nicht im Repo**. Was daraus gilt, steht in diesem Plan, in den ADRs 0022 bis 0032 und in `docs/fakten.md`. Eine Zahl aus Recht, Hygiene, Steuer oder Buchführung nutzt ein Paket erst, wenn sie in `docs/fakten.md` mit Quelle, Marke nach L-R17 und «gültig ab» steht.
+Die Recherchen für Teil A (Doku und ADRs, Code, Rettich, Arbeitsrecht, Jugendschutz und Feiertage, Lohn und Datenschutz, Küchenmonitor und Geräte, Geschäftsmodell, Take-away und Lieferung, Buchführung und Kasse, Stände, Betriebsarten, Metzgerei und Bäckerei) lagen im Arbeitsordner der Session vom 23.11.2026 und sind **nicht im Repo**. Was daraus gilt, steht in diesem Plan, in den ADRs 0022 bis 0035 und in `docs/fakten.md`. Die Recherche vom 24.11.2026 zum Vermittler (Grenzen des Gratis-Plans von Cloudflare) steht mit Quellen in ADR-0033. Eine Zahl aus Recht, Hygiene, Steuer oder Buchführung nutzt ein Paket erst, wenn sie in `docs/fakten.md` mit Quelle, Marke nach L-R17 und «gültig ab» steht.
 
 ### 10.1 `docs/fakten.md`
 
@@ -1196,6 +1419,9 @@ Neu in Teil A, alle «Entwurf, zur Bestätigung durch Alban»:
 | [ADR-0030] | Daten der Mitarbeitenden: Minimierung, Sichtbarkeit, Aufbewahrung, Verschlüsselung | AP-2 bis AP-6, AP-22 |
 | [ADR-0031] | Betriebsarten, Saison und Standplätze | AP-12, AP-17, AP-18 |
 | [ADR-0032] | Erkennung auf dem Gerät: WebAssembly, Texterkennung, Codes und Sprache | AP-9, AP-19 |
+| [ADR-0033] | Vermittler für die Kopplung (24.11.2026, W15) | AP-19 Teil 2 und 3 |
+| [ADR-0034] | Rollenprofile, Stufen und Arbeitsplatz je Rolle (24.11.2026, W14, W16) | AP-2, AP-19 Teil 3, AP-22 |
+| [ADR-0035] | Plattformfähig bauen für die Suite Onestrand (24.11.2026, W17, W18) | alle allgemeinen Pakete (Abschnitt 11.2) |
 
 Bestehend und für den Ausbau wichtig: [ADR-0003] (drei Schichten, ein Betrieb ist eine Küche), [ADR-0004] (Geld), [ADR-0005] (Contract-first), [ADR-0006] (Daten bleiben auf dem Gerät), [ADR-0007] (Lager-Ledger, Muster für Zeit, Kasse und Bons), [ADR-0008] (berechnet, nie gespeichert), [ADR-0010] («du»), [ADR-0011] (keine Anbindungen), [ADR-0012] (Fakten mit Quelle), [ADR-0013] (iPhone, iPad, Web), [ADR-0014] und [ADR-0015] (Betriebsarten und Funktionen), [ADR-0016] (Preisänderung), [ADR-0017] (Sicherung), [ADR-0018] (Speisekarte), [ADR-0019] (Drucken und Sichern), [ADR-0020] (Suite der Firma), [ADR-0021] (Zurück durch das System).
 
@@ -1203,7 +1429,93 @@ Aus Rettich übernommen oder als Vorlage (Nummern von Rettich, geführt in [`doc
 
 ### 10.3 Weitere Doku
 
-`CLAUDE.md`, `AGENTS.md`, [`docs/plan.md`](../plan.md), [`docs/fehler.md`](../fehler.md), [`docs/schulden.md`](../schulden.md), [`docs/regeln.md`](../regeln.md), [`docs/design.md`](../design.md), [`docs/nebenwirkungen.md`](../nebenwirkungen.md), [`docs/glossar.md`](../glossar.md), [`docs/lernbuch.md`](../lernbuch.md), [`docs/previews.md`](../previews.md), [`docs/fakten.md`](../fakten.md); intern: [`auftraege/ausbau-auftrag.md`](auftraege/ausbau-auftrag.md) (Albans Auftrag im Wortlaut), [`suite.md`](suite.md), [`firmenname.md`](firmenname.md).
+`CLAUDE.md`, `AGENTS.md`, [`docs/plan.md`](../plan.md), [`docs/fehler.md`](../fehler.md), [`docs/schulden.md`](../schulden.md), [`docs/regeln.md`](../regeln.md), [`docs/design.md`](../design.md), [`docs/nebenwirkungen.md`](../nebenwirkungen.md), [`docs/glossar.md`](../glossar.md), [`docs/lernbuch.md`](../lernbuch.md), [`docs/previews.md`](../previews.md), [`docs/fakten.md`](../fakten.md); intern: [`auftraege/ausbau-auftrag.md`](auftraege/ausbau-auftrag.md) (Albans Auftrag im Wortlaut), [`auftraege/wuensche-2026-11.md`](auftraege/wuensche-2026-11.md) (Albans Wünsche W1 bis W18 im Wortlaut), [`auftraege/suite-bauregeln-2026-11-24.md`](auftraege/suite-bauregeln-2026-11-24.md) (Bauregeln R-1 bis R-12 der Suite, Kopie vom Commit `0b0aa28`), [`suite.md`](suite.md), [`firmenname.md`](firmenname.md). Repo der Suite: `BanioX/business-suite`, darin `docs/randen.md` (massgebend für die Bauregeln) und `docs/entscheide.md` (S-01 bis S-05).
+
+---
+
+## 11. Onestrand und die Suite
+
+Zu W17 und W18, entschieden in [ADR-0035](../adr/0035-plattformfaehig-bauen-fuer-die-suite.md). Massgebend für die Bauregeln ist `docs/randen.md` im Repo der Suite; Randen hält eine Kopie vom 24.11.2026 in [`auftraege/suite-bauregeln-2026-11-24.md`](auftraege/suite-bauregeln-2026-11-24.md).
+
+### 11.1 Was gilt
+
+- **Onestrand** ist die Firma und die Dachmarke (Alban, 24.11.2026), mit der Website onestrand.ch. Die Firma spricht nur dort, wo jemand nach ihr fragt (ADR-0020); in der App führt das Produkt.
+- **Die Suite** ist eine Plattform für viele Branchen, geplant im eigenen Repo `BanioX/business-suite`: weitere Branchen wie Facility (Reinigung, Putzplan, Objekte) und Hotels (Housekeeping), je mit eigenen Modulen. Das ersetzt die Idee aus W17, die Plattform im Randen-Repo aufzuteilen (K-58).
+- **Randen bleibt die Ausgabe für die Gastronomie.** Ihr Name ist offen (Alban: «werde den Namen sicher anpassen», E-27); bis dahin heisst sie Randen.
+- **Randen geht vor.** Kein Schritt der Suite hält AP-0, AP-13 oder den ersten Pilot auf. Randen baut weiter in der Reihenfolge aus Abschnitt 5.
+- **Die Suite schreibt nie in Randen,** und die Randen-Session schreibt nie in die Suite. Bitten gehen in beide Richtungen über Alban.
+- **Eine Quelle je Stück.** Was Randen plattformfähig baut, übernimmt die Suite einmal und ist danach die Quelle; Randen bekommt es als gestempelte Kopie zurück. Nie zwei Fassungen.
+- **Herkunft ist heilig** (K-61). Datenbank `randen`, Präfix `randen:`, Sicherungsformat `randen-backup`, Cloudflare-Projekt `randen` und die Adresse werden nie umbenannt, auch wenn die Marke ändert. Beim Umzug des Codes ändert sich keine Adresse (ADR-0020, Abschnitt 5).
+- **Rettich bleibt getrennt:** Haushalt, eigenes öffentliches Repo, keine Ausgabe der Suite. Von Randen und der Suite fliesst nichts ins öffentliche Rettich-Repo (CLAUDE.md, Arbeitsweise 7).
+- **Nicht hier:** Welche Ausgaben die Suite hat (S-01), ihre Adressen unter onestrand.ch (S-04) und ihre Namen (S-05) bestätigt Alban in der Sitzung der Suite (Abschnitt 8.5).
+
+### 11.2 Allgemeine Teile und Teile der Gastronomie
+
+| Paket | Baustein (R-1) | Allgemein, in `platform/` | Bleibt in Randen | Regeln |
+| --- | --- | --- | --- | --- |
+| AP-1 | `features` | Mechanik des Registers: Funktion, Abhängigkeiten, Umfang, Optionen, `stage`, `availability`, Gerätemodus | Einträge in `domain/feature-catalog.ts`, Texte, Betriebsarten | R-1, R-2, R-3, R-5, R-7, R-12 |
+| AP-2 | `access`, `team` | Rollenprofile, Stufen, heikle Rechte, Weitergabe, Regel des Arbeitsplatzes, Filter und Grenze für Handys, Schlüssel des Betriebs, Einladung, Personen, Wechsel zwischen Betrieben | Vorlagen der Küche, Datenklassen der Tabellen von Randen, Einträge der Leiste | R-1, R-2, R-4, R-5, R-7, R-12 |
+| AP-3 | `time` | Zeit-Ledger, Stempeluhr, Monatsblatt, Plausibilität, neutraler Verweis je Buchung | L-GAV, GAV Bäckerei und Fleisch | R-1, R-2, R-5, R-7, R-8, R-9, R-12 |
+| AP-4 | `team` oder `time` | Plan, Schichtvorlagen, Prüfung gegen das Arbeitsgesetz | Posten der Küche, geteilter Dienst nach L-GAV | R-1, R-2, R-5, R-9, R-12 |
+| AP-5 | `absences` | Abwesenheiten, Saldi, Feiertage je Kanton | Saldi nach L-GAV | R-1, R-2, R-5, R-7, R-8, R-9, R-12 |
+| AP-6 | `payroll` | Monatsabschluss, Lohn-Export | Zuschläge nach L-GAV, Trinkgeld-Topf | R-1, R-2, R-5, R-8, R-9, R-12 |
+| AP-7 | `checks` (Annahme) | Checklisten, Übergabe, Schulungsnachweise | Vorlagen der Küche, Messarten der Selbstkontrolle | R-1, R-2, R-5, R-12 |
+| AP-8 | `reminders`, `calendar` | Kalenderdatei, Zahl am App-Symbol | Termine der Küche | R-1, R-2, R-5, R-12 |
+| AP-15 | `documents` | Dokument-Ansicht, Stile, PDF-Kit mit Thema als Parameter | Thema Rotwein, Traube, Kork; Berichte der Küche | R-1, R-2, R-5, R-11, R-12 |
+| AP-16 | `books` | Kassenbuch, Tagesabschluss, Tagesumsatz, Belege mit Blob, Monatspaket, MWST-Sätze mit Gültigkeit | Fahrerkasse, Plattform als Zahlart, Pauschale für Imbisse, Wareneingang über den Port ins Lager-Ledger | R-1, R-2, R-5, R-6, R-7, R-8, R-9, R-12 |
+| AP-17 | `calendar` (Annahme) | Betriebskalender, Saison, Ende des Geschäftstags | Betriebsarten, Selbstkontrolle je Art, Standplätze, Bewilligungen | R-1, R-2, R-5, R-9, R-12 |
+| AP-19 | `pairing` | Protokoll, Schlüssel und Kennung der Kopplung, Profil mit Ablauf, Sperren, Port für den Transport, Vermittler als eigenes Code-Projekt | Bon-Befehle, Liste der erlaubten Befehle | R-1, R-2, R-4, R-5, R-7, R-10, R-12 |
+
+Den Ledger-Helfer (R-8) legt das erste Paket an, das ihn braucht, in `platform/ledger/`; das Lager-Ledger (`application/stock-ledger.ts`) bleibt in Randen. Nur Gastronomie, ohne Ernte: AP-0, AP-9, AP-10, AP-11, AP-12, AP-13, AP-14, AP-18. Sie nutzen die Plattform, wo sie sie brauchen: AP-10 die Umsatzquelle (R-6), AP-13 den Ledger-Helfer (R-8) und das Ende des Geschäftstags als neutrale Option (R-9), wenn das AP-13 nicht aufhält.
+
+### 11.3 Die Bauregeln in Kürze
+
+| Nr. | Kurz |
+| --- | --- |
+| R-1 | Eigener Ordner je Baustein: `packages/core/src/platform/<baustein>/` mit `model.ts`, `contract.ts`, `use-cases.ts`, `rules.ts`, Tests in `packages/core/test/platform/`; `apps/web/src/platform/<baustein>/` mit Seiten und `messages.ts`. Teile der Gastronomie bleiben in `domain/` und `modules/` |
+| R-2 | Importgrenze per ESLint und Test: `platform/` importiert nur `ids`, `money`, `currency`, `dates`, `format`, `model/primitives`, `contract/operation`, `contract/events`, `application/command`, `ports` und andere `platform/`-Ordner |
+| R-3 | Register getrennt in Mechanik (`platform/features/`) und Einträge der Gastronomie; Gruppen, Vorschläge und Rollen nur als Kennungen, Texte nur in `messages.ts` |
+| R-4 | Rechte nach W16: Stufen je Funktion und heikle Rechte, Profile als Zeilen je Betrieb, nur «Inhaber:in» fest; jede neue Operation trägt `access`; derselbe Filter beim Senden an fremde Geräte |
+| R-5 | Neutrale Namen in Kennungen, Tabellen, Ereignissen und Texten der Plattform: Betrieb, Team, Arbeitsplatz; nie Küche, Koch, Gast, Gericht, Pass, HACCP; der App-Name als Platzhalter |
+| R-6 | Querbuchungen über Ports: Tagesumsatz in eigener Tabelle, gelesen über eine Umsatzquelle; Wareneingang aus einem Beleg über einen Port, den Randen mit dem Lager-Ledger umsetzt |
+| R-7 | Speicher neutral und nie umbenannt: neue Tabellen an einer Stelle mit Schema, Indizes und Kennzeichen; neue Speicherschlüssel nur über eine Hilfsfunktion mit Präfix; `randen:*` bleibt; Dateien als Blob in eigener Tabelle |
+| R-8 | Ein Ledger-Helfer «nur anfügen» für Zeit, Bons und Kassenbuch mit Prüfkette über einen Port; Minuten und Rappen als Ganzzahl; Zeitbuchung mit optionalem neutralem Verweis |
+| R-9 | Regelwerke als Daten mit Quelle: Arbeitsgesetz, Feiertage je Kanton, MWST-Sätze mit Gültigkeit neutral; L-GAV, GAV Bäckerei und Fleisch, Grenzwerte der Selbstkontrolle in Randen; Ende des Geschäftstags als Option |
+| R-10 | Kopplung: Protokoll und Profil mit Ablauf in `platform/pairing/` mit einem Port für den Transport; erlaubte Befehle gibt Randen hinein; Vermittler als eigenes Projekt ohne «randen» in Pfaden und Nachrichten |
+| R-11 | Dokumente: Ansicht und Stile mit Thema als Parameter, Name aus der App; Plattform-Seiten nutzen Farben nur über semantische Tokens |
+| R-12 | Tests der Plattform-Ordner auf dem Speicher im Arbeitsspeicher mit schlankem Seed (Betrieb, zwei Personen); je ein Test für die Importgrenze und für Plattform-Texte ohne «Randen» und ohne Wörter der Gastronomie |
+
+### 11.4 Ernte und gestempelte Kopie
+
+- **Ernte:** Ist ein allgemeines Paket in Randen fertig, übernimmt die Suite es einmal, mit dem Stempel des Randen-Commits (Ernte per `git diff` ab dem Stempel). Danach ist die Suite die Quelle dieses Teils.
+- **Gestempelte Kopie:** Randen bekommt den Teil zurück, unter `vendor/onestrand/<paket>/` als Paket des Workspace mit dem Namen aus der Suite, mit `STEMPEL.json` (Quelle, Commit, Prüfsumme je Datei) und einem Vermerk im Kopf jeder Datei. In einem PR zeigen die Importe auf das Paket, und der Ordner `platform/<baustein>/` fällt weg; Tabellen, Schlüssel, Ereignisse und Kennungen bleiben. Randen ändert die Kopie nie von Hand, ein Test der Prüfsummen bricht sonst; braucht Randen eine Änderung, bittet die Session über Alban darum (ADR-0035, Punkt 7).
+- **Sicherheit bei jedem Schritt:** eingefrorene Sicherungen kommen zurück, E2E in vier Ansichten (iPhone, iPad hochkant, iPad quer, Web), Vorschaubilder vorher und nachher.
+
+| Schritt | Wann | Was |
+| --- | --- | --- |
+| R0 | jetzt | Die Suite liest nur |
+| R1 | nach Welle 0 der Suite | `vendor/onestrand/core` als gestempelte Kopie; die fünf aus Rettich kopierten Kerndateien (`ids`, `money`, `currency`, `dates`, `format`) zeigen darauf, ohne Datenänderung |
+| R2 | an Stelle von AP-1 oder direkt danach | Mechanik des Registers aus `@onestrand/features`, Umzug der Funktionen mit Test. Entschieden in ADR-0035: AP-1 baut die Mechanik selbst, ausser sie liegt beim Start schon als gestempelte Kopie bereit |
+| R3 | je Paket nach seiner Fertigstellung in Randen | Ernte mit Stempel; danach ist die Suite die Quelle |
+| R4 | nach dem ersten Pilot der Gastronomie | UI-Kit und Rahmen aus der Plattform; Rotwein, Traube und Kork als Thema |
+| R5 | auf Albans Wort, nach einem stabilen Pilot (E-34) | Code mit Geschichte zieht ins Repo der Suite; das Cloudflare-Projekt `randen` baut danach von dort; die Adresse ändert sich nicht. Vorher ein Probelauf unter einer Vorschau-Adresse: alte Datenbank öffnen, Sicherungen jeder Version zurückholen; die Datenbank-Version der Suite liegt über der höchsten ausgelieferten Version von Randen |
+
+### 11.5 Was jede Session tut
+
+1. Bei einem allgemeinen Paket die Regeln unter «Suite» lesen und die allgemeinen Teile in `platform/` bauen, mit Tests nach R-12.
+2. Hält eine Regel AP-0 oder AP-13 auf, geht das Paket vor; die Abweichung steht als Schuld in `docs/schulden.md` und im Bericht.
+3. Nach einem fertigen allgemeinen Paket den Commit für die Ernte im Bericht an Alban nennen und in 9.1 eintragen.
+4. Kommt eine gestempelte Kopie aus der Suite (R1, R2, R4), übernimmt sie die Session in einem eigenen PR mit Migration, eingefrorenen Sicherungen und Vorschaubildern.
+5. Die zwei Befunde der Suite: Sicherung aus einer neueren Version in AP-0 (K-62); ADR-0032 ist seit `e0f0907` da.
+
+### 11.6 Offen
+
+- Ausgaben, Adressen und Namen der Suite: S-01, S-04, S-05 in der Sitzung der Suite; für Randen E-19, E-27, E-31.
+- Marke «Onestrand»: E-30.
+- Lizenz und Modell für Randen und die Suite zusammen: E-22.
+- Dringende Korrektur an einem geernteten Teil: Vorschlag, dass Randen korrigiert, den Commit nennt und die Suite die Korrektur als Nachernte übernimmt; das bricht den Test der Prüfsummen und braucht darum die Zustimmung der Suite. Bis die Suite und Randen sich über Alban einig sind, umgeht Randen den Fehler in eigenem Code ausserhalb von `vendor/` und trägt eine Schuld ein (ADR-0035, Offen).
+- Umzug des Codes (R5): E-34.
+- Namen der Pakete (`@onestrand/*` ist ein Arbeitsname der Suite) und die Zeitpunkte von R1, R2 und der Ernte: abgestimmt über Alban.
 
 [ADR-0003]: ../adr/0003-three-layers-local-first.md
 [ADR-0004]: ../adr/0004-money-units-and-prices.md
@@ -1234,3 +1546,6 @@ Aus Rettich übernommen oder als Vorlage (Nummern von Rettich, geführt in [`doc
 [ADR-0030]: ../adr/0030-daten-der-mitarbeitenden.md
 [ADR-0031]: ../adr/0031-betriebsarten-saison-und-standplaetze.md
 [ADR-0032]: ../adr/0032-erkennung-auf-dem-geraet.md
+[ADR-0033]: ../adr/0033-vermittler-fuer-die-kopplung.md
+[ADR-0034]: ../adr/0034-rollenprofile-stufen-und-arbeitsplatz.md
+[ADR-0035]: ../adr/0035-plattformfaehig-bauen-fuer-die-suite.md
