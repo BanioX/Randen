@@ -10,6 +10,9 @@
     // Unknown paths serve index.html, so the router handles /stock and the like.
     "not_found_handling": "single-page-application",
   },
+  // The address of the company (Alban, 29.11.2026): Cloudflare attaches it to this Worker on
+  // deploy, because the zone onestrand.ch lies in the same account. workers.dev stays reachable.
+  "routes": [{ "pattern": "randen.onestrand.ch", "custom_domain": true }],
   "workers_dev": true,
   "preview_urls": true,
   // Required for Worker Previews; empty because the app has no bindings, variables or secrets.

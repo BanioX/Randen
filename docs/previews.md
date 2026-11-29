@@ -26,6 +26,8 @@ Damit du jeden Stand am Handy und am Tablet anschauen kannst: `main` läuft unte
 
 Danach gibt es `https://randen.<dein-name>.workers.dev` (Production) und pro anderem Branch eine eigene Vorschau-Adresse. Die feste Adresse hängt am Projektnamen, nicht am Branch.
 
+**Adresse der Firma** (Alban, 29.11.2026): Production läuft zusätzlich unter `https://randen.onestrand.ch`. Die Adresse steht in `wrangler.jsonc` unter `routes` als «Custom Domain»; Cloudflare legt beim Deploy aus `main` den DNS-Eintrag und das Zertifikat selbst an, weil die Zone `onestrand.ch` im selben Konto liegt. Die Adresse unter `workers.dev` bleibt erreichbar. Für den Browser sind es zwei Apps mit je eigenem Speicher: Wer Randen unter der alten Adresse installiert hat, sichert dort und holt die Sicherung unter der neuen Adresse zurück (Abschnitt unten).
+
 **Namen bleiben:** Die Projektnamen `randen` und `fridgeai` (Rettich) und der Name des Kontos werden nie umbenannt, denn sie bilden die Adresse: Eine neue Adresse ist für den Browser eine andere App mit leerem Speicher, und die Daten blieben auf jedem Gerät an der alten Adresse liegen (ADR-0020).
 
 **Eine Version überall** (Alban, 17.11.2026): Jeder grüne Push geht auf den Arbeits-Branch und auf `main`, Cloudflare baut die feste Adresse aus `main`. GitHub, die feste Adresse und die installierte App zeigen damit denselben Stand. Die Adresse bleibt beim Wechsel des Branches gleich, das Symbol auf dem Home-Bildschirm passt weiter.
