@@ -1,5 +1,6 @@
 import type { To } from 'react-router';
-import { businessNavItem, navGroups, tabItems } from './nav';
+import { defaultTargets, navGroups } from './nav';
+import { paths } from './paths';
 
 /**
  * How a navigation moves, iOS style (after Rettich ADR-0088): deeper pages push in, the main
@@ -24,14 +25,14 @@ export function takeSwipeArrival(): boolean {
 }
 
 /**
- * The main areas: the tabs on the iPhone and every entry of the side navigation on the iPad and
- * the web. Moving between them cross-fades; `/` is the cockpit.
+ * The main areas: the five targets, every area of «Mehr» and the settings behind the gear
+ * (ADR-0036). Moving between them cross-fades; `/` is «Heute».
  */
 const TAB_ROOTS: readonly string[] = [
   ...new Set([
-    ...tabItems.map((item) => item.to),
+    ...defaultTargets.map((item) => item.to),
     ...navGroups.flatMap((group) => group.items.map((item) => item.to)),
-    businessNavItem.to,
+    paths.settings(),
   ]),
 ];
 

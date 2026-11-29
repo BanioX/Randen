@@ -5,7 +5,10 @@ import { TeamPage } from './TeamPage';
 
 describe('Team (ADR-0015, function «team»)', () => {
   it('lists the people by role and marks the one who works now', async () => {
-    const { t } = await renderApp(<TeamPage />, { route: '/more/team', path: '/more/team' });
+    const { t } = await renderApp(<TeamPage />, {
+      route: '/settings/team',
+      path: '/settings/team',
+    });
     expect(await screen.findByRole('heading', { level: 1, name: 'Team' })).toBeTruthy();
     await screen.findByRole('heading', { level: 2, name: 'Küchenchef:in' });
     expect(screen.getByText('Testperson')).toBeTruthy();
@@ -15,7 +18,10 @@ describe('Team (ADR-0015, function «team»)', () => {
   });
 
   it('adds a person in a sheet, under her or his role, and stores the row', async () => {
-    const { user, t } = await renderApp(<TeamPage />, { route: '/more/team', path: '/more/team' });
+    const { user, t } = await renderApp(<TeamPage />, {
+      route: '/settings/team',
+      path: '/settings/team',
+    });
     await user.click(await screen.findByRole('button', { name: 'Person erfassen' }));
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Anna Muster');
     await user.selectOptions(screen.getByRole('combobox', { name: 'Rolle' }), 'cook');
@@ -29,7 +35,10 @@ describe('Team (ADR-0015, function «team»)', () => {
   });
 
   it('refuses a second person with the same name, whatever the case', async () => {
-    const { user } = await renderApp(<TeamPage />, { route: '/more/team', path: '/more/team' });
+    const { user } = await renderApp(<TeamPage />, {
+      route: '/settings/team',
+      path: '/settings/team',
+    });
     await user.click(await screen.findByRole('button', { name: 'Person erfassen' }));
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'testPERSON');
     await user.click(screen.getByRole('button', { name: 'Sichern' }));
@@ -37,7 +46,10 @@ describe('Team (ADR-0015, function «team»)', () => {
   });
 
   it('makes a person the one who works now, and says so', async () => {
-    const { user } = await renderApp(<TeamPage />, { route: '/more/team', path: '/more/team' });
+    const { user } = await renderApp(<TeamPage />, {
+      route: '/settings/team',
+      path: '/settings/team',
+    });
     await user.click(await screen.findByRole('button', { name: 'Person erfassen' }));
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Ben Probe');
     await user.selectOptions(screen.getByRole('combobox', { name: 'Rolle' }), 'service');
@@ -56,7 +68,10 @@ describe('Team (ADR-0015, function «team»)', () => {
   });
 
   it('keeps the person who works now, and the last active person, from being removed', async () => {
-    const { user } = await renderApp(<TeamPage />, { route: '/more/team', path: '/more/team' });
+    const { user } = await renderApp(<TeamPage />, {
+      route: '/settings/team',
+      path: '/settings/team',
+    });
     await user.click(await screen.findByRole('button', { name: /Testperson/ }));
     expect(
       await screen.findByText('Die Person, die gerade arbeitet, lässt sich nicht entfernen.'),
@@ -65,7 +80,10 @@ describe('Team (ADR-0015, function «team»)', () => {
   });
 
   it('removes a person after a confirmation, and the bookings keep the name', async () => {
-    const { user, t } = await renderApp(<TeamPage />, { route: '/more/team', path: '/more/team' });
+    const { user, t } = await renderApp(<TeamPage />, {
+      route: '/settings/team',
+      path: '/settings/team',
+    });
     await user.click(await screen.findByRole('button', { name: 'Person erfassen' }));
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Carla Kurz');
     await user.click(screen.getByRole('button', { name: 'Sichern' }));

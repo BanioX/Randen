@@ -83,16 +83,19 @@ export const paths = {
   hygieneTasks: () => '/haccp/tasks',
   haccpReport: () => '/haccp/report',
 
-  // Betrieb
+  /** «Mehr»: every area that is not one of the five targets (ADR-0036). */
   more: () => '/more',
-  business: () => '/more/business',
-  team: () => '/more/team',
+
+  // Einstellungen (the gear at the top right, ADR-0036)
+  settings: () => '/settings',
+  business: () => '/settings/business',
+  team: () => '/settings/team',
   /** «Funktionen»: the essentials and the extras of ADR-0014. */
-  features: () => '/more/features',
+  features: () => '/settings/features',
   /** «Randen einrichten»: kind of business, goods, team, name, functions (ADR-0015). */
   setup: () => '/setup',
-  data: () => '/more/data',
-  demo: () => '/more/demo',
-  about: () => '/more/about',
+  data: () => '/settings/data',
+  demo: () => '/settings/demo',
+  about: () => '/settings/about',
   styleguide: () => '/styleguide',
 } as const;

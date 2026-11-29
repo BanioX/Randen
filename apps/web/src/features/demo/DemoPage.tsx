@@ -110,7 +110,7 @@ export function DemoPage({ onCleared = startOver }: DemoPageProps) {
   if (state === 'clearing') {
     return (
       <>
-        <PageHeader title={t.title} back={{ to: paths.more(), label: t.back }} />
+        <PageHeader title={t.title} back={{ to: paths.settings(), label: t.back }} />
         <p role="status" className="text-ink-muted">
           {t.removing}
         </p>
@@ -125,7 +125,7 @@ export function DemoPage({ onCleared = startOver }: DemoPageProps) {
   const header = (
     <PageHeader
       title={t.title}
-      back={{ to: paths.more(), label: t.back }}
+      back={{ to: paths.settings(), label: t.back }}
       subtitle={
         status === undefined
           ? undefined
@@ -148,7 +148,7 @@ export function DemoPage({ onCleared = startOver }: DemoPageProps) {
           </Button>
         ) : status.demo ? (
           <ButtonLink to={paths.cockpit()} icon={LayoutDashboard}>
-            {t.toCockpit}
+            {t.toToday}
           </ButtonLink>
         ) : undefined
       }

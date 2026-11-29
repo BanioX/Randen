@@ -12,14 +12,17 @@ describe('transitionKind', () => {
     expect(transitionKind('/', '/stock')).toBe('tab');
     expect(transitionKind('/stock', '/more')).toBe('tab');
     expect(transitionKind('/more/', '/')).toBe('tab');
+    // An area of «Mehr» and the settings behind the gear are main areas too (ADR-0036).
+    expect(transitionKind('/more', '/numbers')).toBe('tab');
+    expect(transitionKind('/stock', '/settings')).toBe('tab');
   });
 
   it('pushes a deeper page in and goes back to a parent', () => {
     expect(transitionKind('/stock', '/stock/articles/abc')).toBe('forward');
     expect(transitionKind('/', '/stock/receive')).toBe('forward');
-    expect(transitionKind('/more', '/more/features')).toBe('forward');
+    expect(transitionKind('/settings', '/settings/features')).toBe('forward');
     expect(transitionKind('/stock/articles/abc', '/stock')).toBe('back');
-    expect(transitionKind('/more/features', '/more')).toBe('back');
+    expect(transitionKind('/settings/features', '/settings')).toBe('back');
     expect(transitionKind('/stock/receive', '/')).toBe('back');
   });
 

@@ -9,7 +9,7 @@ describe('routes of the demo business', () => {
   it('has its page at the address of the app and loads it lazily', async () => {
     const match = matchRoutes([{ path: '/', children: demoRoutes }], paths.demo());
     const route: RouteObject | undefined = match?.at(-1)?.route;
-    expect(route?.path).toBe('more/demo');
+    expect(route?.path).toBe('settings/demo');
     const loaded = await (route?.lazy as () => Promise<{ Component?: unknown }>)();
     expect(typeof loaded.Component).toBe('function');
   });

@@ -1,11 +1,11 @@
-import { expect, NAV_LABEL, test, VIEWPORTS, visit } from './test';
+import { AREAS_OF_MORE, expect, NAV_LABEL, TARGETS, test, VIEWPORTS, visit } from './test';
 
 const title = { level: 1 } as const;
 
 test.describe('in the browser on a desk (1280 px)', () => {
   test.use({ viewport: VIEWPORTS.desktop });
 
-  test('opens on an empty device and shows the cockpit', async ({ page, errors }) => {
+  test('opens on an empty device and shows «Heute»', async ({ page, errors }) => {
     const response = await page.goto('/');
     expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle('Randen');
@@ -16,19 +16,22 @@ test.describe('in the browser on a desk (1280 px)', () => {
     await expect(sidebar.getByText('Mein Betrieb')).toBeVisible();
     const here = sidebar.locator('a[aria-current="page"]');
     await expect(here).toHaveAttribute('href', '/');
-    await expect(here).toHaveText('Cockpit');
+    await expect(here).toHaveText('Heute');
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'de-CH');
     await expect(page.locator('head link[rel="manifest"]')).toHaveCount(1);
     errors.expectNone();
   });
 
-  test('every entry of the sidebar leads to a page with a title', async ({ page, errors }) => {
+  test('each of the five entries of the sidebar leads to a page with a title', async ({
+    page,
+    errors,
+  }) => {
     await visit(page, '/');
     const sidebar = page.getByRole('navigation', { name: NAV_LABEL });
     const links = sidebar.getByRole('link');
+    await expect(links).toHaveText([...TARGETS]);
     const count = await links.count();
-    expect(count).toBeGreaterThanOrEqual(10);
 
     for (let index = 0; index < count; index += 1) {
       const link = links.nth(index);
@@ -53,7 +56,7 @@ test.describe('on the phone (390 px)', () => {
     await visit(page, '/');
     const tabs = page.getByRole('navigation', { name: NAV_LABEL }).getByRole('link');
     await expect(tabs).toHaveCount(5);
-    await expect(tabs).toHaveText(['Cockpit', 'Lager', 'Erfassen', 'Rezepte', 'Mehr']);
+    await expect(tabs).toHaveText([...TARGETS]);
 
     // From the last tab back to the first, so the first tap already changes the page.
     for (const index of [4, 3, 2, 1, 0]) {
@@ -68,6 +71,34 @@ test.describe('on the phone (390 px)', () => {
     errors.expectNone();
   });
 });
+
+// Every area that had an entry of its own in the side navigation is two taps away (ADR-0036).
+for (const [device, viewport] of [
+  ['phone', VIEWPORTS.phone],
+  ['desktop', VIEWPORTS.desktop],
+] as const) {
+  test(`every former area of the sidebar is reached from «Mehr» (${device})`, async ({
+    page,
+    errors,
+  }) => {
+    await page.setViewportSize(viewport);
+    await visit(page, '/');
+    const navigation = page.locator(`nav[aria-label="${NAV_LABEL}"]:visible`);
+    const more = navigation.getByRole('link', { name: 'Mehr', exact: true });
+    for (const area of AREAS_OF_MORE) {
+      await more.click();
+      await expect(page.getByRole('heading', { level: 1, name: 'Mehr' })).toBeVisible();
+      await page.locator(`main a[href="${area}"]`).click();
+      await expect(page, area).toHaveURL(area);
+      const heading = page.getByRole('heading', title);
+      await expect(heading, area).toBeVisible();
+      await expect(heading, area).not.toHaveText(/Das hat nicht geklappt|Nicht gefunden|^Mehr$/);
+      // The area counts to «Mehr»: that target stays marked.
+      await expect(more, area).toHaveAttribute('aria-current', 'page');
+    }
+    errors.expectNone();
+  });
+}
 
 test('works without a network after the first load', async ({ page, context, errors }) => {
   await visit(page, '/');
@@ -89,6 +120,7 @@ test('works without a network after the first load', async ({ page, context, err
   await expect(page.getByRole('heading', title)).toBeVisible();
   await visit(page, '/styleguide');
   await visit(page, '/more');
+  await visit(page, '/settings');
   expect(await page.evaluate(() => navigator.onLine)).toBe(false);
   errors.expectNone();
 });

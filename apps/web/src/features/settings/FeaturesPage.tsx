@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { errorText, useBusiness, useCommand } from '../../app/hooks';
 import { needsSetup, useModules } from '../../app/modules';
 import { paths } from '../../app/paths';
-import { useDetailed, writeDetailed } from '../../app/view';
 import { Card } from '../../ui/Card';
 import { GroupedList, ListRow } from '../../ui/GroupedList';
 import { Notice } from '../../ui/Notice';
@@ -17,15 +16,14 @@ import { settingsMessages } from './messages';
 const t = settingsMessages.features;
 
 /**
- * «Betrieb › Funktionen» (ADR-0015): the kind of business with the way to set it up again, what
- * is always there, a switch per function of the business, and the view of this device
- * (ADR-0014). A switch takes effect at once, like the iOS settings; hidden functions keep their
- * data.
+ * «Einstellungen › Funktionen» (ADR-0015): the kind of business with the way to set it up again,
+ * what is always there and a switch per function of the business. A switch takes effect at once,
+ * like the iOS settings; hidden functions keep their data. The view of this device («Erweitert»,
+ * ADR-0014) lives on the settings page itself (ADR-0036).
  */
 export function FeaturesPage() {
   const business = useBusiness();
   const modules = useModules();
-  const detailed = useDetailed();
   const run = useCommand();
   const toast = useToast();
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +42,7 @@ export function FeaturesPage() {
     <div className="max-w-2xl space-y-8">
       <PageHeader
         title={t.title}
-        back={{ to: paths.more(), label: settingsMessages.more.title }}
+        back={{ to: paths.settings(), label: settingsMessages.settings.title }}
         subtitle={t.intro}
       />
 
@@ -87,17 +85,6 @@ export function FeaturesPage() {
             </li>
           ))}
         </GroupedList>
-      </Section>
-
-      <Section title={t.deviceTitle} titleStyle="group">
-        <Card>
-          <Switch
-            label={t.switchLabel}
-            description={t.switchHint}
-            checked={detailed}
-            onChange={writeDetailed}
-          />
-        </Card>
       </Section>
     </div>
   );

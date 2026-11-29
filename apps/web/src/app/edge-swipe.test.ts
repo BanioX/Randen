@@ -30,6 +30,7 @@ describe('edge swipe back', () => {
     expect(historyIndex({ idx: 3, key: 'a' })).toBe(3);
     expect(historyIndex(null)).toBe(0);
     expect(isTabRoot('/more/')).toBe(true);
-    expect(isTabRoot('/more/reports')).toBe(false);
+    expect(isTabRoot('/settings')).toBe(true);
+    expect(isTabRoot('/settings/features')).toBe(false);
   });
 });

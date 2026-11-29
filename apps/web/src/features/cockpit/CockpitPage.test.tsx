@@ -98,7 +98,7 @@ function base(t: TestContext) {
 describe('CockpitPage', () => {
   it('shows the day first, then the key figures, what to use up and the dishes', async () => {
     const { kitchen } = await open();
-    expect(await screen.findByRole('heading', { level: 1, name: 'Cockpit' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Heute' })).toBeTruthy();
     expect(screen.getByText('Samstag, 14. November 2026')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Wareneingang' }).getAttribute('href')).toBe(
       '/stock/receive',
@@ -448,7 +448,7 @@ describe('CockpitPage, an empty business', () => {
       await screen.findByRole('heading', { level: 2, name: 'Demo-Betrieb laden' }),
     ).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Demo-Betrieb laden' }).getAttribute('href')).toBe(
-      '/more/demo',
+      '/settings/demo',
     );
     const steps = screen.getByRole('list', { name: 'Erste Schritte' });
     expect(within(steps).getAllByRole('link')).toHaveLength(6);

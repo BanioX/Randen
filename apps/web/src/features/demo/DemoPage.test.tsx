@@ -21,7 +21,7 @@ async function renderEmpty(options: { route?: string; onCleared?: () => void } =
   const router = createMemoryRouter(
     [
       {
-        path: '/more/demo',
+        path: '/settings/demo',
         element: (
           <ToastProvider>
             <DemoPage
@@ -30,10 +30,10 @@ async function renderEmpty(options: { route?: string; onCleared?: () => void } =
           </ToastProvider>
         ),
       },
-      { path: '/', element: <h1>Cockpit</h1> },
+      { path: '/', element: <h1>Heute</h1> },
       { path: '*', element: <h1>Andere Seite</h1> },
     ],
-    { initialEntries: [options.route ?? '/more/demo'] },
+    { initialEntries: [options.route ?? '/settings/demo'] },
   );
   render(
     <AppDataProvider db={db} clock={context.clock} ids={context.ids}>
@@ -58,7 +58,7 @@ describe('DemoPage', () => {
     expect(screen.getByText('11 Gerichte und 5 Komponenten mit Kalkulation')).toBeTruthy();
     expect(screen.getByText(t.promise.market(3))).toBeTruthy();
     expect(screen.getByText(t.promise.lunch(2, 15))).toBeTruthy();
-    expect(screen.getByRole('link', { name: t.back }).getAttribute('href')).toBe(paths.more());
+    expect(screen.getByRole('link', { name: t.back }).getAttribute('href')).toBe(paths.settings());
 
     await user.click(screen.getByRole('button', { name: t.load }));
     expect(screen.getByRole('progressbar', { name: t.progressLabel })).toBeTruthy();
@@ -69,7 +69,7 @@ describe('DemoPage', () => {
     expect(await screen.findByText(t.loaded(50, 11, 8), {}, { timeout: 60_000 })).toBeTruthy();
     expect(await screen.findByText(t.subtitle.demo('Testküche'))).toBeTruthy();
     expect(screen.queryByRole('progressbar')).toBeNull();
-    expect(screen.getByRole('link', { name: t.toCockpit }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: t.toToday }).getAttribute('href')).toBe(
       paths.cockpit(),
     );
     expect(screen.getByRole('link', { name: /^Rezepte/ }).getAttribute('href')).toBe(
@@ -118,17 +118,17 @@ describe('DemoPage', () => {
     expect(await context.storage.articles.ofBusiness(context.businessId)).toEqual([]);
   }, 90_000);
 
-  it('loads at once with ?load=1 and then opens the cockpit', async () => {
-    const { context, router } = await renderEmpty({ route: '/more/demo?load=1' });
+  it('loads at once with ?load=1 and then opens «Heute»', async () => {
+    const { context, router } = await renderEmpty({ route: '/settings/demo?load=1' });
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Cockpit' }, { timeout: 60_000 }),
+      await screen.findByRole('heading', { level: 1, name: 'Heute' }, { timeout: 60_000 }),
     ).toBeTruthy();
     expect(router.state.location.pathname).toBe(paths.cockpit());
     expect((await context.storage.businesses.get(context.businessId))?.demo).toBe(true);
   }, 90_000);
 
   it('leaves a business with its own data alone and points to the backup', async () => {
-    const { t: context } = await renderApp(<DemoPage />, { route: '/more/demo' });
+    const { t: context } = await renderApp(<DemoPage />, { route: '/settings/demo' });
     expect(await screen.findByText(t.ownTitle)).toBeTruthy();
     expect(screen.getByText(t.ownText)).toBeTruthy();
     expect(screen.getByRole('link', { name: t.toData }).getAttribute('href')).toBe(paths.data());

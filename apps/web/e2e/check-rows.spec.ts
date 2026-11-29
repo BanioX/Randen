@@ -8,7 +8,7 @@ test.describe('rows with a box to tick (390 px)', () => {
   }) => {
     // Alban, 23.11.2026: the boxes sat on the left edge of the group and could not be tapped on
     // the iPhone, where a touch at the edge of the screen belongs to the back swipe of iOS.
-    await visit(page, '/more/demo?load=1');
+    await visit(page, '/settings/demo?load=1');
     await expect(page.getByText(/Demo-Betrieb geladen/).first()).toBeVisible({
       timeout: 15_000,
     });

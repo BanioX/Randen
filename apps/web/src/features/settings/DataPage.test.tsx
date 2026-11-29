@@ -61,7 +61,7 @@ async function renderData() {
     <ToastProvider>
       <DataPage />
     </ToastProvider>,
-    { route: '/more/data', path: '/more/data' },
+    { route: '/settings/data', path: '/settings/data' },
   );
 }
 

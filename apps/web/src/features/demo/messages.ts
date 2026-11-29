@@ -7,7 +7,7 @@ const count = (value: number, one: string, many: string) =>
 /** Texts of the demo business (de-CH, «ss», «du»). */
 export const demoMessages = {
   title: 'Demo-Betrieb',
-  back: 'Mehr',
+  back: 'Einstellungen',
   subtitle: {
     empty: 'Eine eingerichtete Beispielküche zum Ausprobieren.',
     demo: (name: string) => `${name} ist der Demo-Betrieb. Namen und Preise sind erfunden.`,
@@ -26,7 +26,7 @@ export const demoMessages = {
     'Lager, Rezepte und acht Wochen Zahlen werden angelegt. Das dauert ein paar Sekunden; lass die Seite so lange offen.',
   loaded: (articles: number, dishes: number, weeks: number) =>
     `Demo-Betrieb geladen: ${count(articles, 'Artikel', 'Artikel')}, ${count(dishes, 'Gericht', 'Gerichte')}, ${count(weeks, 'Woche', 'Wochen')} Zahlen`,
-  toCockpit: 'Zum Cockpit',
+  toToday: 'Heute öffnen',
 
   promiseTitle: 'Was er enthält',
   promise: {

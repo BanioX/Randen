@@ -40,6 +40,8 @@ export const routes: RouteObject[] = [
       ...salesRoutes,
       ...numbersRoutes,
       ...haccpRoutes,
+      // «Mehr» belongs to the frame: it lists the areas of the navigation (ADR-0036).
+      { path: 'more', lazy: async () => ({ Component: (await import('./MorePage')).MorePage }) },
       ...demoRoutes,
       ...settingsRoutes,
       ...styleguideRoutes,

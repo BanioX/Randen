@@ -29,7 +29,7 @@ export function TeamPage() {
     <div className="max-w-2xl space-y-8">
       <PageHeader
         title={t.title}
-        back={{ to: paths.more(), label: settingsMessages.more.title }}
+        back={{ to: paths.settings(), label: settingsMessages.settings.title }}
         subtitle={t.intro}
         actions={
           <Button

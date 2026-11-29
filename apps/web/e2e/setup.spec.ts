@@ -6,15 +6,17 @@ test.describe('a new business', () => {
   test('starts with the essentials and sets itself up as a kebab shop at the cash & carry', async ({
     page,
   }) => {
-    await page.goto('/');
-    const side = page.locator(`nav[aria-label="${NAV_LABEL}"]`).first();
-    await expect(side.getByRole('link', { name: 'Lager' })).toBeVisible();
-    await expect(side.getByRole('link', { name: 'Speisekarte' })).toBeVisible();
+    // «Mehr» lists the areas of the business (ADR-0036).
+    const more = page.getByRole('main');
+    await page.goto('/more');
+    await expect(more.getByRole('link', { name: 'Artikel' })).toBeVisible();
+    await expect(more.getByRole('link', { name: 'Speisekarte' })).toBeVisible();
     for (const hidden of ['Produktion', 'Menüplan', 'Zahlen', 'Wo ist was?']) {
-      await expect(side.getByRole('link', { name: hidden })).toHaveCount(0);
+      await expect(more.getByRole('link', { name: hidden })).toHaveCount(0);
     }
 
-    // The cockpit offers the setup; it never blocks.
+    // «Heute» offers the setup; it never blocks.
+    await page.goto('/');
     await page.getByRole('link', { name: 'Einrichten' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Randen einrichten' })).toBeVisible();
     await page.getByRole('button', { name: 'Einrichten' }).click();
@@ -34,12 +36,17 @@ test.describe('a new business', () => {
 
     await expect(page.getByText('Randen ist eingerichtet.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Einrichten' })).toHaveCount(0);
+    const side = page.locator(`nav[aria-label="${NAV_LABEL}"]`).first();
+    // At the market without ordering, the shopping list is a target, the recipes move to «Mehr».
     await expect(side.getByRole('link', { name: 'Einkauf' })).toBeVisible();
-    await expect(side.getByRole('link', { name: 'Rezepte' })).toBeVisible();
-    await expect(side.getByRole('link', { name: 'Zahlen' })).toHaveCount(0);
+    await page.goto('/more');
+    await expect(more.getByRole('link', { name: 'Rezepte' })).toBeVisible();
+    await expect(more.getByRole('link', { name: 'Zahlen' })).toHaveCount(0);
 
-    // «Funktionen» switches a function of the business; it stays after a reload.
+    // A saved link to the old address still leads to «Funktionen».
     await page.goto('/more/features');
+    await expect(page).toHaveURL('/settings/features');
+    // «Funktionen» switches a function of the business; it stays after a reload.
     await expect(page.getByText('Imbiss und Take-away')).toBeVisible();
     const numbers = page.getByRole('switch', { name: /Budget und Zahlen/ });
     await expect(numbers).not.toBeChecked();
@@ -48,7 +55,8 @@ test.describe('a new business', () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.reload();
     await expect(page.getByRole('switch', { name: /Budget und Zahlen/ })).toBeChecked();
-    await expect(side.getByRole('link', { name: 'Zahlen' })).toBeVisible();
+    await page.goto('/more');
+    await expect(more.getByRole('link', { name: 'Zahlen' })).toBeVisible();
   });
 
   test('puts the shopping list into the tab bar of the phone', async ({ page }) => {
@@ -69,7 +77,7 @@ test.describe('a new business', () => {
     await page.getByRole('button', { name: 'Fertig' }).click();
     const tabs = page.locator(`nav[aria-label="${NAV_LABEL}"]`).last();
     await expect(tabs.getByRole('link')).toHaveText([
-      'Cockpit',
+      'Heute',
       'Lager',
       'Erfassen',
       'Einkauf',
@@ -80,9 +88,9 @@ test.describe('a new business', () => {
 
 test('a business that exists keeps every function', async ({ page }) => {
   await page.setViewportSize(VIEWPORTS.desktop);
-  await page.goto('/');
-  const side = page.locator(`nav[aria-label="${NAV_LABEL}"]`).first();
+  await page.goto('/more');
+  const more = page.getByRole('main');
   for (const shown of ['Produktion', 'Menüplan', 'Zahlen', 'Wo ist was?', 'Auslieferung']) {
-    await expect(side.getByRole('link', { name: shown })).toBeVisible();
+    await expect(more.getByRole('link', { name: shown })).toBeVisible();
   }
 });

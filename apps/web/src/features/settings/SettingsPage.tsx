@@ -4,51 +4,37 @@ import {
   FlaskConical,
   Info,
   SlidersHorizontal,
+  SunMoon,
   UsersRound,
 } from 'lucide-react';
 import { businessKindLabel } from '@randen/core';
 import { useBusiness, useQuery } from '../../app/hooks';
-import { needsSetup, useModule, useModules } from '../../app/modules';
-import { tabItemsFor, visibleNavGroups } from '../../app/nav';
+import { needsSetup, useModule } from '../../app/modules';
 import { paths } from '../../app/paths';
+import { useDetailed, writeDetailed } from '../../app/view';
 import { GroupedList, ListRow } from '../../ui/GroupedList';
 import { PageHeader } from '../../ui/PageHeader';
 import { Section } from '../../ui/Section';
+import { Switch } from '../../ui/Switch';
 import { settingsMessages } from './messages';
 
-const t = settingsMessages.more;
+const t = settingsMessages.settings;
 
 /**
- * «Mehr»: on the iPhone every area the five tabs have no room for, then the business itself.
- * Built from the navigation, so a new area or a switched function (ADR-0015) shows here at once.
- * From the iPad upright the side navigation lists the areas, so only the business part stays.
+ * «Einstellungen» behind the gear at the top right (ADR-0036): who works now, the business with
+ * its functions and team, the data, and the view of this device. «Mehr» stays pure navigation.
  * The team (a function of its own) shows only while the business uses it.
  */
-export function MorePage() {
+export function SettingsPage() {
   const business = useBusiness();
-  const modules = useModules();
   const teamOn = useModule('team');
   const staff = useQuery('staff.list', {}, { enabled: teamOn });
   const acting = staff?.staff.find((row) => row.acting);
-  const inTabs = new Set(tabItemsFor(modules).map((item) => item.to));
-  const groups = visibleNavGroups(modules)
-    .map((group) => ({ ...group, items: group.items.filter((item) => !inTabs.has(item.to)) }))
-    .filter((group) => group.items.length > 0);
+  const detailed = useDetailed();
 
   return (
-    <div className="space-y-8">
+    <div className="max-w-2xl space-y-8">
       <PageHeader title={t.title} />
-      <div className="space-y-8 md:hidden">
-        {groups.map((group) => (
-          <Section key={group.id} title={group.label ?? t.title} titleStyle="group">
-            <GroupedList>
-              {group.items.map((item) => (
-                <ListRow key={item.to} title={item.label} icon={item.icon} to={item.to} />
-              ))}
-            </GroupedList>
-          </Section>
-        ))}
-      </div>
       {teamOn && acting !== undefined ? (
         <GroupedList>
           <ListRow
@@ -59,13 +45,20 @@ export function MorePage() {
           />
         </GroupedList>
       ) : null}
-      <Section title={t.business} titleStyle="group">
+
+      <Section title={t.sectionBusiness} titleStyle="group">
         <GroupedList>
           <ListRow
             title={t.business}
             subtitle={businessKindLabel(business.kind)}
             icon={Building2}
             to={paths.business()}
+          />
+          <ListRow
+            title={t.features}
+            subtitle={needsSetup(business) ? t.featuresSetup : businessKindLabel(business.kind)}
+            icon={SlidersHorizontal}
+            to={paths.features()}
           />
           {teamOn ? (
             <ListRow
@@ -75,17 +68,34 @@ export function MorePage() {
               to={paths.team()}
             />
           ) : null}
-          <ListRow
-            title={t.features}
-            subtitle={needsSetup(business) ? t.featuresSetup : businessKindLabel(business.kind)}
-            icon={SlidersHorizontal}
-            to={paths.features()}
-          />
-          <ListRow title={t.data} subtitle={t.dataDetail} icon={DatabaseBackup} to={paths.data()} />
-          <ListRow title={t.demo} subtitle={t.demoDetail} icon={FlaskConical} to={paths.demo()} />
-          <ListRow title={t.about} subtitle={t.aboutDetail} icon={Info} to={paths.about()} />
         </GroupedList>
       </Section>
+
+      <Section title={t.sectionData} titleStyle="group">
+        <GroupedList>
+          <ListRow title={t.data} subtitle={t.dataDetail} icon={DatabaseBackup} to={paths.data()} />
+          <ListRow title={t.demo} subtitle={t.demoDetail} icon={FlaskConical} to={paths.demo()} />
+        </GroupedList>
+      </Section>
+
+      <Section title={t.sectionDevice} titleStyle="group">
+        <GroupedList>
+          <li className="relative px-4 py-2">
+            <Switch
+              label={t.detailed}
+              description={t.detailedHint}
+              checked={detailed}
+              onChange={writeDetailed}
+            />
+          </li>
+          {/* No switch: the app follows the device in light and dark (regeln C11, TD-64). */}
+          <ListRow title={t.appearance} subtitle={t.appearanceDetail} icon={SunMoon} />
+        </GroupedList>
+      </Section>
+
+      <GroupedList>
+        <ListRow title={t.about} subtitle={t.aboutDetail} icon={Info} to={paths.about()} />
+      </GroupedList>
     </div>
   );
 }

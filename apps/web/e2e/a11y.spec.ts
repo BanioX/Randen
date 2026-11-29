@@ -14,8 +14,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
         page,
         errors,
       }) => {
-        // About fifteen pages, each measured by axe: more than one ordinary test.
-        test.setTimeout(180_000);
+        // About 22 pages, each measured by axe: more than one ordinary test.
+        test.setTimeout(240_000);
         await visit(page, '/');
         expect(await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)).toBe(
           colorScheme === 'dark',

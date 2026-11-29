@@ -12,9 +12,9 @@ function Address() {
 
 async function renderBusiness() {
   return renderApp(<BusinessPage />, {
-    route: '/more/business',
-    path: '/more/business',
-    routes: [{ path: '/more', element: <Address /> }],
+    route: '/settings/business',
+    path: '/settings/business',
+    routes: [{ path: '/settings', element: <Address /> }],
   });
 }
 
@@ -48,8 +48,8 @@ describe('Betrieb (H3)', () => {
     await user.type(target, '35');
     await user.selectOptions(screen.getByRole('combobox', { name: /Betriebsart/ }), 'bistro');
     await user.click(screen.getByRole('button', { name: 'Sichern' }));
-    expect(await screen.findByText('Adresse: /more')).toBeTruthy();
-    expect(router.state.location.pathname).toBe('/more');
+    expect(await screen.findByText('Adresse: /settings')).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/settings');
     const stored = await t.storage.businesses.get(t.businessId);
     expect(stored).toMatchObject({ targetFoodCostBps: 3500, kind: 'bistro', name: 'Testküche' });
   });

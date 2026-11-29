@@ -1,72 +1,81 @@
-import { screen, within } from '@testing-library/react';
-import type { ModuleId } from '@randen/core';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { AppShell } from './AppShell';
-import { navGroups, tabItems, activeItem, visibleNavGroups } from './nav';
-import { paths } from './paths';
+import { defaultTargets, navGroups } from './nav';
 import { routes } from './routes';
 import { renderApp } from './test-helpers';
 
-describe('AppShell', () => {
-  it('offers every area in the side navigation and five tabs on the phone', async () => {
+const navigations = async () => {
+  const [sidebar, tabs] = await screen.findAllByRole('navigation', { name: 'Hauptnavigation' });
+  if (sidebar === undefined || tabs === undefined) {
+    throw new Error('Expected a sidebar and a tab bar');
+  }
+  return { sidebar, tabs };
+};
+
+const linksOf = (nav: HTMLElement) =>
+  within(nav)
+    .getAllByRole('link')
+    .map((link) => `${link.textContent} ${link.getAttribute('href') ?? ''}`);
+
+const gear = () => screen.getByRole('link', { name: 'Einstellungen' });
+
+describe('AppShell (ADR-0036)', () => {
+  it('shows the same five targets in the side bar and in the tab bar', async () => {
     await renderApp(<AppShell />, { route: '/' });
-    const [sidebar, tabs] = await screen.findAllByRole('navigation', { name: 'Hauptnavigation' });
-    if (sidebar === undefined || tabs === undefined) {
-      throw new Error('Expected a sidebar and a tab bar');
-    }
-    for (const item of navGroups.flatMap((group) => group.items)) {
-      expect(within(sidebar).getByRole('link', { name: item.label })).toHaveProperty(
-        'pathname',
-        item.to,
-      );
-    }
-    expect(within(sidebar).getByText('Testküche')).toBeTruthy();
-    // The one main action is one tap away on the iPad and in the browser too.
-    expect(within(sidebar).getByRole('link', { name: 'Erfassen' })).toHaveProperty(
-      'pathname',
-      '/add',
-    );
-    expect(
-      within(tabs)
-        .getAllByRole('link')
-        .map((link) => link.textContent),
-    ).toEqual(tabItems.map((item) => item.label));
+    const { sidebar, tabs } = await navigations();
+    expect(linksOf(sidebar)).toEqual([
+      'Heute /',
+      'Lager /stock',
+      'Erfassen /add',
+      'Rezepte /recipes',
+      'Mehr /more',
+    ]);
+    expect(linksOf(tabs)).toEqual(linksOf(sidebar));
+    // The business stays in sight; the brand is no link.
+    const name = within(sidebar).getByText('Testküche');
+    expect(name.closest('a')).toBeNull();
+  });
+
+  it('has one gear «Einstellungen»: on the phone on «Heute» and «Mehr», from 768 px everywhere', async () => {
+    const { router } = await renderApp(<AppShell />, { route: '/stock' });
+    await navigations();
+    expect(screen.getAllByRole('link', { name: 'Einstellungen' })).toHaveLength(1);
+    expect(gear().getAttribute('href')).toBe('/settings');
+    expect(gear().getAttribute('aria-current')).toBeNull();
+    const row = gear().parentElement;
+    expect(row?.className.split(' ')).toEqual(expect.arrayContaining(['hidden', 'md:flex']));
+    // The gear sits between the side bar and the page, so Tab reaches it before the content.
+    const main = screen.getByRole('main');
+    expect(row?.compareDocumentPosition(main)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+    await router.navigate('/');
+    await waitFor(() => {
+      expect(gear().parentElement?.className.split(' ')).toContain('flex');
+    });
+    expect(gear().parentElement?.className.split(' ')).not.toContain('hidden');
+  });
+
+  it('marks the gear on the settings and no target', async () => {
+    await renderApp(<AppShell />, { route: '/settings/data' });
+    const { sidebar, tabs } = await navigations();
+    expect(gear().getAttribute('aria-current')).toBe('page');
+    expect(within(sidebar).queryAllByRole('link', { current: 'page' })).toHaveLength(0);
+    expect(within(tabs).queryAllByRole('link', { current: 'page' })).toHaveLength(0);
   });
 
   it('marks the area a page belongs to', async () => {
     await renderApp(<AppShell />, { route: '/stock/receive' });
-    const [sidebar, tabs] = await screen.findAllByRole('navigation', { name: 'Hauptnavigation' });
-    if (sidebar === undefined || tabs === undefined) {
-      throw new Error('Expected a sidebar and a tab bar');
+    const { sidebar, tabs } = await navigations();
+    for (const nav of [sidebar, tabs]) {
+      expect(within(nav).getByRole('link', { name: 'Lager' }).getAttribute('aria-current')).toBe(
+        'page',
+      );
     }
-    expect(within(sidebar).getByRole('link', { name: 'Lager' }).getAttribute('aria-current')).toBe(
-      'page',
-    );
-    expect(within(tabs).getByRole('link', { name: 'Lager' }).getAttribute('aria-current')).toBe(
-      'page',
-    );
-  });
-});
-
-describe('navigation', () => {
-  it('counts pages without a tab of their own to «Mehr»', () => {
-    expect(activeItem('/numbers/sales', tabItems)).toBe('/more');
-    expect(activeItem('/recipes/abc', tabItems)).toBe('/recipes');
-    expect(activeItem('/', tabItems)).toBe('/');
-    expect(activeItem('/unknown', tabItems)).toBeUndefined();
+    expect(gear().getAttribute('aria-current')).toBeNull();
   });
 
-  it('shows the menu plan with the planning or with the meal counts, which live in it', () => {
-    const inNav = (modules: ModuleId[]) =>
-      visibleNavGroups(new Set(modules))
-        .flatMap((group) => group.items)
-        .some((item) => item.to === paths.plan());
-    expect(inNav(['planning'])).toBe(true);
-    expect(inNav(['meals'])).toBe(true);
-    expect(inNav(['production', 'numbers'])).toBe(false);
-  });
-
-  it('has a page for every entry', () => {
+  it('has a page for every target and every area', () => {
     const shell = routes[0]?.children ?? [];
     const patterns = shell.map((route) => (route.index === true ? '' : (route.path ?? '')));
     const reachable = (to: string) => {
@@ -75,8 +84,9 @@ describe('navigation', () => {
         (pattern) => pattern === path || (pattern.endsWith('/*') && path === pattern.slice(0, -2)),
       );
     };
-    for (const item of [...navGroups.flatMap((group) => group.items), ...tabItems]) {
+    for (const item of [...navGroups.flatMap((group) => group.items), ...defaultTargets]) {
       expect(reachable(item.to), item.to).toBe(true);
     }
+    expect(reachable('/settings')).toBe(true);
   });
 });

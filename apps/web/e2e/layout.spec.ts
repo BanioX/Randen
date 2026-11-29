@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, NAV_LABEL, navDestinations, test, VIEWPORTS, visit } from './test';
+import { expect, NAV_LABEL, navDestinations, TARGETS, test, VIEWPORTS, visit } from './test';
 
 type NavigationKind = 'tabs' | 'side';
 
@@ -67,6 +67,56 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
         desktop: [['side']],
       };
       expect(expected[device]).toContainEqual(await navigationOnScreen(page));
+    });
+
+    test('shows exactly five targets and the gear «Einstellungen» at the top right', async ({
+      page,
+    }) => {
+      await visit(page, '/');
+      const navigation = page.locator(`nav[aria-label="${NAV_LABEL}"]:visible`);
+      await expect(navigation).toHaveCount(1);
+      await expect(navigation.getByRole('link')).toHaveText([...TARGETS]);
+
+      const gear = page.getByRole('link', { name: 'Einstellungen', exact: true });
+      // On the phone the gear stands on «Heute» and «Mehr»; from 768 px on every page (ADR-0036).
+      const withGear = device === 'phone' ? ['/', '/more'] : ['/', '/more', '/stock', '/settings'];
+      for (const route of withGear) {
+        await visit(page, route);
+        await expect(gear, route).toHaveCount(1);
+        await expect(gear, route).toBeVisible();
+        await expect(gear, route).toHaveAttribute('href', '/settings');
+        const box = await gear.boundingBox();
+        if (box === null) {
+          throw new Error(`${route}: the gear has no box`);
+        }
+        expect(box.width, route).toBeGreaterThanOrEqual(44);
+        expect(box.height, route).toBeGreaterThanOrEqual(44);
+        // In the top right quarter of the screen.
+        expect(box.x, route).toBeGreaterThanOrEqual(viewport.width / 2);
+        expect(box.y + box.height, route).toBeLessThanOrEqual(viewport.height / 2);
+        if (route === '/settings') {
+          await expect(gear).toHaveAttribute('aria-current', 'page');
+          await expect(navigation.locator('[aria-current="page"]')).toHaveCount(0);
+        }
+      }
+      if (device === 'phone') {
+        await visit(page, '/stock');
+        await expect(gear).toHaveCount(0);
+      }
+
+      // The keyboard reaches it, with the focus ring of the app.
+      await visit(page, '/');
+      let presses = 0;
+      while (presses < 12 && !(await gear.evaluate((link) => link === document.activeElement))) {
+        await page.keyboard.press('Tab');
+        presses += 1;
+      }
+      await expect(gear).toBeFocused();
+      const ring = await gear.evaluate((link) => {
+        const style = getComputedStyle(link);
+        return `${style.outlineStyle} ${style.outlineWidth}`;
+      });
+      expect(ring).toBe('solid 2px');
     });
 
     test('nothing ends behind the tab bar', async ({ page }) => {

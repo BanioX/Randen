@@ -9,7 +9,7 @@ export const messages = {
   navLabel: 'Hauptnavigation',
   skipToContent: 'Zum Inhalt springen',
   nav: {
-    cockpit: 'Cockpit',
+    today: 'Heute',
     add: 'Erfassen',
     stock: 'Lager',
     purchasing: 'Einkauf',
@@ -24,12 +24,11 @@ export const messages = {
     numbers: 'Zahlen',
     haccp: 'Selbstkontrolle',
     more: 'Mehr',
-    business: 'Betrieb',
+    settings: 'Einstellungen',
     groups: {
       kitchen: 'Küche',
       stock: 'Lager',
       control: 'Kontrolle',
-      business: 'Betrieb',
     },
   },
   actions: {
@@ -60,7 +59,7 @@ export const messages = {
     title: 'Das hat nicht geklappt',
     text: 'Die Seite konnte nicht angezeigt werden. Deine Daten sind auf dem Gerät und unverändert.',
     reload: 'Neu laden',
-    home: 'Zum Cockpit',
+    home: 'Heute öffnen',
     updating: 'Neue Version',
     updatingText: 'Randen wird aktualisiert …',
     storage:

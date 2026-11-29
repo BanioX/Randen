@@ -1,5 +1,5 @@
 /**
- * Texts of «Cockpit» (de-CH, «ss», «du»): the first page and the page behind «＋ Erfassen».
+ * Texts of «Heute», the cockpit (de-CH, «ss», «du»): the first page and the page behind «＋ Erfassen».
  * Calm and exact; numbers arrive formatted (docs/regeln.md B).
  */
 
@@ -20,7 +20,7 @@ function list(names: readonly string[], count: number): string {
 }
 
 export const cockpitMessages = {
-  title: 'Cockpit',
+  title: 'Heute',
   receive: 'Wareneingang',
   /** The main action of a kitchen that fetches its goods at the market (ADR-0015). */
   purchase: 'Einkauf erfassen',
@@ -28,7 +28,7 @@ export const cockpitMessages = {
   articles,
   list,
   failed:
-    'Das Cockpit lässt sich gerade nicht berechnen. Deine Daten sind auf dem Gerät und unverändert.',
+    'Die Seite «Heute» lässt sich gerade nicht berechnen. Deine Daten sind auf dem Gerät und unverändert.',
 
   date: {
     weekdays: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
@@ -69,7 +69,7 @@ export const cockpitMessages = {
   },
 
   today: {
-    title: 'Heute',
+    title: 'Zu tun',
     label: 'Was heute zu tun ist',
     allDone: 'Für heute ist alles erledigt.',
     kinds: {

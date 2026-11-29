@@ -1,7 +1,15 @@
-/** Texts of «Betrieb» and «Mehr» (de-CH, «ss», «du»). */
+/** Texts of «Einstellungen» and its pages (de-CH, «ss», «du»). */
 export const settingsMessages = {
-  more: {
-    title: 'Mehr',
+  settings: {
+    title: 'Einstellungen',
+    sectionBusiness: 'Betrieb',
+    sectionData: 'Daten',
+    sectionDevice: 'Auf diesem Gerät',
+    detailed: 'Erweitert',
+    detailedHint:
+      'Zeigt ausführliche Auswertungen, Verlauf und Journal. Aus zeigt nur das Wichtigste, zum Beispiel auf dem Tablet am Pass.',
+    appearance: 'Hell und dunkel',
+    appearanceDetail: 'Folgt der Einstellung des Geräts',
     business: 'Betrieb',
     features: 'Funktionen',
     featuresSetup: 'Noch nicht eingerichtet',
@@ -84,7 +92,7 @@ export const settingsMessages = {
     title: 'Randen einrichten',
     step: (index: number, count: number) => `Schritt ${String(index)} von ${String(count)}`,
     intro:
-      'Ein paar Fragen, dann zeigt Randen nur, was dein Betrieb braucht. Du kannst alles später unter «Betrieb › Funktionen» ändern.',
+      'Ein paar Fragen, dann zeigt Randen nur, was dein Betrieb braucht. Du kannst alles später unter «Einstellungen › Funktionen» ändern.',
     start: 'Einrichten',
     demo: 'Erst das Demo-Bistro ansehen',
     next: 'Weiter',
@@ -129,23 +137,19 @@ export const settingsMessages = {
   features: {
     title: 'Funktionen',
     intro:
-      'Womit dein Betrieb arbeitet. Ausgeschaltete Funktionen verschwinden aus der Navigation und behalten ihre Daten.',
+      'Womit dein Betrieb arbeitet. Ausgeschaltete Funktionen verschwinden aus der App, ihre Daten bleiben.',
     kindLabel: 'Betriebsart',
     kindSetup: 'Noch nicht eingerichtet',
     redo: 'Neu einrichten',
     essentialsTitle: 'Immer dabei',
     essentials: [
-      'Cockpit mit dem, was heute zu tun ist',
+      'Heute: was zu tun ist und wie die Küche steht',
       'Lager mit Wareneingang, Ablauf, Abschreiber und Inventur',
       'Artikel und Lieferanten',
       'Rezepte mit Wareneinsatz, Marge und Allergenen',
       'Selbstkontrolle mit Temperaturen und Reinigungsplan',
     ],
     modulesTitle: 'Funktionen des Betriebs',
-    deviceTitle: 'Auf diesem Gerät',
-    switchLabel: 'Erweitert',
-    switchHint:
-      'Zeigt ausführliche Auswertungen, Verlauf und Journal. Aus zeigt nur das Wichtigste, zum Beispiel auf dem Tablet am Pass.',
     saved: 'Gesichert.',
   },
   business: {

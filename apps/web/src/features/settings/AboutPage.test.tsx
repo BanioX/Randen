@@ -5,7 +5,7 @@ import { AboutPage } from './AboutPage';
 
 describe('Über Randen', () => {
   it('shows the figures of this device, that the data stays here, and that Randen is a help', async () => {
-    await renderApp(<AboutPage />, { route: '/more/about', path: '/more/about' });
+    await renderApp(<AboutPage />, { route: '/settings/about', path: '/settings/about' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Über Randen' })).toBeTruthy();
     expect(await screen.findByText('Artikel')).toBeTruthy();
     expect(screen.getByText('Lagerbewegungen vom 13.11.2026 bis zum 13.11.2026.')).toBeTruthy();
@@ -20,8 +20,8 @@ describe('Über Randen', () => {
 
   it('counts the photos and tells their size', async () => {
     const { t, kitchen } = await renderApp(<AboutPage />, {
-      route: '/more/about',
-      path: '/more/about',
+      route: '/settings/about',
+      path: '/settings/about',
     });
     await screen.findByText('Artikel');
     await t.storage.areas.put({ ...kitchen.areas.dry, photo: 'data:image/png;base64,AAAA' });

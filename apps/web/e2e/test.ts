@@ -188,18 +188,41 @@ export async function visit(page: Page, route: string): Promise<void> {
 }
 
 /**
- * Every address the navigation leads to (side navigation and tab bar, also the one that is
- * hidden at this width), each once. The app must be open. A new entry is covered by every spec
- * that walks this list, without a second list to maintain.
+ * Every address the navigation leads to: the five targets (side navigation and tab bar, also the
+ * one hidden at this width), every area on «Mehr» and every page behind the gear (ADR-0036),
+ * each once. The app must be open; the page is left on «Einstellungen». A new entry is covered by
+ * every spec that walks this list, without a second list to maintain.
  */
 export async function navDestinations(page: Page): Promise<string[]> {
-  const paths = await page
-    .locator(`nav[aria-label="${NAV_LABEL}"] a[href]`)
-    .evaluateAll((links) =>
-      links.map((link) => new URL((link as HTMLAnchorElement).href).pathname),
-    );
-  const unique = [...new Set(paths)];
+  const linksIn = (selector: string) =>
+    page
+      .locator(selector)
+      .evaluateAll((links) =>
+        links.map((link) => new URL((link as HTMLAnchorElement).href).pathname),
+      );
+  const found = await linksIn(`nav[aria-label="${NAV_LABEL}"] a[href]`);
+  for (const hub of ['/more', '/settings']) {
+    await visit(page, hub);
+    found.push(hub, ...(await linksIn('main a[href]')));
+  }
+  const unique = [...new Set(found)];
   // An empty list would make every loop over it pass without checking anything (L-R15).
   expect(unique.length, 'destinations of the navigation').toBeGreaterThanOrEqual(10);
   return unique;
 }
+
+/** The five targets of every frame, in their order (ADR-0036). */
+export const TARGETS = ['Heute', 'Lager', 'Erfassen', 'Rezepte', 'Mehr'] as const;
+
+/** The areas that had an entry of their own in the side navigation until 28.11.2026. */
+export const AREAS_OF_MORE = [
+  '/production',
+  '/plan',
+  '/dispatch',
+  '/menu',
+  '/purchasing',
+  '/areas',
+  '/articles',
+  '/numbers',
+  '/haccp',
+] as const;

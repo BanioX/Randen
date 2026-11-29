@@ -31,7 +31,10 @@ export function AboutPage() {
 
   return (
     <div className="max-w-2xl space-y-8">
-      <PageHeader title={t.title} back={{ to: paths.more(), label: settingsMessages.more.title }} />
+      <PageHeader
+        title={t.title}
+        back={{ to: paths.settings(), label: settingsMessages.settings.title }}
+      />
       <Card>
         <div className="space-y-4">
           <p className="text-ink">{t.intro}</p>

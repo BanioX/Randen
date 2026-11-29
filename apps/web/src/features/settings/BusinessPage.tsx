@@ -74,7 +74,7 @@ export function BusinessPage() {
         defaultVatBps: vatBps,
       });
       toast({ text: t.saved });
-      void navigate(paths.more());
+      void navigate(paths.settings());
     } catch (failure) {
       setBusy(false);
       setError(errorText(failure));
@@ -91,7 +91,7 @@ export function BusinessPage() {
     >
       <PageHeader
         title={t.title}
-        back={{ to: paths.more(), label: settingsMessages.more.title }}
+        back={{ to: paths.settings(), label: settingsMessages.settings.title }}
         subtitle={t.intro}
       />
 
@@ -174,7 +174,7 @@ export function BusinessPage() {
         primaryBusy={busy}
         secondaryLabel={messages.actions.cancel}
         onSecondary={() => {
-          void navigate(paths.more());
+          void navigate(paths.settings());
         }}
         placement="inline"
       />
