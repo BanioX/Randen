@@ -118,7 +118,7 @@ Beispiele: Manager:in ohne Löhne weist einer Köchin «Schichtleitung» zu, gib
 
 Der **Arbeitsplatz** ist, was eine Person nach dem Öffnen sieht: Startseite (Cockpit und «Heute»), Leiste unten, «＋ Erfassen», «Mehr». Er entsteht aus Profil und eingeschalteten Funktionen, nie von Hand:
 
-- **Leiste unten** auf dem iPhone, höchstens fünf Einträge: zuerst «Heute», in der Mitte «＋ Erfassen», sobald die Rolle in einer eingeschalteten Funktion «bedienen» hat, zuletzt «Mehr». Die übrigen Plätze füllt die Reihenfolge der Vorlage mit Einstiegen, die die Rolle sieht; fehlt einer, rückt der nächste nach. Auf dem iPad stehen alle sichtbaren Einstiege in Gruppen wie heute.
+- **Leiste** in jedem Rahmen, genau fünf Ziele ([ADR-0036](0036-bedienmuster-fuenf-ziele-und-einstellungen.md)): zuerst «Heute», die Mitte ist «＋ Erfassen», zuletzt «Mehr». Die zwei wählbaren Ziele füllt die Reihenfolge der Vorlage (`SlotOrder`) mit Einstiegen, die die Rolle sieht; fehlt einer, rückt der nächste nach. Auf dem iPad und im Web stehen dieselben fünf. Die Zeilen Fahrer:in und Aushilfe unten haben noch vier Einträge; AP-2 gleicht sie an.
 - **«＋ Erfassen»** zeigt nur Handlungen mit «bedienen». **Cockpit** nur Karten der sichtbaren Funktionen, Beträge nur mit dem heiklen Recht. **«Mehr»** endet immer mit «Mein Bereich»: Plan, Stunden, «Meine Daten», PIN. Der **Gerätemodus** geht vor: Im Modus «Pass» oder «Stempeluhr» zeigt das Gerät den Modus, gleich wer davorsteht (ADR-0022, Punkt 11).
 
 | Vorlage | Startseite zeigt | Leiste unten | «＋ Erfassen» |

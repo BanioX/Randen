@@ -60,6 +60,7 @@ Was über 300 PRs von Rettich darüber gelehrt haben, wie ein Produkt von Alban 
 10. **iPhone, iPad, Web** (ADR-0013): Jede Seite wird in vier Ansichten gebaut und angeschaut: iPhone 390 px, iPad hochkant 820 px, iPad quer 1180 px, Web 1440 px. Ohne Präfix ist das iPhone, `md:` das iPad hochkant, `lg:` iPad quer und Web. Nichts scrollt seitwärts, nichts liegt hinter Leisten, kein Feld ist kleiner als 16 px, nichts hängt am Hover.
 11. **Dunkelmodus** folgt dem Gerät; jede Seite stimmt in beiden.
 12. **Keine Emojis**, Symbole aus Lucide in einer Stärke (R-ADR-0080). Fotos nur von echten Dingen: Plätze und Gerichte.
+13. **Bekannte Muster ja, Sog nein** (ADR-0036): Randen nutzt, was man von iOS kennt (fünf Ziele unten, Zahnrad oben rechts, grosser Titel, Zurückwischen), aber nichts, was die Person in der App festhalten soll: keine Zähler als Köder, kein Lob, keine Serien, keine endlosen Listen.
 
 ## D. Interaktion
 
@@ -159,7 +160,7 @@ Jede Seite von Randen folgt einem von fünf Mustern. Wer eine Seite baut, wählt
 - Texte nur in `features/<bereich>/messages.ts`. Zahlen, Geld, Mengen und Daten nur über die Helfer (Abschnitt B).
 - Links nur über `paths`. Daten nur über `useQuery` und `useCommand`.
 - Jede Seite hat genau ein `h1` (aus `PageHeader`), danach `h2` in `Section`.
-- Am iPhone liegt das Ende jeder Seite frei über der Tab-Leiste; nichts scrollt seitwärts bei 390 px. Ab `md:` gibt es keine Tab-Leiste mehr, sondern die Leiste links.
+- Am iPhone liegt das Ende jeder Seite frei über der Tab-Leiste; nichts scrollt seitwärts bei 390 px. Ab `md:` gibt es keine Tab-Leiste mehr, sondern dieselben fünf Ziele links. Das Zahnrad «Einstellungen» setzt der Rahmen, nie die Seite (ADR-0036).
 - Seiten laden über `lazy` in `routes.tsx`, ausser dem Cockpit.
 - Während eine Abfrage lädt, steht der Kopf der Seite; es flackert kein Ladezeichen.
 - Dateien verlassen die App nur über `shareOrDownload` aus `ui/share-file.ts` (Teilen-Menü, sonst Download). Als gesichert gilt eine Datei erst nach `fileHandedOver`.
@@ -167,3 +168,20 @@ Jede Seite von Randen folgt einem von fünf Mustern. Wer eine Seite baut, wählt
 ## I. Alle Apps der Firma (Entwurf)
 
 Randen und Rettich sind getrennte Apps. Nach dem Entwurf ADR-0020, den Alban noch bestätigt, gehören sie derselben Firma. Bis dahin gilt: Die Regeln für Sprache und Ton (Abschnitt A) gelten für alle Apps der Firma. Das Wort «Suite» steht in keinem Text einer App; wo eine App die andern nennt, heisst es «Apps der Firma». Die Firma steht nur unter «Über …», auf ihrer Startseite und in rechtlichen Texten, nie im Kopf einer App.
+
+## J. Zehn Prüfpunkte für jeden Screen (ADR-0036)
+
+Jeder neue oder geänderte Screen geht durch diese zehn Punkte (nach S-26 der Suite).
+
+| Prüfpunkt | In Randen heisst das |
+| --- | --- |
+| 1. Der Zustand ist sichtbar | Das Ziel der Seite ist markiert, ein Knopf zeigt `busy`, ein Toast nennt die Zahl (A9) |
+| 2. Wörter der Küche | A4 und das [Glossar](glossar.md); Symbole, die man kennt |
+| 3. Alles lässt sich zurücknehmen oder abbrechen | «Rückgängig», «Abbrechen», Escape, eine Gegenbuchung (D2) |
+| 4. Gleiches sieht gleich aus und folgt dem Gerät | Muster aus H, das Kit, die Gesten von iOS, hell und dunkel nach dem Gerät |
+| 5. Fehler verhindern, bevor man sie meldet | Vorbelegt, `inputmode`, Grenzen stehen am Feld, Löschen fragt zuerst (A10) |
+| 6. Erkennen statt erinnern | Namen und Fotos in Auswahlen; was gilt, steht dort, wo es gilt |
+| 7. Wer es kennt, kommt schneller hin | Die fünf Ziele, die Suche, Enter für die nächste Zeile, Filter in der Adresse; ein Kürzel ersetzt nie den sichtbaren Weg |
+| 8. Nichts Überflüssiges | Eine Hauptaktion, nur die Funktionen, die der Betrieb nutzt; keine Zähler als Köder, kein Lob, keine Serien, keine endlosen Listen (C13) |
+| 9. Eine Fehlermeldung sagt, was passiert ist und was jetzt geht | A8, «Deine Daten sind unverändert» |
+| 10. Hilfe, wo sie gebraucht wird | Ein Satz am Feld oder unter dem Titel, ein leerer Zustand mit einer Aktion (A7) |

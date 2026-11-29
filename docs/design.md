@@ -99,11 +99,11 @@ Systemschrift (SF Pro, Roboto, Segoe UI): Es wird nichts geladen, die Grössen i
 
 | Gerät | Breite | Rahmen | Inhalt |
 | --- | --- | --- | --- |
-| iPhone | unter 768 px | Tab-Leiste unten mit fünf Zielen: Cockpit, Lager, ＋ Erfassen, Rezepte, Mehr. Eine Küche, die nur im Markt einkauft und nichts bestellt, hat Einkauf statt Rezepte (ADR-0015) | eine Spalte, höchstens `max-w-xl` |
-| iPad hochkant | 768 bis 1023 px | schmale Leiste in Traube, 96 px: Symbol mit kleinem Wort für jeden Bereich | höchstens `max-w-3xl`, Kennzahlen nebeneinander, so viele, wie es sind (bis vier, `KpiGrid`), Tabellen |
-| iPad quer, Web | ab 1024 px | Seitenleiste in Traube, 256 px, mit allen Bereichen in Gruppen | bis `max-w-6xl`, Karten nebeneinander, Tabellen mit allen Spalten |
+| iPhone | unter 768 px | Tab-Leiste unten mit den fünf Zielen: Heute, Lager, ＋ Erfassen, Rezepte, Mehr. Eine Küche, die nur im Markt einkauft und nichts bestellt, hat Einkauf statt Rezepte (ADR-0015, ADR-0036) | eine Spalte, höchstens `max-w-xl` |
+| iPad hochkant | 768 bis 1023 px | dieselben fünf Ziele als schmale Leiste in Traube, 96 px: Symbol mit kleinem Wort | höchstens `max-w-3xl`, Kennzahlen nebeneinander, so viele, wie es sind (bis vier, `KpiGrid`), Tabellen |
+| iPad quer, Web | ab 1024 px | dieselben fünf Ziele als Seitenleiste in Traube, 256 px | bis `max-w-6xl`, Karten nebeneinander, Tabellen mit allen Spalten |
 
-Die Seitenleiste gruppiert: Cockpit · Küche (Rezepte, Produktion, Menüplan, Auslieferung, Speisekarte) · Lager (Lager, Einkauf, Wo ist was?, Artikel; die Lieferanten erreicht man über Artikel) · Kontrolle (Zahlen, Selbstkontrolle) · zuletzt Betrieb. Ein Eintrag, der zu einer Funktion gehört, steht nur da, wenn der Betrieb sie nutzt; leere Gruppen fallen weg (`visibleNavGroups`, ADR-0015). Zuoberst steht «＋ Erfassen» in Kork.
+«＋ Erfassen» ist in jedem Rahmen das mittlere Ziel, gefüllt (am iPhone in Rotwein, in den Leisten in Kork). **«Mehr»** listet alle übrigen Bereiche in Gruppen: Küche (Rezepte, Produktion, Menüplan, Auslieferung, Speisekarte) · Lager (Lager, Einkauf, Wo ist was?, Artikel; die Lieferanten erreicht man über Artikel) · Kontrolle (Zahlen, Selbstkontrolle), ohne die fünf Ziele. Ein Eintrag, der zu einer Funktion gehört, steht nur da, wenn der Betrieb sie nutzt; leere Gruppen fallen weg (`moreGroups`, ADR-0015). **Zahnrad oben rechts:** «Einstellungen» steht über dem grossen Titel, 44 px, in Rotwein, auf der eigenen Seite mit einer Pille in `wine-100`; am iPhone auf «Heute» und «Mehr», ab 768 px auf jeder Seite (ADR-0036).
 
 Für Seiten heisst das: Klassen ohne Präfix sind das iPhone, `md:` ist das iPad hochkant, `lg:` das iPad quer und das Web. Ziele sind überall mindestens 44 px, Felder nie kleiner als 16 px, sichere Ränder sind eingerechnet.
 

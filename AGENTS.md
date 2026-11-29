@@ -39,10 +39,15 @@ apps/web/src/features/<name>/*.tsx              Seiten und ihre Tests
 
 ## Funktionen und Ansicht (ADR-0015)
 
-- Eine **Funktion des Betriebs** (elf, `MODULE_IDS`: Speisekarte, Bestellen bei Lieferanten, Einkauf im Markt, Produktion, Menüplan, Mahlzeiten, Auslieferung, Verkäufe, Zahlen, Wo ist was?, Team) ist optional. Ein Einstieg, der nur dann gilt, prüft `useModule('market')` oder `useModules()`. Die Navigation filtert über `NavItem.modules` (`app/nav.ts`). Der Kern ist immer da: Cockpit, Lager, Artikel, Rezepte, Selbstkontrolle.
+- Eine **Funktion des Betriebs** (elf, `MODULE_IDS`: Speisekarte, Bestellen bei Lieferanten, Einkauf im Markt, Produktion, Menüplan, Mahlzeiten, Auslieferung, Verkäufe, Zahlen, Wo ist was?, Team) ist optional. Ein Einstieg, der nur dann gilt, prüft `useModule('market')` oder `useModules()`. Die Navigation filtert über `NavItem.modules` (`app/nav.ts`). Der Kern ist immer da: Heute, Lager, Artikel, Rezepte, Selbstkontrolle.
 - **Auswertungen** (Diagramme, Zeitraum und Break-even in den Zahlen, Menu-Engineering, Verlauf der Temperaturen) zeigt nur die Ansicht «Erweitert»: `useDetailed()`. Ausnahme heute: Das Journal und die Bewegungen eines Artikels im Lager zeigt jede Ansicht, obwohl ADR-0015 sie unter «Erweitert» stellt. Die Ansicht gehört dem Gerät und steht nicht in der Sicherung (SE-13).
 - Ausgeschaltete Funktionen blenden nur ihre Einstiege aus; ihre Daten bleiben und ihre Adressen funktionieren weiter.
 - Das Einrichten (`/setup`, `business.setup`) schlägt die Funktionen aus drei Antworten vor: Betriebsart, Herkunft der Ware, Teamgrösse (`proposeSetup` in `domain/business-profiles.ts`).
+
+## Navigation (ADR-0036)
+
+- Jeder Rahmen zeigt genau fünf Ziele aus `primaryTargets` (`app/nav.ts`): Heute, zwei wählbare Ziele, «＋ Erfassen» in der Mitte, «Mehr». Ein neuer Bereich kommt in `navGroups`, mit `modules`, wenn er zu einer Funktion gehört, und landet unter «Mehr». Er wird nie ein sechstes Ziel.
+- Einstellungen des Betriebs und des Geräts liegen unter `/settings` hinter dem Zahnrad oben rechts, das der Rahmen setzt (`SettingsLink`).
 
 ## Kit-Regeln (Design-Stufe 2)
 

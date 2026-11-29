@@ -17,7 +17,7 @@
 | Datumsfeld als Text mit Kalender-Knopf, Datum vom Zürcher Tag | 0062, L-16, L-20 | übernommen | UI-Kit |
 | Dunkelmodus nach Gerät, eine Bedeutung pro Farbe | 0075, 0081 | übernommen | ADR-0009 |
 | Plätze mit Foto, Foto gross | 0056, 0082 | übernommen, für Kühlzelle und Posten | Modul «Wo ist was?» |
-| Seitenleiste auf iPad und Rechner, Sheets als Dialoge | 0092, 0093 | übernommen | ADR-0013 |
+| Seitenleiste auf iPad und Rechner, Sheets als Dialoge | 0092, 0093 | übernommen; abgewichen: Die Seitenleiste zeigt dieselben fünf Ziele wie die Tab-Leiste, alles andere steht unter «Mehr» (ADR-0036) | ADR-0013, ADR-0036 |
 | Grundfunktionen und Erweitert | 0095 | übernommen | ADR-0014 |
 | Seitenübergänge wie auf dem iPhone | 0088 | übernommen; die Hauptbereiche der Seitenleiste blenden über wie Tabs | 15.11.2026 |
 | Zurückwischen vom linken Rand (installierte App) | 0091 | übernommen; abgewichen: Ein Schritt, den das System macht (die Geste von iOS 27, der Zurück-Knopf des Browsers), wechselt die Seite ohne zweite Bewegung (ADR-0021) | 15.11.2026, 17.11.2026 |

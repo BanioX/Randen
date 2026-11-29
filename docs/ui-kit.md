@@ -18,6 +18,11 @@ All paths under `apps/web/src/ui/`. Optional props also accept `undefined`, exce
 - Types `ButtonVariant`, `ButtonSize`.
 - `Card.tsx`: `Card({ children; variant?: 'default'|'tip'|'premium'; padding?: 'normal'|'compact'; className? })`.
 
+## Frame (`app/`, ADR-0036)
+- `nav.ts`: `primaryTargets(modules, order?)` gives the five targets (`PrimaryTargets`, a tuple: Heute, slot, ＋ Erfassen, slot, Mehr); `moreGroups(modules, targets)` the groups of «Mehr». A new area goes into `navGroups`, never a sixth target.
+- `SettingsLink.tsx`: `SettingsLink({ current: boolean })`, the gear «Einstellungen» (44 px, `aria-current` on the settings). `AppShell` places it at the top right; pages never place the gear themselves.
+- `MorePage.tsx`: «Mehr», pure navigation from `moreGroups`.
+
 ## Page structure
 - `BackLink.tsx`: `BackLink({ to: string; label: string })`.
 - `PageHeader.tsx`: `PageHeader({ title: string; subtitle?: ReactNode; back?: { to: string; label: string }; actions?: ReactNode; level?: 1|2 })`. Renders the h1 with `large-title`; actions sit beside the title from md, below it on the phone; two or more actions become equal-width rows on the phone.

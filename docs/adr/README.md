@@ -16,7 +16,7 @@ Jeder Entscheid mit Folgen steht hier als eigene Datei `NNNN-titel.md` (ADR-0001
 | [0010](0010-du-in-a-business-product.md) | «du» auch im Geschäftsprodukt | angenommen (Albans Bestätigung offen) | 2026-11-14 |
 | [0011](0011-no-partner-integrations.md) | Keine Anbindungen an Kasse, Lieferanten und Gäste-Geräte | angenommen | 2026-11-14 |
 | [0012](0012-facts-with-sources.md) | Rechtliche Angaben nur mit Quelle, Richtwerte heissen Richtwerte | angenommen | 2026-11-14 |
-| [0013](0013-iphone-ipad-web.md) | Eine App für iPhone, iPad und Web | angenommen, ergänzt durch 0019 | 2026-11-14 |
+| [0013](0013-iphone-ipad-web.md) | Eine App für iPhone, iPad und Web | angenommen, ergänzt durch 0019 und 0036 | 2026-11-14 |
 | [0014](0014-essentials-and-extras.md) | Grundfunktionen zuerst, alles Weitere zum Einschalten | teilweise ersetzt durch 0015, der Rest durch 0022 (Entwurf) | 2026-11-15 |
 | [0015](0015-betriebsarten-und-funktionen.md) | Betriebsarten und Funktionen: jede Küche wählt ihre Komplexität | angenommen, ergänzt durch 0022 und 0031 (Entwurf) | 2026-11-15 |
 | [0016](0016-preisaenderung-durchrechnen.md) | Preisänderung durchrechnen: eine Frage, kein Eingriff | angenommen | 2026-11-15 |
@@ -39,3 +39,4 @@ Jeder Entscheid mit Folgen steht hier als eigene Datei `NNNN-titel.md` (ADR-0001
 | [0033](0033-vermittler-fuer-die-kopplung.md) | Vermittler für die Kopplung | Entwurf, zur Bestätigung durch Alban | 2026-11-24 |
 | [0034](0034-rollenprofile-stufen-und-arbeitsplatz.md) | Rollenprofile, Stufen und Arbeitsplatz je Rolle | Entwurf, zur Bestätigung durch Alban | 2026-11-24 |
 | [0035](0035-plattformfaehig-bauen-fuer-die-suite.md) | Plattformfähig bauen für die Suite Onestrand | Entwurf, zur Bestätigung durch Alban | 2026-11-24 |
+| [0036](0036-bedienmuster-fuenf-ziele-und-einstellungen.md) | Bedienmuster: fünf Ziele und Einstellungen oben rechts | angenommen | 2026-11-29 |

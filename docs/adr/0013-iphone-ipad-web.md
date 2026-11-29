@@ -1,6 +1,6 @@
 # ADR-0013: Eine App für iPhone, iPad und Web
 
-- **Status:** angenommen, für das Drucken in der installierten iOS-App ergänzt durch [ADR-0019](0019-drucken-und-sichern-ueber-pdf-und-teilen.md)
+- **Status:** angenommen, ergänzt durch [ADR-0019](0019-drucken-und-sichern-ueber-pdf-und-teilen.md) (Drucken in der installierten iOS-App) und [ADR-0036](0036-bedienmuster-fuenf-ziele-und-einstellungen.md) (fünf Ziele und Einstellungen oben rechts)
 - **Datum:** 2026-11-14
 
 ## Kontext
@@ -13,11 +13,11 @@ Alban (14.11.2026): «für iPhone / iPad / Web optimieren». Eine Küche nutzt R
 
 | Gerät | Breite | Navigation | Inhalt |
 | --- | --- | --- | --- |
-| **iPhone** | unter 768 px | Tab-Leiste unten mit fünf Zielen: Cockpit, Lager, ＋ Erfassen, Rezepte, Mehr | eine Spalte, das Wichtige unten in Daumenreichweite |
-| **iPad hochkant** | 768 bis 1023 px | schmale Leiste in Traube (96 px): Symbol mit kleinem Wort, jeder Bereich einen Tipp entfernt | die volle Breite für Tabellen und zwei Spalten |
-| **iPad quer und Web** | ab 1024 px | Seitenleiste in Traube (256 px) mit Gruppen | bis 1152 px breit, Karten nebeneinander, Tabellen mit allen Spalten |
+| **iPhone** | unter 768 px | Leiste unten: Heute, Lager, ＋ Erfassen, Rezepte, Mehr | eine Spalte, das Wichtige unten in Daumenreichweite |
+| **iPad hochkant** | 768 bis 1023 px | dieselben fünf Ziele als Leiste an der Seite (96 px, Traube): Symbol mit kleinem Wort | die volle Breite für Tabellen und zwei Spalten |
+| **iPad quer und Web** | ab 1024 px | dieselben fünf Ziele als Leiste an der Seite (256 px, Traube) | bis 1152 px breit, Karten nebeneinander, Tabellen mit allen Spalten |
 
-«＋ Erfassen» ist auf allen dreien einen Tipp entfernt: als mittlerer Tab am iPhone, als Knopf in Kork zuoberst in Leiste und Seitenleiste.
+«＋ Erfassen» ist in jedem Rahmen das mittlere Ziel. Alle anderen Bereiche stehen unter «Mehr». **Einstellungen oben rechts:** Das Zahnrad «Einstellungen» steht über dem grossen Titel, am iPhone auf «Heute» und «Mehr», ab 768 px auf jeder Seite.
 
 ### iPhone und iPad
 
@@ -42,6 +42,10 @@ Alban (14.11.2026): «für iPhone / iPad / Web optimieren». Eine Küche nutzt R
 - E2E und axe laufen in vier Ansichten: iPhone (390 × 844), iPad hochkant (820 × 1180), iPad quer (1180 × 820), Web (1440 × 900), hell und dunkel. Nichts scrollt seitwärts, nichts liegt hinter Leisten.
 - `pnpm preview:shots` zeigt jede Route in diesen Ansichten nebeneinander.
 - **Chromium ist nicht Safari** (Lektion aus Rettich, L-28): Gesten, Kamera, Home-Bildschirm und Tastatur nimmt Alban auf einem echten iPhone und iPad ab.
+
+## Nachtrag vom 29.11.2026
+
+Nach S-26 der Suite zeigen alle drei Rahmen dieselben fünf Ziele in derselben Reihenfolge; die Gruppen der Seitenleiste stehen jetzt unter «Mehr», die Einstellungen des Betriebs hinter dem Zahnrad oben rechts ([ADR-0036](0036-bedienmuster-fuenf-ziele-und-einstellungen.md)). Die Startseite heisst «Heute».
 
 ## Konsequenzen
 
