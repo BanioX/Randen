@@ -11,7 +11,7 @@
 
 Bis 28.11.2026 zeigte das iPhone fünf Tabs, das iPad und das Web dagegen eine Seitenleiste mit allen Bereichen in Gruppen und zuunterst «Betrieb». Dieselbe App hatte so zwei Bedienmuster, und «Mehr» war am iPhone Navigation und Einstellungen zugleich.
 
-Alban hat am 28.11.2026 die Regel S-26 der Suite für Randen angenommen. Sinngemäss (der Wortlaut steht in S-26):
+Alban, 25.11.2026, in der Suite (S-26, gekürzt um Namen): «[…] UI/UX. 5 Punkte unten. Einstellungen oben Rechts. Sie müssen für Nutzer die täglich […] nutzen einfach bedienbar sein weil sie dem bekannten muster folgen.» Für Randen am 28.11.2026: «Dr Jakob Nielsen Designsprache oben Rechts einstellungen unten 5 Felder siehe Business Suite». Sinngemäss:
 
 1. Genau fünf Ziele in der Leiste. Alles andere steht unter «Mehr».
 2. Die Einstellungen stehen oben rechts, hinter einem Zahnrad.
@@ -54,4 +54,4 @@ Die Leiste zeigt keine Zähler (S-26, Punkt 4). Eine **Zahl am App-Symbol** ([AD
 ## Offen
 
 - **ADR-0034 (Entwurf), Punkt 6:** Die Leisten der Vorlagen Fahrer:in und Aushilfe haben vier Einträge und kein «＋ Erfassen». Nach S-26 braucht jede Vorlage genau fünf Ziele mit «＋ Erfassen» in der Mitte; was dort für Rollen ohne «bedienen» steht, klärt AP-2.
-- **Definition of Done:** Vorschlag für eine Zeile in `CLAUDE.md`: «Bedienmuster (ADR-0036): genau fünf Ziele in jedem Rahmen, Einstellungen oben rechts, die zehn Prüfpunkte aus docs/regeln.md, Abschnitt J, durchgegangen». Alban entscheidet.
+- **Definition of Done:** Seit 29.11.2026 steht in `CLAUDE.md` die Zeile «Bedienmuster (ADR-0036): genau fünf Ziele in jedem Rahmen, Einstellungen oben rechts, die zehn Prüfpunkte aus `docs/regeln.md`, Abschnitt J, durchgegangen».
