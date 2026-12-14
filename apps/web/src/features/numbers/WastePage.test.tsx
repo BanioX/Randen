@@ -14,6 +14,7 @@ import { RandenDb } from '../../data/db';
 import { dexieStorage } from '../../data/dexie-storage';
 import { writeDetailed } from '../../app/view';
 import { WastePage } from './WastePage';
+import { numbersMessages as t } from './messages';
 
 afterEach(() => {
   window.localStorage.clear();
@@ -74,6 +75,12 @@ describe('Abschreiber of a period', () => {
       (await screen.findAllByText(/Keine Abschreiber in diesem Zeitraum|Abschreiber: CHF/)).length,
     ).toBeGreaterThan(0);
     expect(screen.queryByRole('img', { name: /grösste Art/ })).toBeNull();
+  });
+
+  it('leads on to the journal with a kit button', async () => {
+    await renderPrepared(<WastePage />, '/numbers/waste', () => Promise.resolve());
+    const door = await screen.findByRole('link', { name: t.wastePage.journal });
+    expect(door.className).toContain('min-h-12');
   });
 
   it('keeps the period in the address', async () => {

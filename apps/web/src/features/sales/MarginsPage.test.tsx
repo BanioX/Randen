@@ -53,6 +53,10 @@ describe('MarginsPage', () => {
     const row = within(table).getByText('Lachs mit Rahmsauce').closest('tr') as HTMLElement;
     expect(within(row).getAllByText('–').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(t.margins.incomplete(1))).toBeTruthy();
+    // The way to fix it is a kit button (44 px), not a bare link.
+    const fix = screen.getByRole('link', { name: t.margins.incompleteAction });
+    expect(fix.getAttribute('href')).toBe('/articles');
+    expect(fix.className).toContain('min-h-11');
   });
 
   it('links to the menu engineering only in the view «Erweitert»', async () => {
@@ -68,7 +72,8 @@ describe('MarginsPage', () => {
       const on = await renderApp(<MarginsPage />, { route: '/numbers/margins' });
       await screen.findByText(t.margins.empty.title);
       await sell(on, on.kitchen.recipes.salmonDish.id, 1, 3400);
-      expect(await screen.findByRole('link', { name: t.margins.engineering })).toBeTruthy();
+      const door = await screen.findByRole('link', { name: t.margins.engineering });
+      expect(door.className).toContain('min-h-12');
     } finally {
       window.localStorage.clear();
     }

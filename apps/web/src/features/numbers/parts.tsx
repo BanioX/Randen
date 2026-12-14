@@ -8,7 +8,6 @@ import {
 } from '@randen/core';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
 import { useMoney } from '../../app/hooks';
 import { paths } from '../../app/paths';
 import { ButtonLink } from '../../ui/Button';
@@ -99,12 +98,9 @@ export function IncompleteNotices({ incomplete }: { incomplete: Incomplete }) {
         tone="soon"
         variant="row"
         action={
-          <Link
-            to={paths.recipes()}
-            className="inline-flex min-h-11 items-center rounded-lg font-semibold text-accent-700 hover:underline"
-          >
+          <ButtonLink to={paths.recipes()} variant="secondary" size="sm">
             {t.notices.dishesAction}
-          </Link>
+          </ButtonLink>
         }
       >
         {t.notices.dishes(incomplete.dishesWithoutCost)}

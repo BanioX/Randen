@@ -1,11 +1,12 @@
 import { formatPercent, formatQuantity, rappen, type WasteReport } from '@randen/core';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { errorText, useMoney, useQueryResult, useToday } from '../../app/hooks';
 import { paths } from '../../app/paths';
 import { useDetailed } from '../../app/view';
 import { Card } from '../../ui/Card';
 import { DataTable, type DataTableColumn } from '../../ui/DataTable';
 import { Notice } from '../../ui/Notice';
+import { ButtonLink } from '../../ui/Button';
 import { PageHeader } from '../../ui/PageHeader';
 import { Section } from '../../ui/Section';
 import { SegmentedControl } from '../../ui/SegmentedControl';
@@ -134,12 +135,9 @@ function WasteView({
         />
       </Section>
       <p>
-        <Link
-          to={paths.journal()}
-          className="inline-flex min-h-11 items-center rounded-lg font-semibold text-accent-700 hover:underline"
-        >
+        <ButtonLink to={paths.journal()} variant="secondary">
           {t.wastePage.journal}
-        </Link>
+        </ButtonLink>
       </p>
     </div>
   );

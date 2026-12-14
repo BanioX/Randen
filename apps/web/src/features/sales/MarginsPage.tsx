@@ -6,7 +6,6 @@ import {
   type SalesMargins,
 } from '@randen/core';
 import { ChartColumn } from 'lucide-react';
-import { Link } from 'react-router';
 import { errorText, useMoney, useQueryResult, useToday } from '../../app/hooks';
 import { paths } from '../../app/paths';
 import { useDetailed } from '../../app/view';
@@ -21,9 +20,6 @@ import { salesMessages as t } from './messages';
 import { periodRange } from './shared';
 
 type Money = ReturnType<typeof useMoney>;
-
-const LINK =
-  'inline-flex min-h-11 items-center rounded-lg font-semibold text-accent-700 hover:underline';
 
 /**
  * «Margen»: the contribution margin («Deckungsbeitrag») per dish from the costing and the sales
@@ -144,9 +140,9 @@ function MarginsView({
           tone="soon"
           variant="row"
           action={
-            <Link to={paths.articles()} className={LINK}>
+            <ButtonLink to={paths.articles()} variant="secondary" size="sm">
               {t.margins.incompleteAction}
-            </Link>
+            </ButtonLink>
           }
         >
           {t.margins.incomplete(totals.incompleteDishes)}
@@ -175,9 +171,9 @@ function MarginsView({
       ) : null}
       {detailed ? (
         <p>
-          <Link to={paths.menuEngineering()} className={LINK}>
+          <ButtonLink to={paths.menuEngineering()} variant="secondary">
             {t.margins.engineering}
-          </Link>
+          </ButtonLink>
         </p>
       ) : null}
     </div>
