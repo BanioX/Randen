@@ -72,7 +72,7 @@ Aus AP-0 gehören nur die Fehler in 1.0: Befunde mit hohem Risiko, «Heute» um 
 | --- | --- |
 | Name der App, Titel, Manifest, Home-Bildschirm | `app/messages.ts` (`appName`), `index.html` (`<title>`, `apple-mobile-web-app-title`), `vite.config.ts` (`name`, `short_name`) |
 | Texte, die «Randen» als Subjekt nennen | rund 50 Stellen in den Katalogen: `settings` (Über, Einrichten, Sicherung, Löschen), `cockpit`, `recipes`, `articles`, `menu` («Zurück zu Randen»), `production`, `numbers`, `purchasing`, `areas`, `demo`, `app`, `ui/messages.files.ts` |
-| App-Symbol | `public/icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` aus `scripts/icons.ts` |
+| App-Symbol | `public/icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` aus `scripts/brand-icons.ts` |
 | PDFs | Eigenschaft `creator` in `ui/pdf/create.ts`, Farben in `ui/pdf/kit.ts` |
 | Speisekarte für Gäste | Gästeansicht (`features/menu/GuestPage.tsx`), Export als HTML (`core/modules/menu/html.ts`, Farben) |
 | Dateinamen | Sicherung `randen-sicherung-<Tag>.json` (Name der Datei, nicht ihr Format), Exporte und PDFs nach `ui/share-file.ts` |

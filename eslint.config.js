@@ -13,6 +13,7 @@ export default tseslint.config(
       '**/playwright-report/',
       '**/test-results/',
       '**/dev-dist/',
+      'apps/web/scripts/brand/strand-core.js',
       '**/.previews/',
       '.claude/',
     ],

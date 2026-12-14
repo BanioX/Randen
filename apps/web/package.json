@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "e2e": "playwright test",
+    "icons": "node scripts/brand-icons.ts",
     "preview:shots": "node scripts/preview.ts"
   },
   "dependencies": {

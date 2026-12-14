@@ -109,7 +109,7 @@ Für Seiten heisst das: Klassen ohne Präfix sind das iPhone, `md:` ist das iPad
 
 ## App-Symbol
 
-Eine weisse Rande mit rosa Schulter und drei Blättern auf Rotwein `#6D1F2F` (`apps/web/public/icon.svg`): die Schwester des Rettichs auf Smaragd. Die PNG-Symbole entstehen mit `node apps/web/scripts/icons.ts`.
+Eine weisse Rande mit rosa Schulter und drei Blättern auf Rotwein `#6D1F2F` (`apps/web/public/icon.svg`): die Schwester des Rettichs auf Smaragd. Die PNG-Symbole entstehen mit `pnpm --filter @randen/web icons` (`scripts/brand-icons.ts`, ADR-0038).
 
 ## Druck
 

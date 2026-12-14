@@ -6,3 +6,4 @@ test-results/
 .previews/
 .claude/
 *.md
+apps/web/scripts/brand/strand-core.js
