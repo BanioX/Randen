@@ -374,6 +374,10 @@ export const stockMessages = {
       action: 'Abschliessen',
     },
     done: (amount: string) => `Inventur abgeschlossen, Differenz ${amount}`,
+    limited: (count: number) =>
+      count === 1
+        ? 'Bei 1 Charge wurde nach dem Zähltag mehr entnommen, als du gezählt hast. Der Bestand steht dort auf 0.'
+        : `Bei ${count} Chargen wurde nach dem Zähltag mehr entnommen, als du gezählt hast. Der Bestand steht dort auf 0.`,
     emptyTitle: 'Nichts zu zählen',
     emptyText: 'In diesem Lagerbereich liegt keine Charge. Gefundenes kannst du trotzdem erfassen.',
     sheet: {

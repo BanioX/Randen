@@ -27,9 +27,21 @@ async function expectLedgerBalanced(t: TestContext) {
     expect(roundQuantity(ofArticle.reduce((sum, lot) => sum + lot.quantity, 0))).toBe(
       roundQuantity(moved.reduce((sum, movement) => sum + movement.quantity, 0)),
     );
-    expect(ofArticle.reduce((sum, lot) => sum + lineValue(lot.quantity, lot.pricePer1000), 0)).toBe(
-      moved.reduce((sum, movement) => sum + movement.valueRappen, 0),
-    );
+    // A lot that came in at an exact amount carries the rounding of its price until it is used up.
+    const carry = (lot: (typeof lots)[number]) => {
+      const receipt = movements.find(
+        (movement) => movement.lotId === lot.id && movement.type === 'receipt',
+      );
+      return receipt === undefined || lot.quantity === 0
+        ? 0
+        : receipt.valueRappen - lineValue(receipt.quantity, lot.pricePer1000);
+    };
+    expect(
+      ofArticle.reduce(
+        (sum, lot) => sum + lineValue(lot.quantity, lot.pricePer1000) + carry(lot),
+        0,
+      ),
+    ).toBe(moved.reduce((sum, movement) => sum + movement.valueRappen, 0));
   }
 }
 

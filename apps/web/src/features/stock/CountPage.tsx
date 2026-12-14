@@ -271,7 +271,10 @@ export function CountPage() {
           ...(entry.expiresOn === null ? {} : { expiresOn: entry.expiresOn }),
         })),
       });
-      const text = t.done(amount(booked.valueDeltaRappen));
+      const text =
+        booked.limitedLotIds.length === 0
+          ? t.done(amount(booked.valueDeltaRappen))
+          : `${t.done(amount(booked.valueDeltaRappen))}. ${t.limited(booked.limitedLotIds.length)}`;
       toast({ text, tone: 'ok' });
       setDone(text);
       setCounted({});

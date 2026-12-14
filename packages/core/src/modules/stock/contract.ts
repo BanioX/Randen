@@ -490,6 +490,8 @@ export const stockContract = {
       adjusted: z.int(),
       valueDeltaRappen: RappenSchema,
       foundLotIds: z.array(IdSchema),
+      /** Lots of a count dated back where later withdrawals exceeded the count: left at 0. */
+      limitedLotIds: z.array(IdSchema),
     }),
   }),
   'stock.journal': query({

@@ -40,6 +40,11 @@ export interface ReceiveInput {
   supplierId?: Id | undefined;
   deliveryId?: Id | undefined;
   productionId?: Id | undefined;
+  /**
+   * The value of the receipt when it is known exactly (the amount on the delivery note), where
+   * a unit price rounded to a whole Rappen per 1000 units cannot say it. Default: quantity × price.
+   */
+  valueRappen?: number | undefined;
   /** The count that found these goods: its movement is then a count difference. */
   countId?: Id | undefined;
   origin: LotOrigin;
@@ -99,9 +104,22 @@ export function createStockLedger(ctx: AppContext) {
     const delta = roundQuantity(after - lot.quantity);
     // The value moves with the quantity; taking the difference of the lot's value before and
     // after means the movements of a lot add up to its value exactly, without rounding drift.
-    const valueDelta = rappen(
+    let valueDelta = rappen(
       lineValue(after, lot.pricePer1000) - lineValue(lot.quantity, lot.pricePer1000),
     );
+    if (after === 0 && lot.quantity > 0) {
+      // A lot that came in at an exact amount carries the rounding of its price. The last
+      // movement takes it, so the movements of an emptied lot add up to exactly nothing.
+      const own = (await storage.movements.ofBusiness(lot.businessId)).filter(
+        (movement) => movement.lotId === lot.id,
+      );
+      // Only a lot whose movements explain all its quantity: a split lot has none for a part.
+      if (
+        roundQuantity(own.reduce((sum, movement) => sum + movement.quantity, 0)) === lot.quantity
+      ) {
+        valueDelta = rappen(0 - own.reduce((sum, movement) => sum + movement.valueRappen, 0));
+      }
+    }
     const now = clock.now();
     await storage.lots.put(
       StockLotSchema.parse({
@@ -197,7 +215,7 @@ export function createStockLedger(ctx: AppContext) {
         articleId: lot.articleId,
         type: RECEIPT_TYPE[input.origin],
         quantity,
-        valueRappen: lineValue(quantity, lot.pricePer1000),
+        valueRappen: input.valueRappen ?? lineValue(quantity, lot.pricePer1000),
         on: input.receivedOn,
         at: now,
         actor,
@@ -337,25 +355,44 @@ export function createStockLedger(ctx: AppContext) {
     on: LocalDate;
     countId?: Id | undefined;
     note?: string | undefined;
-  }): Promise<{ delta: number; valueDeltaRappen: Rappen; lot: StockLot; expected: number }> {
+  }): Promise<{
+    delta: number;
+    valueDeltaRappen: Rappen;
+    lot: StockLot;
+    expected: number;
+    /** True if later withdrawals exceeded the count: the lot stands at 0 and part of the difference is not booked. */
+    limited: boolean;
+  }> {
     const lot = await requireRow(storage.lots, input.businessId, input.lotId, 'Lot');
     if (input.counted < 0) {
       throw new CommandError('invalid', 'A counted quantity cannot be negative');
     }
-    const later = (await storage.movements.ofBusiness(input.businessId))
-      .filter((movement) => movement.lotId === lot.id && movement.on > input.on)
-      .reduce((sum, movement) => sum + movement.quantity, 0);
+    // Movements of the counted day itself count as before the count. Only a count dated back
+    // can have later movements, so today's count reads none.
+    const later =
+      input.on >= clock.today()
+        ? 0
+        : (await storage.movements.ofBusiness(input.businessId))
+            .filter((movement) => movement.lotId === lot.id && movement.on > input.on)
+            .reduce((sum, movement) => sum + movement.quantity, 0);
     const expected = Math.max(0, roundQuantity(lot.quantity - later));
     const difference = roundQuantity(input.counted - expected);
     if (difference === 0) {
-      return { delta: 0, valueDeltaRappen: rappen(0), lot, expected };
+      return { delta: 0, valueDeltaRappen: rappen(0), lot, expected, limited: false };
     }
     // Later withdrawals larger than the count cannot be undone: the lot cannot go below nothing.
-    const booked = await book(lot, Math.max(0, lot.quantity + difference), 'adjustment', input.on, {
+    const target = roundQuantity(lot.quantity + difference);
+    const booked = await book(lot, Math.max(0, target), 'adjustment', input.on, {
       countId: input.countId,
       note: input.note,
     });
-    return { delta: booked.quantity, valueDeltaRappen: booked.valueRappen, lot, expected };
+    return {
+      delta: booked.quantity,
+      valueDeltaRappen: booked.valueRappen,
+      lot,
+      expected,
+      limited: target < 0,
+    };
   }
 
   /**

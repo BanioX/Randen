@@ -495,6 +495,7 @@ export function createStockUseCases(ctx: AppContext) {
         supplierId: extra.supplierId,
         deliveryId: extra.deliveryId,
         origin: extra.origin,
+        valueRappen: line.lineTotalRappen,
         // An opening stock is no purchase, but it may bring the first price of an article.
         ...(extra.origin === 'opening' ? { updateArticlePrice: article.pricePer1000 === 0 } : {}),
       });
@@ -818,6 +819,7 @@ export function createStockUseCases(ctx: AppContext) {
       }
       const countId = ids.next();
       const lines: InventoryCount['lines'] = [];
+      const limitedLotIds: Id[] = [];
       let adjusted = 0;
       for (const line of input.lines) {
         const result = await ledger.adjust({
@@ -828,6 +830,9 @@ export function createStockUseCases(ctx: AppContext) {
           countId,
         });
         adjusted += result.delta === 0 ? 0 : 1;
+        if (result.limited) {
+          limitedLotIds.push(line.lotId);
+        }
         // A line that matches is part of the record, but books nothing.
         lines.push({
           lotId: line.lotId,
@@ -889,7 +894,14 @@ export function createStockUseCases(ctx: AppContext) {
         found: foundLotIds.length,
         valueDeltaRappen,
       });
-      return { countId, lineCount: lines.length, adjusted, valueDeltaRappen, foundLotIds };
+      return {
+        countId,
+        lineCount: lines.length,
+        adjusted,
+        valueDeltaRappen,
+        foundLotIds,
+        limitedLotIds,
+      };
     });
   };
 

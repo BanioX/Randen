@@ -146,6 +146,24 @@ describe('CountPage', () => {
     expect(record).not.toHaveProperty('areaId');
   });
 
+  it('does not count a lot whose field was typed in and emptied again', async () => {
+    const { user, t, kitchen } = await renderApp(<CountPage />, { route: '/stock/count' });
+    const eggs = await counted(/^Gezählt, Eier/);
+    await user.type(eggs, '54');
+    await user.click(await screen.findByRole('radio', { name: 'Trockenlager' }));
+    await user.click(await screen.findByRole('radio', { name: 'Alle' }));
+    const again = await counted(/^Gezählt, Eier/);
+    await user.clear(again);
+    await user.type(await counted(/^Gezählt, Weissmehl/), '3.5');
+    expect(await screen.findByText('1 von 10 gezählt, Differenz CHF 0.80')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Inventur abschliessen' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Inventur abschliessen?' });
+    expect(within(dialog).queryByText(/Eier/)).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Abschliessen' }));
+    expect(await screen.findByText('Inventur abgeschlossen, Differenz CHF 0.80')).toBeTruthy();
+    expect((await t.storage.lots.get(kitchen.lots.eggs.id))?.quantity).toBe(60);
+  });
+
   it('asks before finishing, can be called off, and does not finish with nothing counted', async () => {
     const { user, t } = await renderApp(<CountPage />, { route: '/stock/count' });
     const eggs = await counted(/^Gezählt, Eier/);
