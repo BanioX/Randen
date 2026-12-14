@@ -37,6 +37,24 @@ describe('old settings addresses (ADR-0036)', () => {
     expect(await screen.findByText('Adresse: /settings/demo?load=1')).toBeTruthy();
   });
 
+  it.each(['business', 'team', 'features', 'data', 'demo', 'about'])(
+    'lead /more/%s to its settings page',
+    async (page) => {
+      open(`/more/${page}`);
+      expect(await screen.findByText(`Adresse: /settings/${page}`)).toBeTruthy();
+    },
+  );
+
+  it('lead /more/settings and unknown /more addresses to the settings overview', async () => {
+    open('/more/settings?x=1');
+    expect(await screen.findByText('Adresse: /settings?x=1')).toBeTruthy();
+  });
+
+  it('lead an unknown /more address to the settings overview', async () => {
+    open('/more/nothing-here/deep');
+    expect(await screen.findByText('Adresse: /settings')).toBeTruthy();
+  });
+
   it('leave «Mehr» itself alone', async () => {
     open('/more');
     expect(await screen.findByRole('heading', { level: 1, name: 'Mehr' })).toBeTruthy();
