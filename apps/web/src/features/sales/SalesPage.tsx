@@ -43,7 +43,7 @@ export function SalesPage() {
   };
 
   // The empty day carries the one «add» action itself; the header takes it over with the first sale.
-  const emptyDay = result.data !== undefined && result.data.sales.length === 0;
+  const emptyDay = result.data?.sales.length === 0;
   const header = (
     <PageHeader
       title={t.title}
