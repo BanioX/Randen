@@ -128,10 +128,13 @@ export function AppDataProvider({
       });
     };
     const arm = () => {
-      timer = setTimeout(() => {
-        refresh();
-        arm();
-      }, msUntilZurichMidnight(Date.parse(clock.now())));
+      timer = setTimeout(
+        () => {
+          refresh();
+          arm();
+        },
+        msUntilZurichMidnight(Date.parse(clock.now())),
+      );
     };
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
