@@ -1068,3 +1068,51 @@ describe('articles.delete', () => {
     expect(await t.storage.articles.get(articleId)).not.toHaveProperty('deletedAt');
   });
 });
+
+describe('articles.get: declaration of a component (F-12)', () => {
+  it('shows exactly what the recipe declares and ignores the stored copy and its marker', async () => {
+    const { t, kitchen, run } = await setup();
+    const jus = kitchen.articles.jus;
+    await t.storage.articles.put(
+      ArticleSchema.parse({
+        ...jus,
+        allergens: ['nuts'],
+        traces: ['soy'],
+        diet: 'vegan',
+        allergensUnchecked: true,
+      }),
+    );
+    const { article: view } = await run['articles.get']({
+      businessId: t.businessId,
+      articleId: jus.id,
+    });
+    expect(view.allergens).toEqual(['milk', 'sulphites']);
+    expect(view.traces).toEqual([]);
+    expect(view.diet).toBe('vegetarian');
+    expect(view.allergensUnchecked).toBeUndefined();
+    const row = (await run['articles.list']({ businessId: t.businessId })).rows.find(
+      (item) => item.id === jus.id,
+    );
+    expect(row?.missing).not.toContain('allergens');
+  });
+
+  it('is open and claims no vegan diet when the recipe of the component is gone', async () => {
+    const { t, kitchen, run } = await setup();
+    const jus = kitchen.articles.jus;
+    await t.storage.articles.put(
+      ArticleSchema.parse({ ...jus, allergens: ['milk'], traces: [], diet: 'vegan' }),
+    );
+    await t.storage.recipes.put({ ...kitchen.recipes.jus, deletedAt: t.clock.now() });
+    const { article: view } = await run['articles.get']({
+      businessId: t.businessId,
+      articleId: jus.id,
+    });
+    expect(view.allergens).toEqual(['milk']);
+    expect(view.diet).toBe('omnivore');
+    expect(view.allergensUnchecked).toBe(true);
+    const row = (await run['articles.list']({ businessId: t.businessId })).rows.find(
+      (item) => item.id === jus.id,
+    );
+    expect(row?.missing).toContain('allergens');
+  });
+});

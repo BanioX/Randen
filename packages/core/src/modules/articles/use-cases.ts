@@ -205,29 +205,49 @@ export function createArticlesUseCases(ctx: AppContext) {
     rappen(effectiveUnitPrice(article, book.cost) ?? 0);
 
   /**
-   * Allergens, traces and diet of an article. Bought goods: as typed. A component: what its
-   * recipe declares through all its ingredients, so nothing is kept twice (ADR-0008).
+   * Allergens, traces and diet of an article, by the same rule as `declarationOf`. Bought
+   * goods: as typed. A component with a live recipe: exactly what its recipe declares through
+   * all its ingredients; what is stored on the article is ignored (ADR-0008). A component whose
+   * recipe is gone: incomplete, the stored copy may add allergens but gives no diet.
+   * `open` is true while the declaration is not complete or was never checked.
    */
   function declared(
     article: Article,
     book: Book,
-  ): { allergens: AllergenId[]; traces: AllergenId[]; diet: Diet } {
-    const recipe =
-      article.kind === 'prepared' && article.recipeId !== undefined
-        ? book.recipeById.get(article.recipeId)
-        : undefined;
-    const fromRecipe = recipe === undefined ? undefined : declarationOf(recipe, book.declaration);
-    const allergens = sortAllergens([...article.allergens, ...(fromRecipe?.allergens ?? [])]);
+  ): { allergens: AllergenId[]; traces: AllergenId[]; diet: Diet; open: boolean } {
+    if (article.kind === 'prepared' && article.recipeId !== undefined) {
+      const recipe = book.recipeById.get(article.recipeId);
+      if (recipe === undefined) {
+        const allergens = sortAllergens(article.allergens);
+        return {
+          allergens,
+          traces: sortAllergens(article.traces).filter((id) => !allergens.includes(id)),
+          diet: 'omnivore',
+          open: true,
+        };
+      }
+      const fromRecipe = declarationOf(recipe, book.declaration);
+      return {
+        allergens: fromRecipe.allergens,
+        traces: fromRecipe.traces,
+        diet: fromRecipe.diet,
+        open: fromRecipe.incomplete,
+      };
+    }
     return {
-      allergens,
-      traces: sortAllergens([...article.traces, ...(fromRecipe?.traces ?? [])]).filter(
-        (id) => !allergens.includes(id),
-      ),
-      diet: combineDiets([
-        article.diet,
-        ...(fromRecipe?.diet === undefined ? [] : [fromRecipe.diet]),
-      ]),
+      allergens: sortAllergens(article.allergens),
+      traces: sortAllergens(article.traces).filter((id) => !article.allergens.includes(id)),
+      diet: article.diet,
+      open: article.allergensUnchecked === true,
     };
+  }
+
+  const withoutOpen = ({ open: _open, ...rest }: ReturnType<typeof declared>) => rest;
+
+  /** The declaration of an article as the views show it (without the internal `open`). */
+  function declarationView(article: Article, book: Book) {
+    const { open, ...rest } = declared(article, book);
+    return { ...rest, ...(open ? { allergensUnchecked: true as const } : {}) };
   }
 
   /** What a professional still has to complete: no price, meat or fish without a country, no supplier. */
@@ -245,7 +265,7 @@ export function createArticlesUseCases(ctx: AppContext) {
     ) {
       missing.push('supplier');
     }
-    if (article.allergensUnchecked === true) {
+    if (declared(article, book).open) {
       missing.push('allergens');
     }
     return missing;
@@ -291,7 +311,7 @@ export function createArticlesUseCases(ctx: AppContext) {
       stockValueRappen: stock.valueRappen,
       ...(article.minStock === undefined ? {} : { minStock: article.minStock }),
       belowMin: belowMin(article, stock.quantity),
-      ...declared(article, book),
+      ...withoutOpen(declared(article, book)),
       active: article.active,
       missing: missingOf(article, book),
     };
@@ -450,9 +470,8 @@ export function createArticlesUseCases(ctx: AppContext) {
       pricePer1000: article.pricePer1000,
       effectivePricePer1000: priceOf(article, book),
       yieldBps: article.yieldBps,
-      ...declared(article, book),
+      ...declarationView(article, book),
       ...placeOf(article, book),
-      ...(article.allergensUnchecked === true ? { allergensUnchecked: true as const } : {}),
       ...defined({
         supplierArticleNumber: article.supplierArticleNumber,
         packSize: article.packSize,
