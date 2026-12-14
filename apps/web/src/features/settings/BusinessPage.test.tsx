@@ -105,4 +105,27 @@ describe('Betrieb (H3)', () => {
       setupAt: before.updatedAt,
     });
   });
+
+  it('does not send a field that was changed and changed back', async () => {
+    const { user, t } = await renderBusiness();
+    const target = await screen.findByRole('textbox', { name: /Ziel Wareneinsatz/ });
+    const before = await t.storage.businesses.get(t.businessId);
+    if (before === undefined) {
+      throw new Error('No business');
+    }
+    // Elsewhere the target became 40 %; the form still shows 30 %.
+    await t.storage.businesses.put({ ...before, targetFoodCostBps: 4000 });
+    await user.clear(target);
+    await user.type(target, '35');
+    await user.clear(target);
+    await user.type(target, '30');
+    const name = screen.getByRole('textbox', { name: /Name des Betriebs/ });
+    await user.clear(name);
+    await user.type(name, 'Neue Küche');
+    await user.click(screen.getByRole('button', { name: 'Sichern' }));
+    await waitFor(async () => {
+      expect((await t.storage.businesses.get(t.businessId))?.name).toBe('Neue Küche');
+    });
+    expect((await t.storage.businesses.get(t.businessId))?.targetFoodCostBps).toBe(4000);
+  });
 });

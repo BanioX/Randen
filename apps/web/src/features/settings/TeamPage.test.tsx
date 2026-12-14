@@ -99,4 +99,21 @@ describe('Team (ADR-0015, function «team»)', () => {
     );
     expect(stored?.deletedAt).toBeDefined();
   });
+
+  it('keeps the person who works now switched on, and says why', async () => {
+    const { user } = await renderApp(<TeamPage />, {
+      route: '/settings/team',
+      path: '/settings/team',
+    });
+    // A second active person, so «the last active person» is not the reason.
+    await user.click(await screen.findByRole('button', { name: 'Person erfassen' }));
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Dora Zweit');
+    await user.click(screen.getByRole('button', { name: 'Sichern' }));
+    await screen.findByText('Dora Zweit');
+    await user.click(screen.getByRole('button', { name: /Testperson/ }));
+    const active = await screen.findByRole<HTMLInputElement>('switch');
+    expect(active.disabled).toBe(true);
+    expect(active.checked).toBe(true);
+    expect(screen.getByText('Die Person, die gerade arbeitet, bleibt eingeschaltet.')).toBeTruthy();
+  });
 });
