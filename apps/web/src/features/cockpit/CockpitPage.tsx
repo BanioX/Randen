@@ -34,6 +34,9 @@ export function CockpitPage() {
   // Words follow the business: a kitchen that fetches its goods and orders nothing books a
   // purchase with its receipt. Both lead to the same page.
   const purchase = modules.has('market') && !modules.has('ordering');
+  // One main action per page (docs/design.md): an empty business is led by «Einrichten» or the
+  // demo, so the receipt steps back to a quiet button until there is something to receive into.
+  const emptyBusiness = result.data?.setup.empty === true;
 
   return (
     <>
@@ -41,7 +44,11 @@ export function CockpitPage() {
         title={t.title}
         subtitle={dateInWords(today)}
         actions={
-          <ButtonLink to={paths.receive()} icon={Plus}>
+          <ButtonLink
+            to={paths.receive()}
+            icon={Plus}
+            variant={emptyBusiness ? 'secondary' : 'primary'}
+          >
             {purchase ? t.purchase : t.receive}
           </ButtonLink>
         }

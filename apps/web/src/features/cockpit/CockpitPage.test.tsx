@@ -101,6 +101,7 @@ describe('CockpitPage', () => {
     const { kitchen } = await open();
     expect(await screen.findByRole('heading', { level: 1, name: 'Heute' })).toBeTruthy();
     expect(screen.getByText('Samstag, 14. November 2026')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Wareneingang' }).className).toContain('bg-accent-500');
     expect(screen.getByRole('link', { name: 'Wareneingang' }).getAttribute('href')).toBe(
       '/stock/receive',
     );
@@ -473,6 +474,15 @@ describe('CockpitPage, an empty business', () => {
     expect(screen.queryByLabelText('Im Betrieb suchen')).toBeNull();
     // A new business is offered the setup first.
     expect(screen.getByRole('link', { name: 'Einrichten' }).getAttribute('href')).toBe('/setup');
+  });
+
+  it('keeps one main action: the receipt is a quiet button, the setup leads', async () => {
+    await renderKitchen(<CockpitPage />, 'empty');
+    await screen.findByRole('heading', { level: 2, name: 'Demo-Betrieb laden' });
+    const receipt = screen.getByRole('link', { name: 'Wareneingang' });
+    expect(receipt.className).toContain('border-line');
+    expect(receipt.className).not.toContain('bg-accent-500');
+    expect(screen.getByRole('link', { name: 'Einrichten' }).className).toContain('bg-accent-500');
   });
 });
 
