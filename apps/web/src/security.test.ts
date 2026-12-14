@@ -212,3 +212,23 @@ describe('imported and typed text is only ever shown as text', () => {
     }
   });
 });
+
+describe('service worker (vite.config.ts)', () => {
+  const config = readFileSync(resolve(webRoot, 'vite.config.ts'), 'utf8');
+
+  it('caches only the files of the build, and nothing at run time', () => {
+    // No `runtimeCaching`: no request made while the app runs is ever stored by the worker, so
+    // no answer with kitchen data and no foreign address can end up in a cache. The data lives in
+    // IndexedDB, which a service worker never sees.
+    expect(config).not.toMatch(/runtimeCaching|urlPattern|StaleWhileRevalidate|NetworkFirst/);
+    expect(config).not.toMatch(/additionalManifestEntries|importScripts|https?:\/\//);
+    const patterns = /globPatterns:\s*\[([^\]]*)\]/.exec(config)?.[1] ?? '';
+    expect(patterns).toContain('js');
+    expect(patterns).not.toMatch(/json|csv|jpe?g|webp|pdf|\*\*\/\*['"]/);
+  });
+
+  it('updates by itself, and the old chunks are dropped (then «Neue Version» reloads once)', () => {
+    expect(config).toContain("registerType: 'autoUpdate'");
+    expect(config).not.toContain('cleanupOutdatedCaches: false');
+  });
+});
