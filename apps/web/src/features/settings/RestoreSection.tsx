@@ -14,7 +14,7 @@ import {
   WrongPasswordError,
   type EncryptedBackup,
 } from './backup-crypto';
-import { readTextFile } from './files';
+import { FileTooLargeError, readTextFile } from './files';
 import { PasswordField } from './PasswordField';
 import { reloadApp } from './reload';
 import { settingsMessages } from './messages';
@@ -86,8 +86,8 @@ export function RestoreSection() {
     let text: string;
     try {
       text = await readTextFile(file);
-    } catch {
-      setError(t.readFailed);
+    } catch (failure) {
+      setError(failure instanceof FileTooLargeError ? t.tooLarge : t.readFailed);
       return;
     }
     let json: unknown;

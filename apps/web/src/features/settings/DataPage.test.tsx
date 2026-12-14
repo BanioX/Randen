@@ -283,6 +283,40 @@ describe('Daten und Sicherung (ADR-0006)', () => {
     expect(reloadApp).not.toHaveBeenCalled();
   });
 
+  it('refuses a huge file before reading it, so the tab does not freeze', async () => {
+    const { user } = await renderData();
+    const file = new File(['{}'], 'riesig.json', { type: 'application/json' });
+    // A file of 300 MB without allocating it: the size is what the page looks at first.
+    Object.defineProperty(file, 'size', { value: 300 * 1024 * 1024 });
+    const read = vi.spyOn(file, 'text');
+    await user.upload(await screen.findByLabelText('Sicherungsdatei wählen'), file);
+    expect(await screen.findByText(/zu gross/)).toBeTruthy();
+    expect(read).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Sicherung zurückholen' })).toBeNull();
+  });
+
+  it('does not let a «__proto__» key in a file change what every object is', async () => {
+    const { user, t } = await renderData();
+    const document = await t.useCases['settings.export']({ businessId: t.businessId });
+    // JSON.parse makes «__proto__» an own key; nothing may copy it onto an object's prototype.
+    const text = JSON.stringify(document).replace(
+      '{"format"',
+      '{"__proto__":{"polluted":"yes"},"constructor":{"prototype":{"polluted":"yes"}},"format"',
+    );
+    expect(text).toContain('__proto__');
+    await user.upload(
+      await screen.findByLabelText('Sicherungsdatei wählen'),
+      new File([text], 'proto.json', { type: 'application/json' }),
+    );
+    await user.click(await screen.findByRole('button', { name: 'Sicherung zurückholen' }));
+    await user.click(screen.getByRole('button', { name: 'Zurückholen' }));
+    await waitFor(() => {
+      expect(reloadApp).toHaveBeenCalledTimes(1);
+    });
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect(Object.prototype.hasOwnProperty.call(Object.prototype, 'polluted')).toBe(false);
+  });
+
   const NEWER = 'Diese Sicherung stammt aus einer neueren Version. Aktualisiere zuerst die App.';
 
   it('refuses a backup of a newer revision, plain and protected, as too new (F-33, U-05)', async () => {

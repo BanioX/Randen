@@ -8,6 +8,11 @@ export const PHOTO_MAX_SIDE = 1280;
 /** A stored photo stays under this many characters, well below what the model accepts. */
 export const PHOTO_MAX_LENGTH = 450_000;
 
+/** A file larger than this is refused unread: 50 MB is far beyond any phone photo. */
+export const PHOTO_MAX_FILE_BYTES = 50 * 1024 * 1024;
+/** A picture of more pixels than this (200 megapixels) is refused; a canvas that big runs out of memory. */
+const MAX_PIXELS = 200_000_000;
+
 const QUALITIES = [0.82, 0.72, 0.62, 0.52, 0.42, 0.32];
 /** Below this side even the lowest quality should fit; smaller pictures show nothing useful. */
 const MIN_SIDE = 320;
@@ -104,8 +109,14 @@ export async function compressPhoto(
   file: Blob,
   tools: PhotoTools = browserPhotoTools,
 ): Promise<string> {
+  if (file.size > PHOTO_MAX_FILE_BYTES) {
+    throw new Error('The file is too large');
+  }
   const source = await tools.decode(file);
   try {
+    if (source.width * source.height > MAX_PIXELS) {
+      throw new Error('The picture is too large');
+    }
     if (source.width <= 0 || source.height <= 0) {
       throw new Error('The picture is empty');
     }

@@ -8,6 +8,7 @@ import { formMessages } from './messages.forms';
 import {
   browserPhotoTools,
   compressPhoto,
+  PHOTO_MAX_FILE_BYTES,
   PHOTO_MAX_LENGTH,
   PHOTO_MAX_SIDE,
   type PhotoTools,
@@ -109,6 +110,21 @@ describe('compressPhoto', () => {
     const { tools, close } = fakeTools({ width: 1280, height: 960 }, 500);
     await expect(compressPhoto(file, tools)).rejects.toThrow();
     expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a huge file before decoding it, so the tab cannot run out of memory', async () => {
+    const { tools } = fakeTools({ width: 1000, height: 1000 }, 0.1);
+    const decode = vi.spyOn(tools, 'decode');
+    const file = new File(['x'], 'riesig.jpg', { type: 'image/jpeg' });
+    Object.defineProperty(file, 'size', { value: PHOTO_MAX_FILE_BYTES + 1 });
+    await expect(compressPhoto(file, tools)).rejects.toThrow('too large');
+    expect(decode).not.toHaveBeenCalled();
+  });
+
+  it('rejects a picture with an absurd number of pixels, and frees it', async () => {
+    const { tools, close } = fakeTools({ width: 40_000, height: 40_000 }, 0.1);
+    await expect(compressPhoto(new File(['x'], 'a.jpg'), tools)).rejects.toThrow('too large');
+    expect(close).toHaveBeenCalled();
   });
 
   it('rejects a file that is no picture', async () => {

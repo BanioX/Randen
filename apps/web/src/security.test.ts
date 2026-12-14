@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseHeadersFile } from '../scripts/static-headers.ts';
@@ -184,5 +184,31 @@ describe('index.html', () => {
   it('is called «Randen» and speaks Swiss German', () => {
     expect(page.title).toBe('Randen');
     expect(page.documentElement.lang).toBe('de-CH');
+  });
+});
+
+describe('imported and typed text is only ever shown as text', () => {
+  /** Every source file of the app and of the core, without tests. */
+  function sources(dir: string): string[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const path = resolve(dir, entry.name);
+      if (entry.isDirectory()) {
+        return entry.name === 'node_modules' ? [] : sources(path);
+      }
+      return /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [path] : [];
+    });
+  }
+
+  it('uses no way to turn text into markup or code', () => {
+    const forbidden =
+      /dangerouslySetInnerHTML|\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML|document\.write\(|\beval\(|new Function\(|setTimeout\(\s*['"`]/;
+    const files = [
+      ...sources(resolve(webRoot, 'src')),
+      ...sources(resolve(webRoot, '..', '..', 'packages', 'core', 'src')),
+    ];
+    expect(files.length).toBeGreaterThan(100);
+    for (const file of files) {
+      expect(readFileSync(file, 'utf8'), file).not.toMatch(forbidden);
+    }
   });
 });

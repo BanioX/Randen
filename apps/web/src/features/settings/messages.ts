@@ -258,6 +258,7 @@ export const settingsMessages = {
     chooseFile: 'Sicherungsdatei wählen',
     chooseFileHint: 'Eine Datei mit der Endung .json.',
     readFailed: 'Die Datei lässt sich nicht lesen. Wähle eine andere Datei.',
+    tooLarge: 'Die Datei ist zu gross (höchstens 200 MB). Wähle eine andere Datei.',
     notRandenFile: 'Diese Datei ist keine Sicherung von Randen.',
     damaged: 'Die Datei ist beschädigt und lässt sich nicht öffnen.',
     tooNew: BACKUP_TOO_NEW,
