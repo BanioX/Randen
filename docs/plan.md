@@ -2,6 +2,8 @@
 
 > **Stand 24.11.2026:** Version 0.1.0 im Aufbau. Gebaut sind Fundament, Design, UI-Kit (Design-Stufe 2 im Kit), Werkzeuge, Artikel, Lager, Rezepte mit Kalkulation, Betriebsarten und Funktionen, Cockpit, Preisänderung, Einkauf, Produktion und Menüplan, Speisekarte, Zahlen, Selbstkontrolle, Betrieb mit Sicherung und der Demo-Betrieb. Drucken und Sichern laufen seit dem 17.11.2026 auch in der installierten App auf iPhone und iPad (Speisekarte als PDF, die übrigen Druckseiten folgen). In Arbeit sind die Korrektur der bekannten Fehler ([`fehler.md`](fehler.md)), die Design-Stufe 2 auf den Seiten, App und Desktop, Verkauf und Auslieferung. Für die Firma Onestrand und ihre Suite liegen Entwürfe vor (ADR-0020, ADR-0035). Seit dem 23.11.2026 liegt der Plan für den Ausbau vor (Abschnitt [«Ausbau (geplant)»](#ausbau-geplant)), am 24.11.2026 ergänzt um Rollenprofile mit eigenem Arbeitsplatz, Handys der Mitarbeitenden, den Vermittler für die Kopplung und die Bauregeln der Suite; gebaut ist davon noch nichts.
 
+> **Neu am 14.12.2026:** Auftrag von Alban: Randen wird zu **Onestrand Kitchen** und erreicht Version 1.0, auf Deutsch und Englisch, mit Anleitung, Wiki und Trailer, danach Open Source. 1.0 ist, was gebaut ist, dazu ein schlanker Verkauf; die Auslieferung wird ausgeblendet ([ADR-0037](adr/0037-umfang-von-1-0.md)). Der Ausbau unten gehört zu 1.x und 2.0. Umfang, Bestand, Phasen und Stand: [`release-1.0.md`](release-1.0.md).
+
 Dieses Dokument sagt, was gebaut ist, was gerade entsteht und was danach kommt. Entscheide stehen in den [ADRs](adr/README.md), Regeln in [`regeln.md`](regeln.md).
 
 ## Gebaut

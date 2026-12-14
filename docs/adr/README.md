@@ -40,3 +40,4 @@ Jeder Entscheid mit Folgen steht hier als eigene Datei `NNNN-titel.md` (ADR-0001
 | [0034](0034-rollenprofile-stufen-und-arbeitsplatz.md) | Rollenprofile, Stufen und Arbeitsplatz je Rolle | Entwurf, zur Bestätigung durch Alban | 2026-11-24 |
 | [0035](0035-plattformfaehig-bauen-fuer-die-suite.md) | Plattformfähig bauen für die Suite Onestrand | Entwurf, zur Bestätigung durch Alban | 2026-11-24 |
 | [0036](0036-bedienmuster-fuenf-ziele-und-einstellungen.md) | Bedienmuster: fünf Ziele und Einstellungen oben rechts | angenommen | 2026-11-29 |
+| [0037](0037-umfang-von-1-0.md) | Umfang von 1.0: was gebaut ist, dazu ein schlanker Verkauf; Auslieferung ausgeblendet | angenommen | 2026-12-14 |
