@@ -3,12 +3,14 @@ import {
   DatabaseBackup,
   FlaskConical,
   Info,
+  Keyboard,
   SlidersHorizontal,
   SunMoon,
   UsersRound,
 } from 'lucide-react';
 import { businessKindLabel } from '@randen/core';
 import { useBusiness, useQuery } from '../../app/hooks';
+import { useShortcutsHelp } from '../../app/Shortcuts';
 import { needsSetup, useModule } from '../../app/modules';
 import { paths } from '../../app/paths';
 import { useDetailed, writeDetailed } from '../../app/view';
@@ -16,6 +18,7 @@ import { GroupedList, ListRow } from '../../ui/GroupedList';
 import { PageHeader } from '../../ui/PageHeader';
 import { Section } from '../../ui/Section';
 import { Switch } from '../../ui/Switch';
+import { messages } from '../../app/messages';
 import { settingsMessages } from './messages';
 
 const t = settingsMessages.settings;
@@ -31,6 +34,7 @@ export function SettingsPage() {
   const staff = useQuery('staff.list', {}, { enabled: teamOn });
   const acting = staff?.staff.find((row) => row.acting);
   const detailed = useDetailed();
+  const shortcuts = useShortcutsHelp();
 
   return (
     <div className="max-w-2xl space-y-8">
@@ -90,6 +94,15 @@ export function SettingsPage() {
           </li>
           {/* No switch: the app follows the device in light and dark (regeln C11, TD-64). */}
           <ListRow title={t.appearance} subtitle={t.appearanceDetail} icon={SunMoon} />
+          {/* Only where there is a keyboard to press: not on a phone or a tablet without one. */}
+          {shortcuts.available ? (
+            <ListRow
+              title={messages.shortcuts.title}
+              subtitle={messages.shortcuts.rowDetail}
+              icon={Keyboard}
+              onClick={shortcuts.open}
+            />
+          ) : null}
         </GroupedList>
       </Section>
 
