@@ -656,6 +656,34 @@ describe('production.get and label after a part of the output was moved', () => 
     expect(label).toMatchObject({ quantity: 1000, unit: 'ml' });
   });
 
+  it('keeps the code of the label and of the trace the same once the larger part is moved', async () => {
+    const s = await setup();
+    const { kitchen, t } = s;
+    const result = await record(s, { recipeId: kitchen.recipes.jus.id, portions: 1 });
+    const before = await s.run['production.label']({
+      businessId: s.businessId,
+      productionId: result.productionId,
+    });
+    await t.storage.transaction(async () => {
+      await createStockLedger(t.ctx).move({
+        businessId: s.businessId,
+        lotId: outputIdOf(result.outputLotId),
+        areaId: kitchen.areas.dry.id,
+        quantity: 700,
+      });
+    });
+    const label = await s.run['production.label']({
+      businessId: s.businessId,
+      productionId: result.productionId,
+    });
+    const detail = await s.run['production.get']({
+      businessId: s.businessId,
+      productionId: result.productionId,
+    });
+    expect(label.code).toBe(before.code);
+    expect(detail.output?.lotCode).toBe(label.code);
+  });
+
   it('shows what is left after a part is used up, and keeps the output at what was made', async () => {
     const s = await setup();
     const { kitchen, t } = s;

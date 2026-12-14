@@ -149,6 +149,18 @@ function mainOutputLot(lots: readonly StockLot[]): StockLot | undefined {
   return [...lots].sort((a, b) => b.quantity - a.quantity || a.id.localeCompare(b.id))[0];
 }
 
+/**
+ * The code of a run's output: the one of the lot the run booked, which the label shows. A move
+ * splits that lot and the part that holds most may be another one, so the code never follows
+ * `mainOutputLot`; the trace and the label both read it here.
+ */
+function outputCodeOf(book: Book, production: Production, fallback: StockLot | undefined): string {
+  const booked =
+    production.outputLotId === undefined ? undefined : book.lots.get(production.outputLotId);
+  const lot = booked ?? fallback;
+  return lot === undefined ? shortCode(production.id) : (lot.lotCode ?? shortCode(lot.id));
+}
+
 function sumOf(lots: readonly StockLot[], of: (lot: StockLot) => number): number {
   return lots.reduce((sum, lot) => sum + of(lot), 0);
 }
@@ -417,7 +429,7 @@ export function createRunUseCases(ctx: AppContext) {
         : {
             output: {
               lotId: outputLot.id,
-              lotCode: outputLot.lotCode ?? shortCode(outputLot.id),
+              lotCode: outputCodeOf(book, production, outputLot),
               articleId: outputLot.articleId,
               name: nameOf(book, outputLot.articleId),
               unit: unitOf(book, outputLot.articleId),
@@ -461,7 +473,7 @@ export function createRunUseCases(ctx: AppContext) {
       traces: declaration.traces,
       ...(declaration.dietClaim === undefined ? {} : { diet: declaration.dietClaim }),
       incomplete: declaration.incomplete,
-      code: shortCode(outputLot?.id ?? production.id),
+      code: outputCodeOf(book, production, undefined),
       ...(outputLot === undefined
         ? {}
         : {
