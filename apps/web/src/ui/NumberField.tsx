@@ -14,8 +14,20 @@ export interface NumberFieldProps extends FieldBaseProps {
   placeholder?: string | undefined;
 }
 
+/**
+ * «1.000» or «12,500»: a point or comma before groups of three digits may mean thousands or a
+ * fraction. The field asks instead of reading 1 (U-09); this gives the number it would mean.
+ */
+function thousandsGuess(input: string): string | null {
+  const text = input.trim().replace('−', '-');
+  return /^-?\d{1,3}(?:[.,]\d{3})+$/.test(text) ? text.replace(/[.,]/g, '') : null;
+}
+
 /** «12», «1’250», «12.0» and «12,0»; anything with a real fraction is no whole number. */
 function readWholeNumber(input: string): number | null {
+  if (thousandsGuess(input) !== null) {
+    return null;
+  }
   const text = input.trim().replace(/[’'\s]/g, '');
   const match = /^(-?\d+)(?:[.,]0*)?$/.exec(text.replace('−', '-'));
   if (match === null) {
@@ -51,6 +63,10 @@ export function NumberField({
       }}
       format={(number) => String(number)}
       problem={(text) => {
+        const guess = thousandsGuess(text);
+        if (guess !== null) {
+          return formMessages.number.thousands(guess);
+        }
         const number = readWholeNumber(text);
         if (number === null) {
           return formMessages.number.unreadable;
