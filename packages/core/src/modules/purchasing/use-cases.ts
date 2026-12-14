@@ -677,6 +677,7 @@ export function createPurchasingUseCases(ctx: AppContext) {
       lastPrices: lastPrices(article.id),
     });
 
+    const marketIds = new Set(book.markets.map((row) => row.id));
     const items: ShoppingItem[] = [];
     const stored = new Set<Id>();
     for (const line of book.lines) {
@@ -697,7 +698,12 @@ export function createPurchasingUseCases(ctx: AppContext) {
       if (article !== undefined) {
         stored.add(article.id);
       }
-      const supplierId = line.supplierId ?? marketOf(article);
+      // A line made for a market that is gone belongs to no market now (F-23): it shows in every
+      // view, so it can still be seen, ticked or removed.
+      const supplierId =
+        (line.supplierId !== undefined && marketIds.has(line.supplierId)
+          ? line.supplierId
+          : undefined) ?? marketOf(article);
       items.push({
         key: line.id,
         lineId: line.id,

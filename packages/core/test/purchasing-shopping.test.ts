@@ -121,6 +121,31 @@ describe('shopping.record temperature (F-22)', () => {
   });
 });
 
+describe('shopping.list after a market is deleted (F-23)', () => {
+  it('still shows a line made for the deleted market, so it can be handled', async () => {
+    const s = await setup({ ordering: false });
+    const gone = await addMarket(s, 'Markt Alt');
+    await addMarket(s, 'Markt Neu');
+    const { lineId } = await s.run['shopping.add']({
+      commandId: s.t.cmd(),
+      businessId: s.businessId,
+      text: 'Servietten',
+      supplierId: gone,
+    });
+    await s.run['suppliers.delete']({
+      commandId: s.t.cmd(),
+      businessId: s.businessId,
+      supplierId: gone,
+    });
+    const result = await list(s);
+    expect(items(result).map((item) => item.lineId)).toContain(lineId);
+    expect(result.otherMarkets.map((market) => market.id)).not.toContain(gone);
+    // And in another market's view as well.
+    const other = result.markets[0]?.id;
+    expect(items(await list(s, other)).map((item) => item.lineId)).toContain(lineId);
+  });
+});
+
 describe('shopping.list', () => {
   it('lists what fell under «Nachkaufen ab», in the walk through the market', async () => {
     const s = await setup({ ordering: false });
