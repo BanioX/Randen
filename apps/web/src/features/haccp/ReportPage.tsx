@@ -142,27 +142,14 @@ function ReportContent({ report }: { report: ReportView }) {
           <p className="text-ink-muted">{t.report.storage.empty}</p>
         ) : (
           <>
-            <div className="hidden md:block">
-              <DataTable
-                caption={t.report.storage.title}
-                rows={report.days.map((on) => ({ on }))}
-                getRowKey={(row) => row.on}
-                columns={storageColumns(report)}
-              />
-            </div>
-            <div className="md:hidden">
-              <GroupedList label={t.report.storage.title}>
-                {report.days.map((on) => (
-                  <ListRow
-                    key={on}
-                    title={dayText(on)}
-                    subtitle={report.areas
-                      .map((area) => `${areaName(area)}: ${storageText(area, on)}`)
-                      .join(' · ')}
-                  />
-                ))}
-              </GroupedList>
-            </div>
+            <DataTable
+              caption={t.report.storage.title}
+              hideCaption
+              listBelow="md"
+              rows={report.days.map((on) => ({ on }))}
+              getRowKey={(row) => row.on}
+              columns={storageColumns(report)}
+            />
           </>
         )}
       </Section>
@@ -192,6 +179,7 @@ function ReportContent({ report }: { report: ReportView }) {
         ) : (
           <DataTable
             caption={t.report.food.title}
+            hideCaption
             rows={report.food}
             getRowKey={(row) => row.id}
             columns={foodColumns()}
@@ -250,6 +238,7 @@ function ReportContent({ report }: { report: ReportView }) {
         ) : (
           <DataTable
             caption={t.report.receipts.title}
+            hideCaption
             rows={report.receipts}
             getRowKey={(row) => row.deliveryId}
             columns={receiptColumns()}

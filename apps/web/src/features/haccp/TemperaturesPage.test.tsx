@@ -126,6 +126,8 @@ describe('TemperaturesPage: the history', () => {
       action: 'Tür war offen.',
     });
     const table = await screen.findByRole('table', { name: t.temperatures.table.caption });
+    // The section already says «Verlauf»: the caption is read out, not shown a second time.
+    expect(table.querySelector('caption')?.className).toContain('sr-only');
     const [newest, oldest, ...rest] = within(table).getAllByRole('row').slice(1);
     expect(rest).toHaveLength(0);
     expect(newest && within(newest).getByText(t.results.out)).toBeTruthy();

@@ -39,6 +39,8 @@ export function TemperatureHistory({ list, hrefOf }: TemperatureHistoryProps) {
         : null}
       <DataTable<LogRow>
         caption={t.temperatures.table.caption}
+        hideCaption
+        listBelow="md"
         rows={list.logs}
         getRowKey={(row) => row.id}
         rowLink={(row) => hrefOf(row.id)}

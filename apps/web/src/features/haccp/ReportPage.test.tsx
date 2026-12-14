@@ -33,6 +33,11 @@ describe('ReportPage', () => {
     expect(screen.getByText(t.report.disclaimer)).toBeTruthy();
     const storage = screen.getByRole('table', { name: t.report.storage.title });
     expect(within(storage).getAllByRole('row')).toHaveLength(8);
+    // The section title is on the page once: the caption of the table is only read out.
+    expect(storage.querySelector('caption')?.className).toContain('sr-only');
+    expect(
+      screen.getAllByText(t.report.storage.title, { selector: ':not(.sr-only)' }),
+    ).toHaveLength(1);
     expect(within(storage).getByText(t.report.storage.out(1), { exact: false })).toBeTruthy();
     expect(screen.getAllByText('Sa 14.11.').length).toBeGreaterThan(0);
     expect(screen.getByText(t.report.deviations.action('Tür war offen.'))).toBeTruthy();
