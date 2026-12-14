@@ -92,15 +92,19 @@ export function declarationOf(recipe: DeclaredRecipe, book: DeclarationBook): De
         incomplete = true;
         continue;
       }
-      if (article.allergensUnchecked === true) {
-        incomplete = true;
-      }
-      article.allergens.forEach((id) => allergens.add(id));
-      article.traces.forEach((id) => traces.add(id));
       const sub =
         article.kind === 'prepared' && article.recipeId !== undefined
           ? book.recipes.get(article.recipeId)
           : undefined;
+      // A component made in house is computed from its recipe (its purchased articles and
+      // what the recipe declares). Allergens stored on its article are a stale copy: ignore.
+      if (sub === undefined) {
+        if (article.allergensUnchecked === true) {
+          incomplete = true;
+        }
+        article.allergens.forEach((id) => allergens.add(id));
+        article.traces.forEach((id) => traces.add(id));
+      }
       if (sub !== undefined) {
         if (seen.has(sub.id)) {
           incomplete = true;

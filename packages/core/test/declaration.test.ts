@@ -59,6 +59,41 @@ describe('declarationOf', () => {
     expect(declaration.incomplete).toBe(false);
   });
 
+  it('computes a component from its recipe, never from stale allergens stored on its article (F-12)', async () => {
+    const { kitchen, book } = await kitchenBook();
+    const stale = {
+      ...kitchen.articles.jus,
+      allergens: ['nuts' as const],
+      traces: ['soy' as const],
+    };
+    // Allergens typed on the article of an own production do not flow into the dish.
+    const withStale: DeclarationBook = {
+      ...book,
+      articles: new Map([...book.articles, [stale.id, stale]]),
+    };
+    expect(declarationOf(kitchen.recipes.entrecoteDish, withStale).allergens).toEqual([
+      'milk',
+      'sulphites',
+    ]);
+    expect(declarationOf(kitchen.recipes.entrecoteDish, withStale).traces).toEqual([]);
+    // Removing the allergen from a purchased article reaches the dish even if the component
+    // article still carries the old copy.
+    const butter = kitchen.articles.butter;
+    const cream = kitchen.articles.cream;
+    const withoutMilk: DeclarationBook = {
+      ...book,
+      articles: new Map([
+        ...book.articles,
+        [butter.id, { ...butter, allergens: [] }],
+        [cream.id, { ...cream, allergens: [] }],
+        [stale.id, { ...stale, allergens: ['milk' as const] }],
+      ]),
+    };
+    expect(declarationOf(kitchen.recipes.entrecoteDish, withoutMilk).allergens).toEqual([
+      'sulphites',
+    ]);
+  });
+
   it('lists meat and fish with their origin', async () => {
     const { kitchen, book } = await kitchenBook();
     expect(declarationOf(kitchen.recipes.entrecoteDish, book).origins).toEqual([

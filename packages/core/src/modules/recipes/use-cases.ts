@@ -439,8 +439,9 @@ export function createRecipesUseCases(ctx: AppContext) {
           : declarationOf(sub, book.declaration);
       return {
         name: article.name,
-        allergens: [...article.allergens, ...(inner?.allergens ?? [])],
-        traces: [...article.traces, ...(inner?.traces ?? [])],
+        // A component is computed from its recipe; its article may hold a stale copy (F-12).
+        allergens: sub === undefined ? article.allergens : (inner?.allergens ?? []),
+        traces: sub === undefined ? article.traces : (inner?.traces ?? []),
       };
     });
     const namesWith = (allergen: AllergenId, trace: boolean) => [
