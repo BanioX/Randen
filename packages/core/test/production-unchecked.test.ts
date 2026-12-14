@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { RecipeSchema } from '../src/model/recipe';
 import { createTestContext, seedKitchen } from '../src/testing';
 
 /**
@@ -85,6 +86,61 @@ describe('plan.week with an unchecked article', () => {
     const menu = await weekWith(false);
     expect(menu?.declarationIncomplete).toBe(false);
     expect(menu?.diet).toBe('omnivore');
+    expect(menu?.warnings).toEqual([]);
+  });
+});
+
+describe('plan.week with a dish declared only by hand', () => {
+  async function lineFor(requiredDiet: 'vegan' | 'omnivore') {
+    const s = await setup();
+    const now = s.t.clock.now();
+    const recipe = RecipeSchema.parse({
+      id: s.t.ids.next(),
+      businessId: s.businessId,
+      createdAt: now,
+      updatedAt: now,
+      name: 'Von Hand',
+      kind: 'dish',
+      course: 'main',
+      portions: 1,
+      ingredients: [],
+      steps: [],
+      vatBps: 810,
+      extraAllergens: ['eggs'],
+      extraTraces: [],
+      labels: [],
+      active: true,
+    });
+    await s.t.storage.recipes.add(recipe);
+    const line = await s.run['plan.lineCreate']({
+      commandId: s.t.cmd(),
+      businessId: s.businessId,
+      name: 'Menü 1',
+      slot: 'lunch',
+      requiredDiet,
+      freeOf: [],
+    });
+    await s.run['plan.add']({
+      commandId: s.t.cmd(),
+      businessId: s.businessId,
+      date: '2026-11-14',
+      slot: 'lunch',
+      recipeId: recipe.id,
+      portions: 4,
+      lineId: line.lineId,
+    });
+    const week = await s.run['plan.week']({ businessId: s.businessId, weekStart: '2026-11-09' });
+    return week.days[5]?.lines[0];
+  }
+
+  it('warns that a promised diet cannot be vouched for', async () => {
+    const menu = await lineFor('vegan');
+    expect(menu).not.toHaveProperty('diet');
+    expect(menu?.warnings).toEqual([{ kind: 'unchecked', requiredDiet: 'vegan' }]);
+  });
+
+  it('gives no warning when the line promises no diet', async () => {
+    const menu = await lineFor('omnivore');
     expect(menu?.warnings).toEqual([]);
   });
 });

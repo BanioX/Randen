@@ -144,11 +144,10 @@ function lineDayOf(
       : combineDiets(claims.filter((claim): claim is Diet => claim !== undefined));
   const warnings: PlanLineWarning[] = [];
   if (line !== undefined && items.length > 0) {
-    if (line.requiredDiet !== undefined) {
+    // «omnivore» promises nothing; any other promise needs a diet the app can vouch for.
+    if (line.requiredDiet !== undefined && line.requiredDiet !== 'omnivore') {
       if (diet === undefined) {
-        if (declarationIncomplete) {
-          warnings.push({ kind: 'unchecked', requiredDiet: line.requiredDiet });
-        }
+        warnings.push({ kind: 'unchecked', requiredDiet: line.requiredDiet });
       } else if (DIET_RANK[diet] > DIET_RANK[line.requiredDiet]) {
         warnings.push({ kind: 'diet', requiredDiet: line.requiredDiet, diet });
       }
