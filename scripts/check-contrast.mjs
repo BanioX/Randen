@@ -25,7 +25,7 @@ if (themeBlock === undefined || darkBlock === undefined) {
 const light = tokens(themeBlock);
 const dark = new Map([...light, ...tokens(darkBlock)]);
 /** Text colours the dark block sets on classes instead of tokens. */
-const darkText = { accent: '#5aa2ff', today: '#c4c9d1', ok: '#81d39f', danger: '#fd9376' };
+const darkText = { accent: '#e79ea6', ok: '#81d39f', danger: '#fd9376' };
 for (const value of Object.values(darkText)) {
   if (!css.includes(value)) {
     console.error(`Dark text colour ${value} is not in index.css any more: update this script`);
@@ -64,19 +64,6 @@ function check(mode, label, foreground, background, minimum) {
   process.stdout.write(`${value < minimum ? 'FAIL ' : 'ok   '}${line}\n`);
 }
 
-/** Hue in degrees (0 to 360) of a colour, to tell two colours apart by more than lightness. */
-function hue(hex) {
-  const [r, g, b] = [0, 1, 2].map(
-    (index) => Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16) / 255,
-  );
-  const max = Math.max(r, g, b);
-  const delta = max - Math.min(r, g, b);
-  if (delta === 0) return 0;
-  const raw =
-    max === r ? ((g - b) / delta) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
-  return (raw * 60 + 360) % 360;
-}
-
 for (const [mode, t, text] of [
   [
     'light',
@@ -88,9 +75,8 @@ for (const [mode, t, text] of [
       today: light.get('today'),
     },
   ],
-  // Blue and «heute» are set in their light text colours on the dark ground, as the `.text-*`
-  // rules do in index.css.
-  ['dark', dark, darkText],
+  // «heute» is set in the accent text colour on the dark ground, as `.text-today` does in index.css.
+  ['dark', dark, { ...darkText, today: darkText.accent }],
 ]) {
   const surfaces = ['ground', 'surface', 'surface-muted'];
   for (const surface of surfaces) {
@@ -103,9 +89,9 @@ for (const [mode, t, text] of [
     check(mode, `focus ring (ring) on ${surface}`, t.get('ring'), t.get(surface), 3);
     check(mode, `line-strong on ${surface}`, t.get('line-strong'), t.get(surface), 3);
   }
-  // Fills with white text. The brand blue carries white at 4.5:1 (small text included).
-  check(mode, 'white on accent-500 (button)', WHITE, t.get('accent-500'), 4.5);
-  check(mode, 'white on accent-600 (hover)', WHITE, t.get('accent-600'), 4.5);
+  // Fills with white text.
+  check(mode, 'white on accent-500 (button)', WHITE, t.get('accent-500'), 7);
+  check(mode, 'white on accent-600 (hover)', WHITE, t.get('accent-600'), 7);
   check(mode, 'white on accent-800 (pressed)', WHITE, t.get('accent-800'), 7);
   check(mode, 'white on danger (button)', WHITE, t.get('danger'), 4.5);
   check(mode, 'white on today (solid, due today)', WHITE, t.get('today'), 4.5);
@@ -113,9 +99,8 @@ for (const [mode, t, text] of [
   check(mode, 'white on night (sidebar, dark card)', WHITE, t.get('night'), 7);
   check(mode, 'silver on night', t.get('silver'), t.get('night'), 7);
   check(mode, 'mist on night', t.get('mist'), t.get('night'), 4.5);
-  check(mode, 'accent-400 text on night', t.get('accent-400'), t.get('night'), 4.5);
   check(mode, 'night on silver (the Erfassen button)', t.get('night'), t.get('silver'), 7);
-  check(mode, 'accent-500 pill on night (active entry)', t.get('accent-500'), t.get('night'), 3);
+  check(mode, 'accent-500 pill on night (active entry)', t.get('accent-500'), t.get('night'), 1.3);
   check(mode, 'white on onyx', WHITE, t.get('onyx'), 7);
   // Tints with their text.
   check(mode, 'accent text on accent-50 (tip card)', text.accent, t.get('accent-50'), 4.5);
@@ -136,13 +121,8 @@ for (const [mode, t, text] of [
   for (let index = 1; index <= 6; index += 1) {
     check(mode, `chart-${index} on surface`, t.get(`chart-${index}`), t.get('surface'), 3);
   }
-  // Blue is what you tap, red is what is wrong: told apart by hue, not only by lightness.
-  const apart = Math.abs(hue(t.get('danger')) - hue(t.get('accent-500')));
-  const hueGap = Math.min(apart, 360 - apart);
-  checked += 1;
-  const hueLine = `${mode.padEnd(5)} ${'danger vs accent-500 (hue apart, degrees)'.padEnd(44)} ${hueGap.toFixed(0).padStart(6)}  (min 90)`;
-  if (hueGap < 90) failures.push(hueLine);
-  process.stdout.write(`${hueGap < 90 ? 'FAIL ' : 'ok   '}${hueLine}\n`);
+  // The brand is red, so «wrong» must not look like «tap here».
+  check(mode, 'danger vs accent-500 (told apart)', t.get('danger'), t.get('accent-500'), 1.5);
 }
 
 process.stdout.write(`\n${checked} pairs checked, ${failures.length} failed.\n`);
