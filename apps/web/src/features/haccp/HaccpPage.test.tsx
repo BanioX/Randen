@@ -16,6 +16,21 @@ async function renderToday() {
 }
 
 describe('HaccpPage', () => {
+  it('lists the food readings of today as one group, not as a card inside a card', async () => {
+    const view = await renderToday();
+    await view.t.useCases['temperatures.record']({
+      commandId: view.t.cmd(),
+      businessId: view.t.businessId,
+      kind: 'cooking',
+      label: 'Pouletbrust',
+      deciC: 770,
+    });
+    const group = await screen.findByRole('list', { name: t.today.food });
+    expect(within(group).getByText('Pouletbrust')).toBeTruthy();
+    expect(group.parentElement?.closest('.shadow-card')).toBeNull();
+    expect(screen.getByRole('link', { name: t.today.measureFood })).toBeTruthy();
+  });
+
   it('shows one card per area with a range, and says what is not measured yet', async () => {
     await renderToday();
     expect(await screen.findByRole('heading', { level: 1, name: t.title })).toBeTruthy();

@@ -56,31 +56,31 @@ function TodayContent({ today }: { today: TodayView }) {
             )}
           </Section>
           <Section title={t.today.food}>
-            <Card>
-              {today.food.length === 0 ? (
+            {today.food.length === 0 ? (
+              <Card>
                 <p className="text-ink-muted">{t.today.foodEmpty}</p>
-              ) : (
-                <GroupedList label={t.today.food}>
-                  {today.food.map((log) => (
-                    <ListRow
-                      key={log.id}
-                      title={log.label ?? kindText(log.kind)}
-                      subtitle={`${kindText(log.kind)}, ${clockText(log.measuredAt)}, ${log.measuredByName}`}
-                      meta={<TemperatureBadge deciC={log.deciC} ok={log.ok} />}
-                    />
-                  ))}
-                </GroupedList>
-              )}
-              <div className="mt-4">
-                <ButtonLink
-                  to={`${paths.temperatures()}?kind=cooking`}
-                  variant="secondary"
-                  icon={Thermometer}
-                >
-                  {t.today.measureFood}
-                </ButtonLink>
-              </div>
-            </Card>
+              </Card>
+            ) : (
+              <GroupedList label={t.today.food}>
+                {today.food.map((log) => (
+                  <ListRow
+                    key={log.id}
+                    title={log.label ?? kindText(log.kind)}
+                    subtitle={`${kindText(log.kind)}, ${clockText(log.measuredAt)}, ${log.measuredByName}`}
+                    meta={<TemperatureBadge deciC={log.deciC} ok={log.ok} />}
+                  />
+                ))}
+              </GroupedList>
+            )}
+            <div className="mt-4">
+              <ButtonLink
+                to={`${paths.temperatures()}?kind=cooking`}
+                variant="secondary"
+                icon={Thermometer}
+              >
+                {t.today.measureFood}
+              </ButtonLink>
+            </div>
           </Section>
         </div>
         <div className="min-w-0 space-y-6">
