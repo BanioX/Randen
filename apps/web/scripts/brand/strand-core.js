@@ -1,7 +1,6 @@
-/* Copied from the ONESTRAND mark (Randen ADR-0038, point 4; do not edit, copy again when the source changes).
+/* Copied from the ONESTRAND mark (Randen ADR-0039, point 4; do not edit, copy again when the source changes).
    Source:  repository BanioX/onestrand, file site/assets/js/strand-core.js
-   Commit:  c809a1d4d443fd199742a3018c0d76815518a942 (head of branch claude/beautiful-meitner-k7xcin when copied, 2026-12-14;
-            the last commit that touched the file could not be resolved from here)
+   Commit:  b7ac003a90dcaae152520e94e194f6722d090bd1 (the last commit that touched the file; copied 2026-12-14)
    Content: sha256 843d5a303a2b559a5309327d80591421f525de865d929b394a4aafbcd580bcf2 of the original, below this header.
    Licence: same owner (Alban Hyseni). Only scripts/brand/mark-svg.ts reads this file.
    ------------------------------------------------------------------------------------------------------------- */

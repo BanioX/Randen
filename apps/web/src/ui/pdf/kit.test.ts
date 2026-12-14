@@ -1,5 +1,6 @@
 import { CHF_MONEY } from '../../app/money-format';
 import { localDate, rappen } from '@randen/core';
+import { BRAND_COLORS } from '../../brand';
 import { describe, expect, it } from 'vitest';
 import { fileMessages } from '../messages.files';
 import { createPdf } from './create';
@@ -192,7 +193,7 @@ describe('the file', () => {
   });
 });
 
-describe('PDF colours (ADR-0038)', () => {
+describe('PDF colours (ADR-0039)', () => {
   const luminance = ([r, g, b]: readonly number[]): number => {
     const [lr = 0, lg = 0, lb = 0] = [r, g, b].map((v) => {
       const c = (v ?? 0) / 255;
@@ -206,7 +207,14 @@ describe('PDF colours (ADR-0038)', () => {
   };
 
   it('keeps every text colour at 4.5:1 on white and on the page ground', () => {
-    for (const colour of [PDF_COLOR.accent, PDF_COLOR.black, PDF_COLOR.ink, PDF_COLOR.muted]) {
+    const texts = [
+      PDF_COLOR.accent,
+      PDF_COLOR.black,
+      PDF_COLOR.ink,
+      PDF_COLOR.muted,
+      PDF_COLOR.danger,
+    ];
+    for (const colour of texts) {
       expect(ratio(colour, PDF_COLOR.white)).toBeGreaterThanOrEqual(4.5);
       expect(ratio(colour, PDF_COLOR.ground)).toBeGreaterThanOrEqual(4.5);
     }
@@ -214,6 +222,8 @@ describe('PDF colours (ADR-0038)', () => {
 
   it('has blue #0647b8 as the accent and no wine red', () => {
     expect(PDF_COLOR.accent).toEqual([6, 71, 184]);
+    const hex = `#${PDF_COLOR.accent.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+    expect(hex).toBe(BRAND_COLORS.blueOnLight.toLowerCase());
     expect(PDF_COLOR).not.toHaveProperty('wine');
   });
 });

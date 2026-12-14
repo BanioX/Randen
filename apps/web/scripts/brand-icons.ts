@@ -1,5 +1,5 @@
 /**
- * Generates the app icons from the ONESTRAND mark (ADR-0038, point 4). Nothing is drawn by hand:
+ * Generates the app icons from the ONESTRAND mark (ADR-0039, point 4). Nothing is drawn by hand:
  * the geometry is the copy in `scripts/brand/strand-core.js`, `scripts/brand/mark-svg.ts` turns it
  * into an SVG, this script writes the files.
  *

@@ -3,7 +3,7 @@ import { relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * The visible name is «Onestrand Kitchen», read from `src/brand` (ADR-0038). This test scans the
+ * The visible name is «Onestrand Kitchen», read from `src/brand` (ADR-0039). This test scans the
  * text that ships (source without comments and tests, `index.html`, `vite.config.ts`) for the old
  * name «Randen» and fails unless it is on the explicit allow-list below: a technical name or a
  * vegetable. A new place that names the app must read `BRAND`, not write the name.
@@ -59,7 +59,7 @@ function files(directory: string): string[] {
     if (entry.isDirectory()) {
       return files(path);
     }
-    const shipped = /\.(ts|tsx|css|html|json)$/.test(entry.name);
+    const shipped = /\.(ts|tsx|css|html|json|svg|webmanifest)$/.test(entry.name);
     const test = /\.test\.(ts|tsx)$/.test(entry.name) || entry.name === 'test-helpers.ts';
     return shipped && !test ? [path] : [];
   });
@@ -69,6 +69,7 @@ describe('the old name «Randen»', () => {
   const scanned = [
     ...files(resolve(repoRoot, 'apps/web/src')),
     ...files(resolve(repoRoot, 'packages/core/src')),
+    ...files(resolve(repoRoot, 'apps/web/public')),
     resolve(repoRoot, 'apps/web/index.html'),
     resolve(repoRoot, 'apps/web/vite.config.ts'),
   ];

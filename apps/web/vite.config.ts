@@ -37,7 +37,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     {
-      // The name in `<title>` and the Home Screen title comes from `src/brand` (ADR-0038).
+      // The name in `<title>` and the Home Screen title comes from `src/brand` (ADR-0039).
       name: 'brand-html',
       transformIndexHtml: brandHtml,
     },

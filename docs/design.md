@@ -109,7 +109,7 @@ Für Seiten heisst das: Klassen ohne Präfix sind das iPhone, `md:` ist das iPad
 
 ## App-Symbol
 
-Eine weisse Rande mit rosa Schulter und drei Blättern auf Rotwein `#6D1F2F` (`apps/web/public/icon.svg`): die Schwester des Rettichs auf Smaragd. Die PNG-Symbole entstehen mit `pnpm --filter @randen/web icons` (`scripts/brand-icons.ts`, ADR-0038).
+Das Zeichen von ONESTRAND, das Möbiusband in Silber und Blau, immer auf Schwarz (`apps/web/public/icon.svg`, ADR-0039). Niemand zeichnet es von Hand: `pnpm --filter @randen/web icons` (`scripts/brand-icons.ts`) rechnet es aus der Geometrie von `strand-core.js` (`BanioX/onestrand`, Kopie in `scripts/brand/`) und erzeugt SVG und PNG. Das Maskable-Symbol trägt das Band in der sicheren Zone von 80 %.
 
 ## Druck
 
@@ -138,6 +138,6 @@ Randen und Rettich sind getrennte Apps derselben Firma (ADR-0020, Entwurf): Jede
 | Breiten | 768 px: breiterer Inhalt; 1024 px: Seitenleiste. Darunter die Tab-Leiste (Rettich-ADR-0092) | 768 px: schmale Leiste in Traube, 96 px; 1024 px: Seitenleiste (ADR-0013) |
 | Seitenleiste | 256 px, hell | 256 px, Traube |
 | Inhaltsbreite | 576 px, ab 768 px 672 px, ab 1024 px 768 px | 576 px (`max-w-xl`) am iPhone, ab 768 px 768 px (`max-w-3xl`), ab 1024 px 1152 px (`max-w-6xl`); jeweils mit Innenabstand (`AppShell.tsx`) |
-| App-Symbol | das Gemüse auf der Leitfarbe, 512 × 512, Eckenradius 112 | gleich |
+| App-Symbol | Rettich: das Gemüse auf der Leitfarbe; Randen: das Band von ONESTRAND auf Schwarz (ADR-0039) | – |
 
 Ändert Rettich einen dieser Werte, zieht Randen nach, wenn es der Küche nützt ([`rettich.md`](rettich.md)). Von Randen fliesst nichts zurück.

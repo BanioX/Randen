@@ -4,7 +4,7 @@ import { fileMessages } from '../messages.files';
 
 /**
  * A small drawing kit for PDFs made on the device (ADR-0019), ported from Rettich
- * (`features/reports/pdf-kit.ts`, Rettich ADR-0030) and set in the colours of ONESTRAND (ADR-0038).
+ * (`features/reports/pdf-kit.ts`, Rettich ADR-0030) and set in the colours of ONESTRAND (ADR-0039).
  * A4 portrait, millimetres, the standard font Helvetica (umlauts, «», – and … included). Vector
  * only. A PDF is for paper: it stays light also when the device is dark (Rettich ADR-0081).
  *
@@ -13,9 +13,9 @@ import { fileMessages } from '../messages.files';
  */
 export type Rgb = readonly [number, number, number];
 
-/** The light colours of ONESTRAND (ADR-0038): black and silver carry the page, blue is for print. */
+/** The light colours of ONESTRAND (ADR-0039): black and silver carry the page, blue is for print. */
 export const PDF_COLOR = {
-  /** Blue #0647b8: headings in small capitals, rules, accents (text on white, 8.6:1). */
+  /** Blue #0647b8: headings in small capitals, rules, accents (text on white, 8.1:1). */
   accent: [6, 71, 184],
   /** Black #000000: the large title. */
   black: [0, 0, 0],

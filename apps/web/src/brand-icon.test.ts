@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { solidMarkSvg } from '../scripts/brand/mark-svg.ts';
 
-describe('app icon (ADR-0038, point 4)', () => {
+describe('app icon (ADR-0039, point 4)', () => {
   const svg = solidMarkSvg({ size: 512, tile: true });
 
   it('is a square on a black tile', () => {

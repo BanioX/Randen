@@ -1,5 +1,5 @@
 /**
- * The name and the marks of the app, in one place (ADR-0038). Every visible place reads from
+ * The name and the marks of the app, in one place (ADR-0039). Every visible place reads from
  * here: the catalogs, `index.html` and the manifest (through `brandHtml` and `vite.config.ts`),
  * the PDFs and the names of new files. Pure TypeScript, no React.
  *
@@ -17,7 +17,7 @@ export const BRAND = {
   house: 'ONESTRAND',
 } as const;
 
-/** The colours of the mark (ADR-0038, point 5): black and silver carry, blue is what you tap. */
+/** The colours of the mark (ADR-0039, point 5): black and silver carry, blue is what you tap. */
 export const BRAND_COLORS = {
   black: '#000000',
   silverLight: '#f5f7fa',
