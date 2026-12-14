@@ -504,7 +504,9 @@ export function createStockUseCases(ctx: AppContext) {
         areaId: lot.areaId,
         quantity: lot.quantity,
         pricePer1000: lot.pricePer1000,
-        valueRappen: lotValue(lot),
+        // The amount on the delivery note, not the lot's value at a price rounded to a whole
+        // Rappen per 1000 units; those rounded values would add up to a different total.
+        valueRappen: line.lineTotalRappen ?? lotValue(lot),
         ...(lot.expiresOn === undefined ? {} : { expiresOn: lot.expiresOn }),
         ...(lot.lotCode === undefined ? {} : { lotCode: lot.lotCode }),
       });

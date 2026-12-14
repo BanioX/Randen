@@ -248,7 +248,7 @@ describe('stock.receive', () => {
     await expectLedgerBalanced(t);
   });
 
-  it('keeps the value of the ledger when a line total does not divide evenly', async () => {
+  it('keeps the amount of the delivery note when a line total does not divide evenly', async () => {
     const { t, run, businessId, kitchen, today } = await setup();
     const result = await run['stock.receive']({
       commandId: t.cmd(),
@@ -264,11 +264,11 @@ describe('stock.receive', () => {
         },
       ],
     });
-    // 1000 Rappen ÷ 3 kg = 333.33 → 333 Rappen per kg; 3 kg × 3.33 = 9.99. The lot, its
-    // movement and the delivery all say 9.99, so the ledger adds up.
+    // 1000 Rappen ÷ 3 kg = 333.33 → 333 Rappen per kg on the lot (3 kg × 3.33 = 9.99 in the
+    // ledger). The delivery keeps the amount of the delivery note: CHF 10.00.
     expect((await t.storage.lots.get(at(result.lotIds, 0)))?.pricePer1000).toBe(333);
-    expect(result.totalRappen).toBe(999);
-    expect((await t.storage.deliveries.get(result.deliveryId))?.totalRappen).toBe(999);
+    expect(result.totalRappen).toBe(1000);
+    expect((await t.storage.deliveries.get(result.deliveryId))?.totalRappen).toBe(1000);
     await expectLedgerBalanced(t);
   });
 

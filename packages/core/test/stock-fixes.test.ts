@@ -51,6 +51,41 @@ describe('stock fixes', () => {
     expect(count?.lines[0]).toMatchObject({ expected: 60, counted: 58 });
   });
 
+  it('F-04: the delivery total is the amount of the delivery note', async () => {
+    const { t, run, businessId, kitchen, today } = await setup();
+    const area = kitchen.areas.dry.id;
+    const result = await run['stock.receive']({
+      commandId: t.cmd(),
+      businessId,
+      receivedOn: today,
+      checkOk: true,
+      lines: [
+        {
+          articleId: kitchen.articles.onions.id,
+          quantity: 333_000,
+          lineTotalRappen: 1001,
+          areaId: area,
+        },
+        {
+          articleId: kitchen.articles.flour.id,
+          quantity: 777_000,
+          lineTotalRappen: 2003,
+          areaId: area,
+        },
+        {
+          articleId: kitchen.articles.potatoes.id,
+          quantity: 999_000,
+          lineTotalRappen: 3007,
+          areaId: area,
+        },
+      ],
+    });
+    expect(result.totalRappen).toBe(1001 + 2003 + 3007);
+    const delivery = await t.storage.deliveries.get(result.deliveryId);
+    expect(delivery?.totalRappen).toBe(6011);
+    expect(delivery?.lines.map((line) => line.valueRappen)).toEqual([1001, 2003, 3007]);
+  });
+
   it('F-05: part of a lot that a count increased can be moved', async () => {
     const { t, run, businessId, kitchen } = await setup();
     // 60 eggs were received; 100 counted.
