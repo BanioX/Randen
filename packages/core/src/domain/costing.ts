@@ -175,11 +175,13 @@ export function suggestedPrice(
   for (let guard = 0; guard < 1000; guard += 1) {
     const share = foodCostBps(costPerPortion, netOfVat(price, vatBps));
     if (share === undefined || share <= targetFoodCostBps) {
-      break;
+      return price;
     }
     price = rappen(price + increment);
   }
-  return price;
+  // Not reached for sane inputs (a few steps are enough). Better no proposal than one that
+  // misses the target.
+  return undefined;
 }
 
 /** How a dish stands against the target: fine, a little over (up to five points), clearly over. */

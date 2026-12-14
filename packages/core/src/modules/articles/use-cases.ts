@@ -7,7 +7,7 @@ import {
 } from '../../application/command';
 import { CONTRACT_V1 } from '../../contract';
 import { addDays } from '../../dates';
-import { combineDiets, sortAllergens, type AllergenId, type Diet } from '../../domain/allergens';
+import { sortAllergens, type AllergenId, type Diet } from '../../domain/allergens';
 import {
   ARTICLE_CATEGORIES,
   articleCategory,
