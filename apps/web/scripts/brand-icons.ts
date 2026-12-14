@@ -5,11 +5,11 @@
  *
  *   cd apps/web && PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/brand-icons.ts
  *
- * - public/icon.svg: the solid mark on a black rounded tile (as favicon.svg of ONESTRAND).
+ * - public/icon.svg: the solid mark on a Traube rounded tile (as favicon.svg of ONESTRAND).
  * - icon-192.png, icon-512.png: the same tile, transparent corners.
- * - apple-touch-icon.png (180 px): full bleed black, no transparency (iOS rounds it itself).
- * - icon-maskable-512.png: full bleed black, the mark inside the 80 % safe zone.
- * The mark is always on black. The files are committed; run this again when strand-core.js is
+ * - apple-touch-icon.png (180 px): full bleed Traube, no transparency (iOS rounds it itself).
+ * - icon-maskable-512.png: full bleed Traube, the mark inside the 80 % safe zone.
+ * The mark is always on Traube #3f0f1c. The files are committed; run this again when strand-core.js is
  * copied anew or MARK in mark-svg.ts changes.
  */
 import { writeFile } from 'node:fs/promises';
@@ -32,7 +32,7 @@ const dataUri = (svg: string): string =>
 interface Icon {
   file: string;
   size: number;
-  /** Fill the whole square with black (no transparent corners); then the bare mark is placed on it. */
+  /** Fill the whole square with Traube (no transparent corners); then the bare mark is placed on it. */
   fullBleed: boolean;
   /** Size of the mark as a share of the icon. */
   scale: number;
@@ -55,7 +55,7 @@ try {
     });
     const drawn = String(Math.round(size * scale));
     await page.setContent(
-      `<body style="margin:0;width:${String(size)}px;height:${String(size)}px;display:grid;place-items:center;background:${fullBleed ? '#000' : 'transparent'}">` +
+      `<body style="margin:0;width:${String(size)}px;height:${String(size)}px;display:grid;place-items:center;background:${fullBleed ? '#3f0f1c' : 'transparent'}">` +
         `<img src="${dataUri(fullBleed ? bare : tile)}" width="${drawn}" height="${drawn}" style="display:block"></body>`,
     );
     await page.locator('img').evaluate((image: HTMLImageElement) => image.decode());

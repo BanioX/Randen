@@ -7,9 +7,9 @@ import { solidMarkSvg } from '../scripts/brand/mark-svg.ts';
 describe('app icon (ADR-0039, point 4)', () => {
   const svg = solidMarkSvg({ size: 512, tile: true });
 
-  it('is a square on a black tile', () => {
+  it('is a square on a Traube tile', () => {
     expect(svg).toContain('viewBox="0 0 512 512"');
-    expect(svg).toMatch(/<rect width="512" height="512" rx="\d+(\.\d)?" fill="#000"/);
+    expect(svg).toMatch(/<rect width="512" height="512" rx="\d+(\.\d)?" fill="#3f0f1c"/);
   });
 
   it('is deterministic', () => {
@@ -30,8 +30,13 @@ describe('app icon (ADR-0039, point 4)', () => {
     expect(committed).toBe(svg);
   });
 
-  it('has silver and blue pieces and no wine', () => {
-    expect(svg).not.toMatch(/6d1f2f/i);
-    expect(svg.match(/<path /g)?.length ?? 0).toBeGreaterThan(100);
+  it('has Kork and Rotwein pieces and no blue', () => {
+    const fills = [...svg.matchAll(/<path [^>]*fill="#([0-9a-f]{6})"/g)].map((m) => m[1] ?? '');
+    expect(fills.length).toBeGreaterThan(100);
+    for (const fill of fills) {
+      const [r, , b] = [0, 2, 4].map((i) => Number.parseInt(fill.slice(i, i + 2), 16));
+      expect(r).toBeGreaterThanOrEqual(b ?? 0);
+    }
+    expect(svg).not.toMatch(/0a6cff|5aa2ff|fill="#000"/i);
   });
 });
