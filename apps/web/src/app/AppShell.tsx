@@ -44,9 +44,14 @@ function SideLink({ item, active }: { item: NavItem; active: boolean }) {
   );
 }
 
-/** The content column: the gear row and `main` share it, so the gear ends where the page ends. */
+/**
+ * The content column: the gear row and `main` share it, so the gear ends where the page ends.
+ * It grows with the screen so tables and grids (the seven days of the menu plan) get room on a
+ * large desktop: 72 rem from 1536 px, 90 rem from 1920 px, 100 rem from 2400 px of window. Text
+ * stays readable because forms and prose carry their own `max-w-*`; only tables and grids fill it.
+ */
 const column =
-  'mx-auto max-w-xl px-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] md:max-w-3xl md:px-6 lg:max-w-6xl lg:px-8';
+  'mx-auto max-w-xl px-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] md:max-w-3xl md:px-6 lg:max-w-6xl lg:px-8 2xl:max-w-7xl min-[1920px]:max-w-[90rem]! min-[2400px]:max-w-[100rem]!';
 
 /**
  * The frame of the app on its three devices (ADR-0013, ADR-0036). Every frame shows the same five
