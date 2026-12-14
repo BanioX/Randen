@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, allocateAcrossDays, localDate, RecipeSchema, type FefoLot } from '../src';
+import { usableAfter, type Book } from '../src/modules/production/book';
 import { createTestContext, seedKitchen, sequentialIds } from '../src/testing';
 
 const today = localDate('2026-11-14');
@@ -71,6 +72,82 @@ describe('allocateAcrossDays', () => {
   });
 });
 
+describe('allocateAcrossDays, more cases', () => {
+  it('takes one need from two lots: the earlier first, the rest from the later', () => {
+    const early = lot(300, 2);
+    const late = lot(500, 6);
+    const { perNeed, remaining } = allocateAcrossDays(
+      [late, early],
+      [{ day: addDays(today, 1), quantity: 700 }],
+      today,
+    );
+    expect(perNeed).toEqual([{ covered: 700, missing: 0 }]);
+    expect(remaining.get(early.id)).toBe(0);
+    expect(remaining.get(late.id)).toBe(100);
+  });
+
+  it('breaks a tie by the date of delivery, then by the id', () => {
+    const base = { expiresOn: addDays(today, 4), dateKind: 'use_by' as const };
+    const newer = {
+      id: 'a' as FefoLot['id'],
+      quantity: 100,
+      receivedOn: addDays(today, -1),
+      ...base,
+    };
+    const older = {
+      id: 'z' as FefoLot['id'],
+      quantity: 100,
+      receivedOn: addDays(today, -5),
+      ...base,
+    };
+    const sameB = {
+      id: 'b' as FefoLot['id'],
+      quantity: 100,
+      receivedOn: addDays(today, -5),
+      ...base,
+    };
+    const { remaining } = allocateAcrossDays(
+      [newer, older, sameB],
+      [{ day: today, quantity: 150 }],
+      today,
+    );
+    // Oldest delivery first, among those the smaller id: b, then z; a is untouched.
+    expect(remaining.get(sameB.id)).toBe(0);
+    expect(remaining.get(older.id)).toBe(50);
+    expect(remaining.get(newer.id)).toBe(100);
+  });
+
+  it('keeps three decimals and covered + missing add up to the need', () => {
+    const only = lot(0.3, 5);
+    const { perNeed } = allocateAcrossDays(
+      [only],
+      [
+        { day: today, quantity: 0.1004 },
+        { day: addDays(today, 1), quantity: 0.4 },
+      ],
+      today,
+    );
+    expect(perNeed[0]).toEqual({ covered: 0.1, missing: 0 });
+    expect(perNeed[1]).toEqual({ covered: 0.2, missing: 0.2 });
+    expect(perNeed[1]?.covered).toBeCloseTo(0.4 - (perNeed[1]?.missing ?? 0), 3);
+  });
+});
+
+describe('usableAfter', () => {
+  it('leaves out lots past their Verbrauchsdatum and subtracts what is reserved', () => {
+    const x = ids.next();
+    const expired = lot(500, -1);
+    const good = lot(400, 3);
+    const book = {
+      today,
+      lotsByArticle: new Map([[x, [expired, good]]]),
+    } as unknown as Book;
+    expect(usableAfter(book).get(x)).toBe(400);
+    expect(usableAfter(book, new Map([[good.id, 150]])).get(x)).toBe(150);
+    expect(usableAfter(book, new Map([[expired.id, 0]])).get(x)).toBe(400);
+  });
+});
+
 async function setup() {
   const t = await createTestContext();
   const kitchen = await seedKitchen(t);
@@ -113,6 +190,26 @@ describe('the demand of the plan and the stock that is past its Verbrauchsdatum 
   });
 });
 
+describe('the demand when a lot falls due between two days', () => {
+  it('can be missing although the stock is usable on the first day', async () => {
+    const s = await setup();
+    // Entrecôte 4 000 g, use-by Monday 16.11.: Monday takes 2 000 g, Tuesday finds the lot gone.
+    for (const date of ['2026-11-16', '2026-11-17']) {
+      await s.run['plan.add']({
+        commandId: s.t.cmd(),
+        businessId: s.businessId,
+        date,
+        slot: 'dinner',
+        recipeId: s.kitchen.recipes.entrecoteDish.id,
+        portions: 10,
+      });
+    }
+    const week = await s.run['plan.week']({ businessId: s.businessId, weekStart: '2026-11-16' });
+    const row = week.demand.find((entry) => entry.name === 'Rindsentrecôte');
+    expect(row).toMatchObject({ needed: 4000, usable: 4000, missing: 2000 });
+  });
+});
+
 describe('plan.autoFill and the goods that planned entries need', () => {
   it('only plans what the existing entries leave', async () => {
     const s = await setup();
@@ -152,5 +249,43 @@ describe('plan.autoFill and the goods that planned entries need', () => {
     // 1 000 of 1 500 g salmon are taken: the salmon dish (160 g a portion) gets 3 portions, not 9.
     const [first] = result.planned;
     expect(first).toMatchObject({ recipeName: 'Lachs mit Rahmsauce', portions: 3 });
+  });
+
+  it('does not reserve stock for entries outside the target week (documented limit)', async () => {
+    const s = await setup();
+    const { kitchen, t } = s;
+    const plate = RecipeSchema.parse({
+      id: t.cmd(),
+      businessId: s.businessId,
+      name: 'Lachsteller',
+      kind: 'dish',
+      course: 'main',
+      portions: 1,
+      ingredients: [{ articleId: kitchen.articles.salmon.id, quantity: 1000 }],
+      steps: [],
+      vatBps: 810,
+      extraAllergens: [],
+      extraTraces: [],
+      labels: [],
+      active: true,
+      createdAt: t.clock.now(),
+      updatedAt: t.clock.now(),
+    });
+    await t.storage.recipes.add(plate);
+    await s.run['plan.add']({
+      commandId: t.cmd(),
+      businessId: s.businessId,
+      date: '2026-11-16',
+      slot: 'dinner',
+      recipeId: plate.id,
+      portions: 1,
+    });
+    const result = await s.run['plan.autoFill']({
+      commandId: t.cmd(),
+      businessId: s.businessId,
+      weekStart: '2026-11-09',
+      slots: ['lunch'],
+    });
+    expect(result.planned[0]).toMatchObject({ recipeName: 'Lachs mit Rahmsauce', portions: 9 });
   });
 });

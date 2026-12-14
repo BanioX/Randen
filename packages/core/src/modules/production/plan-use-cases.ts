@@ -15,7 +15,6 @@ import { addDays, daysBetween } from '../../dates';
 import { combineDiets, sortAllergens, type Diet } from '../../domain/allergens';
 import { netOfVat, type DishFigures, type RecipeCost } from '../../domain/costing';
 import type { Declaration } from '../../domain/declaration';
-import { mustNotUse } from '../../domain/expiry';
 import { usableQuantity } from '../../domain/fefo';
 import { allocateAcrossDays, type DayNeed } from '../../domain/plan-stock';
 import { roundQuantity } from '../../domain/units';
@@ -43,7 +42,7 @@ import {
   perPortionOf,
   recipeRowOf,
   requirementsOf,
-  usableMap,
+  usableAfter,
   weekDays,
   type Book,
 } from './book';
@@ -251,23 +250,6 @@ function dishesForSuggest(book: Book): SuggestDish[] {
     });
   }
   return dishes;
-}
-
-/** Usable stock per article (lots past their Verbrauchsdatum out), less what `remaining` took. */
-function usableAfter(book: Book, remaining?: ReadonlyMap<Id, number>): Map<Id, number> {
-  if (remaining === undefined) {
-    return usableMap(book);
-  }
-  return new Map(
-    [...book.lotsByArticle].map(([articleId, lots]) => [
-      articleId,
-      roundQuantity(
-        lots
-          .filter((lot) => !mustNotUse(lot.expiresOn, lot.dateKind, book.today))
-          .reduce((sum, lot) => sum + (remaining.get(lot.id) ?? lot.quantity), 0),
-      ),
-    ]),
-  );
 }
 
 /**

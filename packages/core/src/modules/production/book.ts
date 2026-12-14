@@ -136,6 +136,22 @@ export function usableMap(book: Book): Map<Id, number> {
   );
 }
 
+/** Usable stock per article (lots past their Verbrauchsdatum out), less what `remaining` took. */
+export function usableAfter(book: Book, remaining?: ReadonlyMap<Id, number>): Map<Id, number> {
+  if (remaining === undefined) {
+    return usableMap(book);
+  }
+  return new Map(
+    [...book.lotsByArticle].map(([articleId, lots]) => [
+      articleId,
+      usableQuantity(
+        lots.map((lot) => ({ ...lot, quantity: remaining.get(lot.id) ?? lot.quantity })),
+        book.today,
+      ),
+    ]),
+  );
+}
+
 export function nameOf(book: Book, articleId: Id): string {
   return book.articleRows.get(articleId)?.name ?? '';
 }

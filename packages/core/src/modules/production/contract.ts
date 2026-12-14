@@ -264,7 +264,12 @@ export const PlanDaySchema = z.object({
 });
 export type PlanDay = z.infer<typeof PlanDaySchema>;
 
-/** What the open entries of a week need against the stock (`sumRequirements`). */
+/**
+ * What the open entries of a week need against the stock, per article. `needed` is the gross sum;
+ * `usable` the stock still usable on the first planned day of the article; `missing` the sum of
+ * the shortages of the single entries, each against the lots usable on its own day (FEFO, a lot
+ * once). So `missing > 0` is possible although `usable >= needed`: a lot may fall due between two days.
+ */
 export const PlanDemandSchema = z.object({
   articleId: IdSchema,
   name: z.string(),

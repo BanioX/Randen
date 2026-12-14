@@ -43,7 +43,8 @@ export function allocateAcrossDays(
     .sort((a, b) => a.need.day.localeCompare(b.need.day) || a.index - b.index);
   for (const { need, index } of byDay) {
     const on = need.day < today ? today : need.day;
-    let open = roundQuantity(need.quantity);
+    const wanted = roundQuantity(need.quantity);
+    let open = wanted;
     for (const lot of ordered) {
       const left = remaining.get(lot.id) ?? 0;
       if (open <= 0) {
@@ -57,7 +58,7 @@ export function allocateAcrossDays(
       open = roundQuantity(open - take);
     }
     perNeed[index] = {
-      covered: roundQuantity(need.quantity - open),
+      covered: roundQuantity(wanted - open),
       missing: Math.max(0, open),
     };
   }
