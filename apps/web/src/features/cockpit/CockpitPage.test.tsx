@@ -18,6 +18,7 @@ import { renderApp, type AppView } from '../../app/test-helpers';
 import { writeDetailed } from '../../app/view';
 import { RandenDb } from '../../data/db';
 import { dexieStorage } from '../../data/dexie-storage';
+import { writeLastBackup } from '../settings/last-backup';
 import { CockpitPage } from './CockpitPage';
 
 /**
@@ -443,6 +444,46 @@ describe('CockpitPage, a care home', () => {
     expect(screen.getByRole('link', { name: 'Alle anzeigen' }).getAttribute('href')).toBe(
       '/recipes',
     );
+  });
+});
+
+describe('CockpitPage, the reminder of the first backup', () => {
+  it('asks once for a first backup while the business has data and none was made', async () => {
+    await open();
+    const note = await screen.findByText('Noch keine Sicherung');
+    expect(note).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Sicherung öffnen' }).getAttribute('href')).toBe(
+      '/settings/data',
+    );
+  });
+
+  it('stays quiet after a backup was made', async () => {
+    writeLastBackup('2026-11-13');
+    await open();
+    await today();
+    expect(screen.queryByText('Noch keine Sicherung')).toBeNull();
+  });
+
+  it('stays quiet in the demo business: it can be loaded again at any time', async () => {
+    await renderKitchen(<CockpitPage />, 'empty', {
+      prepare: async (t) => {
+        await t.useCases['demo.load']({
+          commandId: t.cmd(),
+          businessId: t.businessId,
+          confirm: true,
+        });
+      },
+    });
+    await today();
+    // The status of the demo arrives with its own query: give it the time to show the reminder.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(screen.queryByText('Noch keine Sicherung')).toBeNull();
+  }, 90_000);
+
+  it('stays quiet in an empty business', async () => {
+    await renderKitchen(<CockpitPage />, 'empty');
+    await screen.findByRole('heading', { level: 2, name: 'Demo-Betrieb laden' });
+    expect(screen.queryByText('Noch keine Sicherung')).toBeNull();
   });
 });
 

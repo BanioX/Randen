@@ -257,6 +257,13 @@ export const cockpitMessages = {
     },
   },
 
+  /** The reminder of the first backup (SE-12): once the business has data of its own. */
+  backup: {
+    title: 'Noch keine Sicherung',
+    text: 'Dein Betrieb liegt nur auf diesem Gerät. Eine Sicherung ist eine Datei, die du selbst aufbewahrst.',
+    action: 'Sicherung öffnen',
+  },
+
   demo: {
     eyebrow: 'Zum Ausprobieren',
     title: 'Demo-Betrieb laden',

@@ -9,6 +9,7 @@ import { ButtonLink } from '../../ui/Button';
 import { Notice } from '../../ui/Notice';
 import { PageHeader } from '../../ui/PageHeader';
 import { SetupPrompt } from '../settings/SetupPrompt';
+import { BackupReminder } from './BackupReminder';
 import { CockpitSearch } from './CockpitSearch';
 import { DishesTable } from './DishesTable';
 import { DemoCard, FirstSteps, useSteps } from './FirstSteps';
@@ -104,6 +105,7 @@ function Dashboard({ data }: { data: CockpitToday }) {
         }}
         places={modules.has('places')}
       />
+      <BackupReminder />
       <TodayList todo={data.todo} meals={data.meals.slots} />
       <KeyFigures figures={data.figures} />
       {/* iPad upright: what to use up across the width, budget and write-offs side by side.
