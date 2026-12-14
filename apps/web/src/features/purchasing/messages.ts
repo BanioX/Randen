@@ -1,4 +1,10 @@
-import type { OrderStatus, PurchaseReason, ReceiptAmountKind, ShoppingReason } from '@randen/core';
+import {
+  packWithSize,
+  type OrderStatus,
+  type PurchaseReason,
+  type ReceiptAmountKind,
+  type ShoppingReason,
+} from '@randen/core';
 
 const plural = (count: number, one: string, many: string) =>
   `${String(count)} ${count === 1 ? one : many}`;
@@ -39,7 +45,9 @@ export const purchasingMessages = {
   today: 'heute',
   tomorrow: 'morgen',
   packs: (count: number, label: string | undefined, size: string) =>
-    label === undefined ? `${String(count)} × ${size}` : `${String(count)} ${label} à ${size}`,
+    label === undefined
+      ? `${String(count)} × ${size}`
+      : `${String(count)} ${packWithSize(label, size)}`,
 
   overview: {
     subtitleOrdering: 'Was nachzukaufen ist, je Lieferant. Verschicken tust du selbst.',

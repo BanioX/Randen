@@ -128,6 +128,15 @@ describe('demo.load into an empty business', () => {
     data = await snapshot(t);
   }, 60_000);
 
+  it('names a pack without its size, as the app adds the size (F-31)', () => {
+    const packed = data.articles.filter((article) => article.packSize !== undefined);
+    expect(packed.length).toBeGreaterThan(10);
+    for (const article of packed) {
+      expect(article.packLabel, article.name).toBeDefined();
+      expect(article.packLabel, article.name).toMatch(/^[A-Za-zäöü]+$/);
+    }
+  });
+
   it('builds the whole kitchen and says how much it holds', async () => {
     expect(result).toMatchObject({
       // The test business has its own name; only the default name is replaced.

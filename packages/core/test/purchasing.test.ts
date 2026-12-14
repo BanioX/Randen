@@ -488,6 +488,13 @@ describe('rules of purchasing', () => {
       '2 × Sack à 10 kg',
     );
     expect(quantityText(60, 'pcs', { count: 2, size: 30 })).toBe('2 × 30 Stk.');
+    // A name typed with its size is not given the size twice (F-31).
+    expect(quantityText(20_000, 'g', { count: 2, size: 10_000, label: 'Sack à 10 kg' })).toBe(
+      '2 × Sack à 10 kg',
+    );
+    expect(quantityText(20_000, 'g', { count: 2, size: 10_000, label: 'Sack 10 kg' })).toBe(
+      '2 × Sack 10 kg',
+    );
     expect(quantityText(3300, 'g', undefined)).toBe('3.3 kg');
     expect(changeBps(3800, 4275)).toBe(1250);
     expect(changeBps(1000, 900)).toBe(-1000);

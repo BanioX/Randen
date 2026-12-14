@@ -47,6 +47,17 @@ export function formatQuantity(
   return `${formatDecimal(value, { digits: 1 })} ml`;
 }
 
+/**
+ * A pack as people write it: the name and its size, «Sack à 10 kg». A name typed with its
+ * size already («Sack à 10 kg», «Sack 10 kg») is not given the size a second time (F-31).
+ */
+export function packWithSize(label: string, size: string): string {
+  const name = label.trim();
+  const at = name.length - size.length;
+  const carries = at > 0 && name.endsWith(size) && !/[\d.,]/.test(name.charAt(at - 1));
+  return carries ? name : `${name} à ${size}`;
+}
+
 const NUMBER = /^(\d+(?:[.,]\d+)?|[.,]\d+)\s*([a-zA-Zäöü.]*)$/;
 
 /** Factors from a typed unit to the base unit. */

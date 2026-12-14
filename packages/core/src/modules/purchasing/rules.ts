@@ -9,7 +9,7 @@ import {
 import { allocateFefo, isBelowMinimum, usableQuantity, type FefoLot } from '../../domain/fefo';
 import { enteredLotIds } from '../../domain/purchases';
 import { recipeRequirements } from '../../domain/requirements';
-import { formatQuantity, roundQuantity } from '../../domain/units';
+import { formatQuantity, packWithSize, roundQuantity } from '../../domain/units';
 import type { Id } from '../../ids';
 import type { Article } from '../../model/article';
 import type { PlanEntry } from '../../model/menu';
@@ -121,7 +121,7 @@ export function quantityText(quantity: number, unit: Unit, packs: Packs | undefi
   const size = formatQuantity(packs.size, unit);
   return packs.label === undefined
     ? `${String(packs.count)} × ${size}`
-    : `${String(packs.count)} × ${packs.label} à ${size}`;
+    : `${String(packs.count)} × ${packWithSize(packs.label, size)}`;
 }
 
 // ---------------------------------------------------------------------------------------------
