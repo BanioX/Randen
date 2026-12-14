@@ -347,6 +347,37 @@ describe('haccp.report', () => {
     ]);
   });
 
+  it('keeps a removed area with its readings of the period, marked as removed (F-09)', async () => {
+    const s = await setup();
+    const frozen = s.kitchen.areas.frozen.id;
+    await s.run['temperatures.record']({
+      commandId: s.t.cmd(),
+      businessId: s.businessId,
+      kind: 'storage',
+      areaId: frozen,
+      deciC: -190,
+    });
+    await s.run['areas.delete']({ commandId: s.t.cmd(), businessId: s.businessId, areaId: frozen });
+
+    const period = { businessId: s.businessId, from: '2026-11-09', to: '2026-11-15' };
+    const report = await s.run['haccp.report'](period);
+    expect(report.areas.map((area) => [area.name, area.removed])).toEqual([
+      ['Kühlzelle', undefined],
+      ['Tiefkühlzelle', true],
+    ]);
+    expect(report.areas[1]?.days[5]).toMatchObject({ on: '2026-11-14', count: 1, minDeciC: -190 });
+
+    const history = await s.run['temperatures.list'](period);
+    expect(history.areas.map((area) => area.name)).not.toContain('Tiefkühlzelle');
+    expect(history.series.map((row) => [row.name, row.removed])).toEqual([['Tiefkühlzelle', true]]);
+
+    // A period without its readings no longer lists the removed area.
+    const later = { businessId: s.businessId, from: '2026-11-16', to: '2026-11-22' };
+    expect((await s.run['haccp.report'](later)).areas.map((area) => area.name)).toEqual([
+      'Kühlzelle',
+    ]);
+  });
+
   it('lists the food measurements in time order, without the goods receipts (they come from the deliveries)', async () => {
     const { s } = await prepare();
     const report = await s.run['haccp.report']({

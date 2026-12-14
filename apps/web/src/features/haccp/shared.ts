@@ -29,6 +29,11 @@ export function dayText(day: LocalDate): string {
   return `${t.weekdayShort[weekday]} ${day.slice(8, 10)}.${day.slice(5, 7)}.`;
 }
 
+/** The name of an area; a removed one says so, its readings stay in the period (F-09). */
+export function areaName(area: { name: string; removed?: true | undefined }): string {
+  return area.removed === true ? t.removedArea(area.name) : area.name;
+}
+
 /** `4.5 °C`, `-18 °C`: a temperature in tenths. */
 export function degrees(deciC: number): string {
   return formatTemperature(deciC);

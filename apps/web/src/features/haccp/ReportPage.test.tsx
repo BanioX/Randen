@@ -44,6 +44,23 @@ describe('ReportPage', () => {
     ).toBeTruthy();
   });
 
+  it('keeps a removed area with its readings and says that it was removed (F-09)', async () => {
+    const view = await renderReport();
+    const areaId = view.kitchen.areas.frozen.id;
+    const { businessId } = view.t;
+    await view.t.useCases['temperatures.record']({
+      commandId: view.t.cmd(),
+      businessId,
+      kind: 'storage',
+      areaId,
+      deciC: -190,
+    });
+    await view.t.useCases['areas.delete']({ commandId: view.t.cmd(), businessId, areaId });
+    const storage = await screen.findByRole('table', { name: t.report.storage.title });
+    expect(await within(storage).findByText(t.removedArea('Tiefkühlzelle'))).toBeTruthy();
+    expect(within(storage).getByText('-19 bis -19 °C')).toBeTruthy();
+  });
+
   it('switches the period in the address: last week has no measurement', async () => {
     const view = await renderReport();
     await view.user.click(await screen.findByRole('radio', { name: t.report.periods.lastWeek }));

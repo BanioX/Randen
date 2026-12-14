@@ -65,6 +65,8 @@ interface Book {
   areas: StorageArea[];
   /** Every area ever made: old readings keep the name of their area. */
   areaById: Map<Id, StorageArea>;
+  /** Removed areas by name: they stay in a period where they have readings (F-09). */
+  removedAreas: StorageArea[];
   logs: TemperatureLog[];
   /** Live tasks. */
   tasks: HygieneTask[];
@@ -97,6 +99,7 @@ export function createHaccpUseCases(ctx: AppContext) {
     return {
       areas: alive(areaRows).sort(byOrder),
       areaById: new Map(areaRows.map((area) => [area.id, area])),
+      removedAreas: areaRows.filter((area) => area.deletedAt !== undefined).sort(byName),
       logs: alive(logRows),
       tasks: alive(taskRows),
       allTasks: taskRows,
@@ -238,31 +241,35 @@ export function createHaccpUseCases(ctx: AppContext) {
     const food = logs.filter((log) => log.kind !== 'storage' && log.kind !== 'receiving');
     const checksInPeriod = book.checks.filter((check) => inPeriod(check.on));
 
-    const areas = book.areas
-      .filter(
-        (area) =>
-          area.minDeciC !== undefined ||
-          area.maxDeciC !== undefined ||
-          readings.some((log) => log.areaId === area.id),
-      )
-      .map((area) => ({
-        areaId: area.id,
-        name: area.name,
-        kind: area.kind,
-        ...defined({ minDeciC: area.minDeciC, maxDeciC: area.maxDeciC }),
-        days: days.map((on) => {
-          const own = readings.filter((log) => log.areaId === area.id && log.on === on);
-          const values = own.map((log) => log.deciC);
-          return {
-            on,
-            count: own.length,
-            ...(values.length === 0
-              ? {}
-              : { minDeciC: Math.min(...values), maxDeciC: Math.max(...values) }),
-            outOfRange: own.filter((log) => !log.ok).length,
-          };
-        }),
-      }));
+    const measured = (area: StorageArea) => readings.some((log) => log.areaId === area.id);
+    const areas = [
+      ...book.areas.filter(
+        (area) => area.minDeciC !== undefined || area.maxDeciC !== undefined || measured(area),
+      ),
+      // A removed area stays where its readings are: the report must show every reading (F-09).
+      ...book.removedAreas.filter(measured),
+    ].map((area) => ({
+      areaId: area.id,
+      name: area.name,
+      kind: area.kind,
+      ...defined({
+        minDeciC: area.minDeciC,
+        maxDeciC: area.maxDeciC,
+        removed: area.deletedAt === undefined ? undefined : (true as const),
+      }),
+      days: days.map((on) => {
+        const own = readings.filter((log) => log.areaId === area.id && log.on === on);
+        const values = own.map((log) => log.deciC);
+        return {
+          on,
+          count: own.length,
+          ...(values.length === 0
+            ? {}
+            : { minDeciC: Math.min(...values), maxDeciC: Math.max(...values) }),
+          outOfRange: own.filter((log) => !log.ok).length,
+        };
+      }),
+    }));
 
     // Every live task, and removed ones that were ticked in the period.
     const taskRows = book.allTasks
@@ -381,7 +388,7 @@ export function createHaccpUseCases(ctx: AppContext) {
     const storage_ = logs.filter((log) => log.kind === 'storage');
     const series =
       kind === undefined || kind === 'storage'
-        ? book.areas
+        ? [...book.areas, ...book.removedAreas]
             .filter((area) => areaId === undefined || area.id === areaId)
             .map((area) => {
               const own = storage_.filter((log) => log.areaId === area.id);
@@ -389,7 +396,11 @@ export function createHaccpUseCases(ctx: AppContext) {
               return {
                 areaId: area.id,
                 name: area.name,
-                ...defined({ minDeciC: area.minDeciC, maxDeciC: area.maxDeciC }),
+                ...defined({
+                  minDeciC: area.minDeciC,
+                  maxDeciC: area.maxDeciC,
+                  removed: area.deletedAt === undefined ? undefined : (true as const),
+                }),
                 points: days.map((on) => {
                   const values = own.filter((log) => log.on === on).map((log) => log.deciC);
                   return {
