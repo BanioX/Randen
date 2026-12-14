@@ -11,6 +11,7 @@ import { addDays, toLocalDate } from '../../dates';
 import { hasModule } from '../../domain/business-profiles';
 import { ARTICLE_CATEGORY_IDS, articleCategory } from '../../domain/categories';
 import { lineValue, roundQuantity, unitPriceFromTotal } from '../../domain/units';
+import { TEMPERATURE_PROPOSALS, withinLimits } from '../haccp/limits';
 import type { Id } from '../../ids';
 import { rappen, sumRappen, type Rappen } from '../../money';
 import type { Article, Supplier } from '../../model/article';
@@ -1055,6 +1056,11 @@ export function createPurchasingUseCases(ctx: AppContext) {
           ...(line.promo === true ? { promo: true } : {}),
         });
       }
+      // The temperature at pick-up is judged against the Richtwert for goods at the door, never
+      // taken as in order by default (F-22). Without a reading there is nothing to judge.
+      const checkOk =
+        input.tempDeciC === undefined ||
+        withinLimits(input.tempDeciC, TEMPERATURE_PROPOSALS.receiving);
       const totalRappen = sumRappen(lines.map((line) => line.valueRappen));
       const linesRappen = sumRappen(input.lines.map((line) => rappen(line.lineTotalRappen)));
       const otherRappen = sumRappen(input.otherAmounts.map((amount) => amount.amountRappen));
@@ -1073,7 +1079,7 @@ export function createPurchasingUseCases(ctx: AppContext) {
           lines,
           totalRappen,
           ...(input.tempDeciC === undefined ? {} : { tempDeciC: input.tempDeciC }),
-          checkOk: true,
+          checkOk,
           ...(input.documentTotalRappen === undefined
             ? {}
             : { documentTotalRappen: input.documentTotalRappen }),
@@ -1093,7 +1099,7 @@ export function createPurchasingUseCases(ctx: AppContext) {
             kind: 'receiving',
             label: supplier?.name ?? 'Einkauf',
             deciC: input.tempDeciC,
-            ok: true,
+            ok: checkOk,
             on: input.receivedOn,
             measuredAt: clock.now(),
             measuredBy: actor,
@@ -1117,7 +1123,7 @@ export function createPurchasingUseCases(ctx: AppContext) {
         ...(supplier === undefined ? {} : { supplierId: supplier.id }),
         lotIds,
         totalRappen,
-        checkOk: true,
+        checkOk,
         purchase: true,
         ...(input.documentTotalRappen === undefined
           ? {}

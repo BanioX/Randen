@@ -84,6 +84,43 @@ async function purchase(
   });
 }
 
+describe('shopping.record temperature (F-22)', () => {
+  async function recordAt(s: Setup, tempDeciC: number) {
+    const market = await addMarket(s);
+    const { deliveryId } = await s.run['shopping.record']({
+      commandId: s.t.cmd(),
+      businessId: s.businessId,
+      supplierId: market,
+      receivedOn: s.today,
+      tempDeciC,
+      lines: [
+        {
+          articleId: s.kitchen.articles.butter.id,
+          quantity: 1000,
+          lineTotalRappen: rappen(1400),
+          areaId: s.kitchen.areas.cold.id,
+        },
+      ],
+    });
+    const logs = await s.t.storage.temperatureLogs.ofBusiness(s.businessId);
+    return { delivery: await s.t.storage.deliveries.get(deliveryId), log: logs[0] };
+  }
+
+  it('judges a pick-up temperature above the limit as not in order', async () => {
+    const s = await setup({ ordering: false });
+    const { delivery, log } = await recordAt(s, 120);
+    expect(delivery?.checkOk).toBe(false);
+    expect(log?.ok).toBe(false);
+  });
+
+  it('judges a pick-up temperature within the limit as in order', async () => {
+    const s = await setup({ ordering: false });
+    const { delivery, log } = await recordAt(s, 40);
+    expect(delivery?.checkOk).toBe(true);
+    expect(log?.ok).toBe(true);
+  });
+});
+
 describe('shopping.list', () => {
   it('lists what fell under «Nachkaufen ab», in the walk through the market', async () => {
     const s = await setup({ ordering: false });
