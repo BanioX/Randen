@@ -6,9 +6,10 @@ import {
   type UseCase,
 } from '../../application/command';
 import { CONTRACT_V1 } from '../../contract';
-import { netOfVat, recipeCost } from '../../domain/costing';
+import { netOfVat } from '../../domain/costing';
+import { dishMargins } from '../../domain/dish-margins';
 import { analyseMenu } from '../../domain/menu-engineering';
-import { milliToRappen, roundQuantity } from '../../domain/units';
+import { roundQuantity } from '../../domain/units';
 import type { Id } from '../../ids';
 import { rappen, sumRappen } from '../../money';
 import type { Article } from '../../model/article';
@@ -206,72 +207,25 @@ export function createSalesUseCases(ctx: AppContext) {
     return list(input.businessId, input.from, input.to);
   };
 
-  /** One dish over a period: the revenue, and the cost and margin only with a complete cost. */
+  /** One dish over a period, from the one rule of the domain (`dishMargins`), with names. */
   function marginsOf(book: Book): {
     dishes: DishMargin[];
     withoutDish: SalesMargins['withoutDish'];
   } {
-    const costBook = { articles: book.articles, recipes: book.recipes };
-    const perDish = new Map<Id, { portions: number; gross: number; net: number }>();
-    let withoutDishCount = 0;
-    let withoutDishNet = 0;
-    for (const sale of book.sales) {
-      const net = netOfVat(rappen(sale.grossRappen), sale.vatBps);
-      if (sale.recipeId === undefined) {
-        withoutDishCount += 1;
-        withoutDishNet += net;
-        continue;
-      }
-      const entry = perDish.get(sale.recipeId) ?? { portions: 0, gross: 0, net: 0 };
-      perDish.set(sale.recipeId, {
-        portions: entry.portions + sale.portions,
-        gross: entry.gross + sale.grossRappen,
-        net: entry.net + net,
-      });
-    }
-    const dishes = [...perDish].map(([recipeId, entry]): DishMargin => {
-      const recipe = book.recipes.get(recipeId);
-      const portions = roundQuantity(entry.portions);
-      const base = {
-        recipeId,
-        name: recipe?.name ?? '',
-        portions,
-        grossRappen: rappen(entry.gross),
-        netRevenueRappen: rappen(entry.net),
-      };
-      const cost = recipe === undefined ? undefined : recipeCost(recipe, costBook);
-      const missingPrices: MissingPrice[] = (cost?.missingPrices ?? []).map((articleId) => ({
+    const { dishes, withoutDish } = dishMargins(book.sales, {
+      articles: book.articles,
+      recipes: book.recipes,
+    });
+    const named = dishes.map((dish): DishMargin => ({
+      ...dish,
+      name: book.recipes.get(dish.recipeId)?.name ?? '',
+      missingPrices: dish.missingPrices.map((articleId): MissingPrice => ({
         articleId,
         name: book.articles.get(articleId)?.name ?? '',
-      }));
-      const noIngredients = recipe === undefined || recipe.ingredients.length === 0;
-      if (
-        cost === undefined ||
-        missingPrices.length > 0 ||
-        noIngredients ||
-        cost.perPortionMilli <= 0
-      ) {
-        return { ...base, missingPrices, noIngredients };
-      }
-      const costRappen = milliToRappen(Math.round(cost.perPortionMilli * entry.portions));
-      const margin = rappen(base.netRevenueRappen - costRappen);
-      return {
-        ...base,
-        costRappen,
-        marginRappen: margin,
-        marginPerPortionRappen: rappen(Math.round(margin / Math.max(entry.portions, 0.001))),
-        ...(base.netRevenueRappen > 0
-          ? { foodCostBps: Math.round((costRappen * 10_000) / base.netRevenueRappen) }
-          : {}),
-        missingPrices: [],
-        noIngredients: false,
-      };
-    });
-    dishes.sort((a, b) => b.netRevenueRappen - a.netRevenueRappen || byName(a, b));
-    return {
-      dishes,
-      withoutDish: { count: withoutDishCount, netRevenueRappen: rappen(withoutDishNet) },
-    };
+      })),
+    }));
+    named.sort((a, b) => b.netRevenueRappen - a.netRevenueRappen || byName(a, b));
+    return { dishes: named, withoutDish };
   }
 
   const margins: UseCase<'sales.margins'> = async (raw) => {

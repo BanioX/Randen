@@ -4,12 +4,12 @@ import {
   breakEvenPortions,
   foodCostBps,
   netOfVat,
-  recipeCost,
   type CostBook,
 } from '../../domain/costing';
+import { dishMargins } from '../../domain/dish-margins';
 import { costOfGoods, costPerMeal, mealGoods, mealTotal } from '../../domain/meals';
 import { addDays, addMonths, daysBetween, localDate } from '../../dates';
-import { lineValue, milliToRappen, roundQuantity } from '../../domain/units';
+import { lineValue, roundQuantity } from '../../domain/units';
 import type { Id } from '../../ids';
 import { rappen, type Rappen } from '../../money';
 import type { Budget } from '../../model/sales';
@@ -210,19 +210,6 @@ function costBook(data: NumbersData): CostBook {
   return { articles: data.articles, recipes: data.recipes };
 }
 
-/** What one portion of a recipe costs, in thousandths of a Rappen; `complete` only with every price. */
-function portionCostOf(data: NumbersData, recipeId: Id) {
-  const recipe = data.recipes.get(recipeId);
-  if (recipe === undefined) {
-    return { perPortionMilli: 0, complete: false };
-  }
-  const cost = recipeCost(recipe, costBook(data));
-  return {
-    perPortionMilli: cost.perPortionMilli,
-    complete: cost.missingPrices.length === 0 && cost.totalMilli > 0,
-  };
-}
-
 interface DishLine {
   recipeId: Id;
   name: string;
@@ -235,39 +222,26 @@ interface DishLine {
 
 /** The dishes sold in a period with their margins; dishes whose cost is incomplete are counted apart. */
 function dishesOf(data: NumbersData, from: LocalDate, to: LocalDate) {
-  const perDish = new Map<Id, { portions: number; net: number; costMilli: number }>();
-  const incomplete = new Set<Id>();
-  for (const sale of data.sales) {
-    if (sale.recipeId === undefined || !inside(sale.soldOn, from, to)) {
-      continue;
-    }
-    const portion = portionCostOf(data, sale.recipeId);
-    if (!portion.complete) {
-      incomplete.add(sale.recipeId);
-      continue;
-    }
-    const entry = perDish.get(sale.recipeId) ?? { portions: 0, net: 0, costMilli: 0 };
-    perDish.set(sale.recipeId, {
-      portions: entry.portions + sale.portions,
-      net: entry.net + netOfVat(sale.grossRappen, sale.vatBps),
-      costMilli: entry.costMilli + Math.round(portion.perPortionMilli * sale.portions),
-    });
-  }
-  const lines: DishLine[] = [...perDish].map(([recipeId, entry]) => {
-    const cost = milliToRappen(entry.costMilli);
-    const net = rappen(entry.net);
-    const foodCost = foodCostBps(cost, net);
-    return {
-      recipeId,
-      name: data.recipes.get(recipeId)?.name ?? '',
-      portions: roundQuantity(entry.portions),
-      netRevenueRappen: net,
-      costRappen: cost,
-      contributionRappen: rappen(net - cost),
-      ...(foodCost === undefined ? {} : { foodCostBps: foodCost }),
-    };
-  });
-  return { lines, withoutCost: incomplete.size };
+  const { dishes } = dishMargins(
+    data.sales.filter((sale) => inside(sale.soldOn, from, to)),
+    costBook(data),
+  );
+  const lines: DishLine[] = dishes.flatMap((dish) =>
+    dish.costRappen === undefined || dish.marginRappen === undefined
+      ? []
+      : [
+          {
+            recipeId: dish.recipeId,
+            name: data.recipes.get(dish.recipeId)?.name ?? '',
+            portions: dish.portions,
+            netRevenueRappen: dish.netRevenueRappen,
+            costRappen: dish.costRappen,
+            contributionRappen: dish.marginRappen,
+            ...(dish.foodCostBps === undefined ? {} : { foodCostBps: dish.foodCostBps }),
+          },
+        ],
+  );
+  return { lines, withoutCost: dishes.length - lines.length };
 }
 
 /** The best and the weakest dishes by their contribution; a dish is in one list only. */
@@ -404,21 +378,11 @@ export function breakEvenOf(
   const hasFixed = fixed !== undefined && fixed > 0;
 
   // Portions with a complete cost: their margin per portion gives the average.
-  let portions = 0;
-  let margin = 0;
-  for (const sale of flow.sales) {
-    if (sale.recipeId === undefined) {
-      continue;
-    }
-    const portion = portionCostOf(data, sale.recipeId);
-    if (!portion.complete) {
-      continue;
-    }
-    portions += sale.portions;
-    margin +=
-      netOfVat(sale.grossRappen, sale.vatBps) -
-      milliToRappen(Math.round(portion.perPortionMilli * sale.portions));
-  }
+  const complete = dishMargins(flow.sales, costBook(data)).dishes;
+  const portions = roundQuantity(
+    complete.reduce((sum, dish) => sum + (dish.marginRappen === undefined ? 0 : dish.portions), 0),
+  );
+  const margin = complete.reduce((sum, dish) => sum + (dish.marginRappen ?? 0), 0);
   const averageMargin = portions > 0 ? rappen(Math.round(margin / portions)) : undefined;
 
   const reasons: MissingReason[] = [];

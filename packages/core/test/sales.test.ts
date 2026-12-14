@@ -460,3 +460,42 @@ describe('sales.menuEngineering', () => {
     expect(result).toMatchObject({ items: [], totalSold: 0, withoutCost: [] });
   });
 });
+
+describe('one margin rule for sales and numbers (lesson L-19)', () => {
+  it('shows the same cost, margin and share in sales.margins as numbers.monthReport and numbers.overview', async () => {
+    const { t, kitchen, run, businessId } = await setup();
+    const sell = (day: string, recipeId: Id, portions: number, price: number) =>
+      run['sales.record']({
+        commandId: t.cmd(),
+        businessId,
+        soldOn: localDate(day),
+        recipeId,
+        portions,
+        unitPriceRappen: price,
+      });
+    // Several lines per dish, fractional portions and a price that differs between lines.
+    await sell('2026-11-03', kitchen.recipes.salmonDish.id, 2.5, 3400);
+    await sell('2026-11-07', kitchen.recipes.salmonDish.id, 1.333, 3450);
+    await sell('2026-11-09', kitchen.recipes.salmonDish.id, 7, 3300);
+    await sell('2026-11-10', kitchen.recipes.entrecoteDish.id, 0.5, 4200);
+    const period = { from: localDate('2026-11-01'), to: localDate('2026-11-30') };
+    const margins = await run['sales.margins']({ businessId, ...period });
+    const report = await run['numbers.monthReport']({ businessId, month: '2026-11' });
+    const overview = await run['numbers.overview']({ businessId, ...period });
+    const ranked = [...report.dishes.best, ...report.dishes.weakest];
+    expect(ranked.length).toBeGreaterThan(0);
+    for (const line of ranked) {
+      const dish = margins.dishes.find((row) => row.recipeId === line.recipeId);
+      expect(dish).toMatchObject({
+        portions: line.portions,
+        netRevenueRappen: line.netRevenueRappen,
+        costRappen: line.costRappen,
+        marginRappen: line.contributionRappen,
+      });
+      expect(dish?.foodCostBps).toBe(line.foodCostBps);
+    }
+    const incomplete = margins.dishes.filter((dish) => dish.marginRappen === undefined);
+    expect(report.dishes.withoutCost).toBe(incomplete.length);
+    expect(overview.incomplete.dishesWithoutCost).toBe(incomplete.length);
+  });
+});

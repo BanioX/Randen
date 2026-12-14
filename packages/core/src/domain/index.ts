@@ -3,6 +3,7 @@ export * from './business-profiles';
 export * from './categories';
 export * from './costing';
 export * from './declaration';
+export * from './dish-margins';
 export * from './expiry';
 export * from './fefo';
 export * from './meals';
