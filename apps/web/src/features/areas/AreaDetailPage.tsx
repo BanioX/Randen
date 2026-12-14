@@ -439,7 +439,7 @@ function AreaDetail({
               {t.edit}
             </Button>
             <Button
-              variant="secondary"
+              variant="danger"
               onClick={() => {
                 setDialog(totals.lotCount > 0 ? 'blocked' : 'remove');
               }}

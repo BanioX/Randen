@@ -148,7 +148,7 @@ function SpotForm({ areaId, spot, total, onClose, onRemove }: SpotFormProps) {
       {spot === undefined ? null : (
         <div className="border-t border-line pt-4">
           <Button
-            variant="ghost"
+            variant="danger"
             size="sm"
             icon={Trash2}
             onClick={() => {

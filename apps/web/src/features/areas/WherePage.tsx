@@ -91,38 +91,40 @@ function ArticleHit({ hit }: { hit: WhereArticleHit }) {
 /** Before anything is typed: every area with its spots, to look around. */
 function Browse({ areas }: { areas: readonly WhereBrowseArea[] }) {
   return (
-    <div className="space-y-6 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 lg:grid-cols-3">
-      {areas.map((area) => (
-        <Section
-          key={area.areaId}
-          title={area.name}
-          titleStyle="group"
-          action={{ label: t.openArea(area.name), to: paths.area(area.areaId) }}
-        >
-          <GroupedList>
-            {area.spots.length === 0 ? (
-              <ListRow
-                title={t.wholeArea}
-                subtitle={`${t.noSpots} · ${c.articles(area.articleCount)}`}
-                icon={areaLooks[area.kind].icon}
-                iconTone={areaLooks[area.kind].tone}
-                to={paths.area(area.areaId)}
-              />
-            ) : (
-              area.spots.map((spot) => (
+    <div className="@container">
+      <div className="space-y-6 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 @5xl:grid-cols-3">
+        {areas.map((area) => (
+          <Section
+            key={area.areaId}
+            title={area.name}
+            titleStyle="group"
+            action={{ label: t.openArea(area.name), to: paths.area(area.areaId) }}
+          >
+            <GroupedList>
+              {area.spots.length === 0 ? (
                 <ListRow
-                  key={spot.spotId}
-                  title={spot.name}
-                  subtitle={spot.note}
-                  meta={c.articles(spot.articleCount)}
-                  picture={<SpotThumb photo={spot.photo} />}
+                  title={t.wholeArea}
+                  subtitle={`${t.noSpots} · ${c.articles(area.articleCount)}`}
+                  icon={areaLooks[area.kind].icon}
+                  iconTone={areaLooks[area.kind].tone}
                   to={paths.area(area.areaId)}
                 />
-              ))
-            )}
-          </GroupedList>
-        </Section>
-      ))}
+              ) : (
+                area.spots.map((spot) => (
+                  <ListRow
+                    key={spot.spotId}
+                    title={spot.name}
+                    subtitle={spot.note}
+                    meta={c.articles(spot.articleCount)}
+                    picture={<SpotThumb photo={spot.photo} />}
+                    to={paths.area(area.areaId)}
+                  />
+                ))
+              )}
+            </GroupedList>
+          </Section>
+        ))}
+      </div>
     </div>
   );
 }
