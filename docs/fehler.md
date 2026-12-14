@@ -6,7 +6,7 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 
 **Risiko:** hoch = falsche Angaben zu Allergenen oder Selbstkontrolle, Datenverlust oder ein Hauptablauf, der nicht aufgeht · mittel = falsche Zahl oder irreführende Anzeige auf einem Nebenweg · tief = Schönheitsfehler.
 
-## Bestätigt (32)
+## Bestätigt (29)
 
 | Nr. | Bereich | Fehler | Risiko | Ort |
 | --- | --- | --- | --- | --- |
@@ -24,8 +24,6 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 | F-13 | Rezepte | Marge und Wareneinsatz erscheinen als sichere Zahl, obwohl ein Preis fehlt (gegen ADR-0008) | mittel | `packages/core/src/domain/costing.ts:220` |
 | F-14 | Rezepte | Der Preisvorschlag verfehlt nach dem Runden das Ziel knapp; das Gericht bleibt gelb und bekommt denselben Vorschlag wieder | tief | `packages/core/src/domain/costing.ts:170` |
 | F-15 | Rezepte | Eine Komponente in Stück trägt die Überschrift «Kosten pro 1000 Stück», zeigt aber den Preis eines Stücks | tief | `apps/web/src/features/recipes/RecipeDetailPage.tsx:60` |
-| F-16 | Produktion | **Der Wochenbedarf zählt Ware als verfügbar, deren Verbrauchsdatum vor dem geplanten Tag liegt**; Plan und Bestellvorschlag widersprechen sich | hoch | `packages/core/src/modules/production/plan-use-cases.ts:199` |
-| F-17 | Produktion | «Woche füllen» plant ablaufende Ware ein, die schon geplante Einträge brauchen | mittel | `packages/core/src/modules/production/plan-use-cases.ts:626` |
 | F-18 | Produktion | «Woche füllen» setzt im Notfall jedes Gericht in jede Mahlzeit, auch einen Hauptgang zum Frühstück | mittel | `packages/core/src/modules/production/suggest.ts:359` |
 | F-19 | Produktion | Code auf dem Etikett und rückverfolgter Code weichen ab, sobald die Charge einer Produktion verschoben wird | mittel | `packages/core/src/modules/production/production-runs.ts:464` |
 | F-20 | Einkauf | Der Bestell-Entwurf rundet eine Menge, die keine ganzen Packungen ergibt, und zeigt eine andere Bestellung als die gespeicherte und verschickte | mittel | `apps/web/src/features/purchasing/OrderPage.tsx:161` |
@@ -41,7 +39,6 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 | F-30 | Zahlen | Die Verweise auf das Modul Verkauf führen auf «Nicht gefunden – Diesen Eintrag gibt es nicht mehr»: «Verkäufe erfassen» und «Margen» in den Zahlen (mit «Erweitert» auch «Menu-Engineering»), «Verkäufe» oder «Umsatz» unter «＋ Erfassen» und «Alle» bei den Gerichten im Cockpit. Für `/numbers/sales`, `/numbers/margins` und `/numbers/menu-engineering` gibt es keine Route, seit die Zahlen den Platzhalter `numbers/*` ersetzt haben. Betrifft jeden Betrieb mit der Funktion Zahlen oder Verkäufe und den Demo-Betrieb | mittel | `apps/web/src/features/numbers/routes.tsx:9` |
 | F-31 | Demo | Die Packungen der Demo tragen ihre Grösse schon im Namen, die App hängt sie noch einmal an: «2 Sack à 10 kg à 10 kg» in Bestellung, Druck und PDF | tief | `packages/core/src/modules/demo/catalogue.ts:770`, `apps/web/src/features/purchasing/shared.tsx:52` |
 | F-32 | Produktion | Nach einem Wechsel zu einer anderen Produktion bleibt der Hinweis «Tippe auf …» mit dem zweiten Knopf «Etikett drucken» stehen, weil die Seite montiert bleibt | tief | `apps/web/src/features/production/ProductionRunPage.tsx:81` |
-| F-33 | Sicherung | **Eine ältere App holt die Sicherung einer neueren App ohne Hinweis zurück und verliert dabei still jedes Feld, das ihr Schema nicht kennt** (am Betrieb, an Personen, Artikeln und jeder anderen Zeile): Die Prüfung liest jede Zeile mit `z.object`, das unbekannte Felder abstreift, und schreibt die geprüften Werte statt der Datei (gegen ADR-0017, «unverändert geschrieben»); die Vorschau zeigt «passt», und eine neue Sicherung auf diesem Gerät hat die Felder nicht mehr. Abgelehnt wird nur eine höhere Formatversion, und `BACKUP_VERSION` bleibt bei neuen Feldern auf 1, ohne Regel oder Test, die das Erhöhen verlangen. Eine neue Tabelle oder ein neuer Wert einer Auswahl wird zwar abgelehnt, aber als «unbekannte Tabelle» oder «Zeile passt nicht» statt als Sicherung einer neueren Version. Gemeldet von der Suite (24.11.2026), mit einem Test nachgeprüft | hoch | `packages/core/src/modules/settings/backup.ts:124`, `packages/core/src/modules/settings/backup.ts:130`, `packages/core/src/modules/settings/use-cases.ts:167` |
 
 ## Behoben auf dem Weg zu 1.0
 
@@ -54,14 +51,17 @@ Aus dem Auftrag vom 14.12.2026 ([`release-1.0.md`](release-1.0.md)). Jede Korrek
 | U-02 | Nach dem Zurückholen buchte eine entfernte oder ausgeschaltete Person weiter | `ad8f32b`: Beim Start gilt die gemerkte Person nur, wenn sie im Betrieb liegt, nicht entfernt und aktiv ist; sonst die erste aktive Person |
 | U-03 | Die handelnde Person liess sich ausschalten, obwohl ihr Entfernen verweigert wurde | `ad8f32b`, `24762e6`: `staff.save` verweigert es; das Blatt sperrt den Schalter und sagt warum |
 | U-04 | «Alles löschen» behielt den Tag der letzten Sicherung | `ad8f32b`: Der Wert von `randen:last-backup` wird entfernt, der Schlüssel bleibt |
+| F-16 | Der Wochenbedarf zählte Ware als verfügbar, deren Verbrauchsdatum vor dem geplanten Tag liegt | `6ae231e`, `f33c66f`: Die Ware wird nach FEFO in der Reihenfolge der Tage auf die Einträge verteilt (`domain/plan-stock.ts`); eine Charge nach ihrem Verbrauchsdatum zählt an diesem Tag nicht, jede Charge nur einmal |
+| F-17 | «Woche füllen» plante ablaufende Ware ein, die schon geplante Einträge brauchen | `6ae231e`, `f33c66f`: Vorschläge nutzen nur, was nach den offenen Einträgen der Woche übrig bleibt |
+| F-33 | Eine ältere App holte die Sicherung einer neueren App zurück und verlor still jedes unbekannte Feld | `acf51a4`, `0f199e6`: Jede Sicherung trägt `schemaRevision`; eine neuere wird als Ganzes abgewiesen («Diese Sicherung stammt aus einer neueren Version. Aktualisiere zuerst die App.»), unbekannte Felder und Tabellen werden gemeldet statt abgestreift. Ein Test bindet die Schemas an die Revision; eine Sicherung vom 14.12.2026 muss sich in jeder späteren Version zurückholen lassen (ADR-0017, Nachtrag) |
+| U-05 | Eine passwortgeschützte Sicherung einer neueren Version hiess «beschädigt» | `acf51a4`: heisst «zu neu», vor der Frage nach dem Passwort |
 
-## Gefunden, Gegenprüfung offen (5)
+## Gefunden, Gegenprüfung offen (4)
 
 Die zweite Prüfung dieser Befunde brach am Nutzungslimit ab. Sie gelten erst als Fehler, wenn sie nachgeprüft sind.
 
 | Nr. | Bereich | Befund | Risiko laut Fund | Ort |
 | --- | --- | --- | --- | --- |
-| U-05 | Sicherung | Eine passwortgeschützte Sicherung einer neueren Version heisst «beschädigt» statt «zu neu» | tief | `apps/web/src/features/settings/backup-crypto.ts:112` |
 | U-06 | Eingabe | Eine getippte Einheit ändert nur die Anzeige; wird sie wieder gelöscht, liest der verborgene Schalter kg/l die Zahl 1000-fach falsch | mittel | `apps/web/src/ui/QuantityField.tsx:143` |
 | U-07 | Rahmen | Zurückwischen vom linken Rand verlässt die Seite, auch wenn ein Sheet offen ist | mittel | `apps/web/src/app/use-edge-swipe-back.ts:48` |
 | U-08 | Eingabe | Ein Datum ohne Jahr landet Anfang Januar im nächsten Dezember; der 29.02. wird in einem Jahr ohne Schalttag verweigert | tief | `packages/core/src/dates.ts:150` |

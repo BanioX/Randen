@@ -28,3 +28,13 @@ Die Daten liegen nur auf dem Gerät (ADR-0006). Ohne Konto und Server ist die Si
 - Eine Sicherung, die auf einem zweiten Gerät zurückgespielt wird, ist eine Kopie, kein Abgleich (ADR-0015, Ansicht pro Gerät).
 - Die Schlüsselableitung blockiert den Tab etwa eine Sekunde; in einem Web Worker wäre sie flüssiger (schulden.md).
 - Das Ereignisprotokoll gehört nicht zur Sicherung; wer es braucht, braucht ein eigenes Format.
+
+## Nachtrag 14.12.2026: Revision der Schemas (F-33)
+
+- Das Format bleibt `randen-backup`, Version 1, mit `app: 'Randen'`. Jede Sicherung trägt zusätzlich `schemaRevision`, die Revision der Zeilen-Schemas, mit der sie geschrieben wurde. Fehlt sie, gilt 1.
+- Jede Änderung am gespeicherten Format (Feld, Tabelle, Auswahlwert) erhöht `SCHEMA_REVISION`. Ein Test hält einen Fingerabdruck aller Schemas fest und schlägt fehl, bis Revision und Fingerabdruck nachgeführt sind. Ändert sich nur Zod oder eine Beschreibung, wird nur der Fingerabdruck neu festgehalten.
+- Eine App weist eine Sicherung mit höherer Revision oder Formatversion als Ganzes ab: «Diese Sicherung stammt aus einer neueren Version. Aktualisiere zuerst die App.» Das gilt auch für einen verschlüsselten Umschlag einer neueren Version. Unbekannte Felder oder Tabellen ohne diese Angabe werden gemeldet und nie still weggelassen.
+- Geschrieben wird die geprüfte Zeile; wegen der Regel oben ist sie die Zeile der Datei plus Standardwerten.
+- Ein Feld zu entfernen oder umzubenennen braucht eine Migration alter Dateien; die Revision zu erhöhen allein reicht nicht.
+- Die Sicherung `packages/core/test/fixtures/backup-2026-12-14.json` (aus der Test-Küche) muss sich in jeder späteren Version zurückholen lassen; ihre Prüfsumme ist im Test festgehalten.
+

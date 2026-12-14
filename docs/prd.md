@@ -145,7 +145,7 @@ Format: «Als <Rolle> will ich …, damit …». Jede Abnahme ist prüfbar, durc
 | Nr. | Story | Abnahme | Stand |
 | --- | --- | --- | --- |
 | US-30 | Als Köch:in will ich eine Produktion mit Charge und Etikett buchen, damit Ablauf und Herkunft der Eigenproduktion stimmen | Produktionslauf bucht Zutaten nach FEFO ab und eine Charge zu; Etikett 80 mm | teilweise: gebaut; Code des Etiketts weicht nach Verschieben ab (F-19) |
-| US-31 | Als Küchenchef:in einer Kantine will ich die Woche planen und Reste verwerten, damit weniger weggeworfen wird | Menüplan mit Linien und Allergenen je Tag, «Woche füllen», Bedarf je Tag ohne abgelaufene Ware | teilweise: gebaut; Wochenbedarf zählt abgelaufene Ware (F-16, hoch, AP-0) |
+| US-31 | Als Küchenchef:in einer Kantine will ich die Woche planen und Reste verwerten, damit weniger weggeworfen wird | Menüplan mit Linien und Allergenen je Tag, «Woche füllen», Bedarf je Tag ohne abgelaufene Ware | gebaut; der Wochenbedarf zählt seit 14.12.2026 nur Ware, die am geplanten Tag noch verwendbar ist (F-16 behoben) |
 | US-32 | Als Produktionsküche will ich Auslieferungen mit Lieferschein und Etikett, damit Aussenstellen wissen, was kommt | Auftrag, Lieferschein, Etikett | geplant (heute Platzhalter), spätestens AP-18 |
 
 ### 6.5 Küchenmonitor (Modul Küchenmonitor)
