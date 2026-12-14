@@ -713,6 +713,62 @@ describe('articles.update', () => {
     expect(await eventTypes(t)).toEqual([]);
   });
 
+  it('refuses a new unit while an open order or shopping line still carries the old one (F-08)', async () => {
+    const { t, kitchen, run } = await setup();
+    const make = async (name: string) =>
+      (
+        await run['articles.create']({
+          commandId: t.cmd(),
+          businessId: t.businessId,
+          name,
+          categoryId: 'dry',
+          unit: 'g',
+        })
+      ).articleId;
+    const changeUnit = (articleId: Id) =>
+      run['articles.update']({
+        commandId: t.cmd(),
+        businessId: t.businessId,
+        articleId,
+        unit: 'pcs',
+      });
+
+    // An open order.
+    const ordered = await make('Bestellt');
+    await t.storage.orders.add(
+      PurchaseOrderSchema.parse({
+        id: t.cmd(),
+        businessId: t.businessId,
+        createdAt: t.clock.now(),
+        updatedAt: t.clock.now(),
+        supplierId: kitchen.suppliers.wholesaler.id,
+        status: 'draft',
+        lines: [{ articleId: ordered, quantity: 1000, pricePer1000: 100 }],
+      }),
+    );
+    await expect(changeUnit(ordered)).rejects.toMatchObject({ code: 'in_use' });
+    expect(
+      (await run['articles.get']({ businessId: t.businessId, articleId: ordered })).unitLock,
+    ).toBe('orders');
+
+    // An open shopping line.
+    const listed = await make('Auf der Liste');
+    await run['shopping.add']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      articleId: listed,
+      quantity: 500,
+    });
+    await expect(changeUnit(listed)).rejects.toMatchObject({ code: 'in_use' });
+    expect(
+      (await run['articles.get']({ businessId: t.businessId, articleId: listed })).unitLock,
+    ).toBe('orders');
+
+    // Nothing open: the unit changes.
+    const free = await make('Frei');
+    expect((await changeUnit(free)).changed).toEqual(['unit']);
+  });
+
   it('keeps area and spot together', async () => {
     const { t, kitchen, run } = await setup();
     const articleId = kitchen.articles.entrecote.id;

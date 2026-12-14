@@ -333,8 +333,11 @@ export const articlesContract = {
       /** The last twelve purchases (for a component: productions), newest first. */
       priceHistory: z.array(PricePointSchema),
       missing: z.array(ArticleMissingSchema),
-      /** Set when the unit can no longer change: there are lots, or recipes use the article. */
-      unitLock: z.enum(['stock', 'recipes']).optional(),
+      /**
+       * Set when the unit can no longer change: there are lots, recipes use the article, or open
+       * orders and shopping lines still carry the unit.
+       */
+      unitLock: z.enum(['stock', 'recipes', 'orders']).optional(),
       /** What keeps the article from being deleted; all zero means it can go. */
       blockers: z.object({
         stock: QuantitySchema,

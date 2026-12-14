@@ -1,5 +1,5 @@
 import type { Id } from '../ids';
-import type { StockLot, StockMovement } from '../model/stock';
+import type { ShoppingLine, StockLot, StockMovement } from '../model/stock';
 
 /**
  * The lots that came in as a purchase or a production run: those with a receipt or production
@@ -24,3 +24,7 @@ export function purchasedLots(
     (lot) => (lot.origin === 'purchase' || lot.origin === 'production') && entered.has(lot.id),
   );
 }
+
+/** A line still on the shopping list: not settled by a purchase, not removed. */
+export const isOpenShoppingLine = (line: ShoppingLine): boolean =>
+  line.deletedAt === undefined && line.deliveryId === undefined;

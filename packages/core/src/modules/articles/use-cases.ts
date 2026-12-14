@@ -17,7 +17,7 @@ import {
 import { effectiveUnitPrice, type CostBook } from '../../domain/costing';
 import { countryName, declarationOf, type DeclarationBook } from '../../domain/declaration';
 import { expiryInfo } from '../../domain/expiry';
-import { purchasedLots } from '../../domain/purchases';
+import { isOpenShoppingLine, purchasedLots } from '../../domain/purchases';
 import { lineValue, roundQuantity } from '../../domain/units';
 import type { Id } from '../../ids';
 import { rappen, sumRappen, type Rappen } from '../../money';
@@ -416,15 +416,19 @@ export function createArticlesUseCases(ctx: AppContext) {
 
   const get: UseCase<'articles.get'> = async (raw) => {
     const input = CONTRACT_V1['articles.get'].input.parse(raw);
-    const [book, orderRows] = await Promise.all([
+    const [book, orderRows, lineRows] = await Promise.all([
       loadBook(input.businessId),
       storage.orders.ofBusiness(input.businessId),
+      storage.shoppingLines.ofBusiness(input.businessId),
     ]);
     const article = book.articleById.get(input.articleId);
     if (article === undefined) {
       throw new CommandError('not_found', `Article ${input.articleId} not found`);
     }
     const allLots = book.allLots.filter((lot) => lot.articleId === article.id);
+    const openOrders = alive(orderRows).filter(
+      (order) => isOpenOrder(order) && order.lines.some((line) => line.articleId === article.id),
+    ).length;
     const stock = stockOf(article, book);
     const today = clock.today();
     const next = stock.lots
@@ -510,14 +514,14 @@ export function createArticlesUseCases(ctx: AppContext) {
         ? { unitLock: 'stock' as const }
         : uses.length > 0 || usedAsOutput
           ? { unitLock: 'recipes' as const }
-          : {}),
+          : openOrders > 0 ||
+              lineRows.some((line) => isOpenShoppingLine(line) && line.articleId === article.id)
+            ? { unitLock: 'orders' as const }
+            : {}),
       blockers: {
         stock: stock.quantity,
         recipes: uses.length + (usedAsOutput ? 1 : 0),
-        orders: alive(orderRows).filter(
-          (order) =>
-            isOpenOrder(order) && order.lines.some((line) => line.articleId === article.id),
-        ).length,
+        orders: openOrders,
       },
     };
   };
@@ -699,6 +703,22 @@ export function createArticlesUseCases(ctx: AppContext) {
         }
         if (usedInRecipes(row.id, alive(await storage.recipes.ofBusiness(businessId)))) {
           throw new CommandError('not_allowed', 'The unit cannot change once recipes use it');
+        }
+        // Open orders and shopping lines hold quantities in the old unit (F-08).
+        const [orderRows, lineRows] = await Promise.all([
+          storage.orders.ofBusiness(businessId),
+          storage.shoppingLines.ofBusiness(businessId),
+        ]);
+        if (
+          alive(orderRows).some(
+            (order) => isOpenOrder(order) && order.lines.some((line) => line.articleId === row.id),
+          ) ||
+          lineRows.some((line) => isOpenShoppingLine(line) && line.articleId === row.id)
+        ) {
+          throw new CommandError(
+            'in_use',
+            'The unit cannot change while open orders or shopping lines use it',
+          );
         }
       }
       if (fields.includes('supplierId') && candidate.supplierId !== undefined) {

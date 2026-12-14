@@ -200,6 +200,8 @@ export const articlesMessages = {
     unitLocked: {
       stock: 'Die Einheit bleibt, wie sie ist: Zu diesem Artikel sind schon Chargen gebucht.',
       recipes: 'Die Einheit bleibt, wie sie ist: Rezepte rechnen damit.',
+      orders:
+        'Die Einheit bleibt, wie sie ist, solange offene Bestellungen oder die Einkaufsliste diesen Artikel führen.',
     },
     price: 'Einkaufspreis',
     priceHint: 'Der letzte Einkaufspreis. Jeder Wareneingang führt ihn nach.',
