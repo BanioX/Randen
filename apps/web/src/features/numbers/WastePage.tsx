@@ -98,15 +98,13 @@ function WasteView({
           .join(' · ')}
       />
       <Section title={t.wastePage.byKind.title} titleStyle="group">
-        <Card padding="compact">
-          <DataTable
-            caption={t.wastePage.category}
-            hideCaption
-            columns={kindColumns(money)}
-            rows={report.byKind}
-            getRowKey={(row) => row.kind}
-          />
-        </Card>
+        <DataTable
+          caption={t.wastePage.category}
+          hideCaption
+          columns={kindColumns(money)}
+          rows={report.byKind}
+          getRowKey={(row) => row.kind}
+        />
       </Section>
       {detailed ? <Charts report={report} money={money} /> : null}
       <Section title={t.wastePage.top.title} titleStyle="group">

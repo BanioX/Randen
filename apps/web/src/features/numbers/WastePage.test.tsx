@@ -77,6 +77,15 @@ describe('Abschreiber of a period', () => {
     expect(screen.queryByRole('img', { name: /grösste Art/ })).toBeNull();
   });
 
+  it('puts the kinds table on its own surface, not inside a second card', async () => {
+    writeDetailed(false);
+    await renderPrepared(<WastePage />, '/numbers/waste', () => Promise.resolve());
+    const table = await screen.findByRole('table', { name: t.wastePage.category });
+    const surface = table.closest('.shadow-card');
+    expect(surface).not.toBeNull();
+    expect(surface?.parentElement?.closest('.shadow-card') ?? null).toBeNull();
+  });
+
   it('leads on to the journal with a kit button', async () => {
     await renderPrepared(<WastePage />, '/numbers/waste', () => Promise.resolve());
     const door = await screen.findByRole('link', { name: t.wastePage.journal });

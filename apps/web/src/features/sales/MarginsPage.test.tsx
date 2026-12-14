@@ -53,6 +53,10 @@ describe('MarginsPage', () => {
     const row = within(table).getByText('Lachs mit Rahmsauce').closest('tr') as HTMLElement;
     expect(within(row).getAllByText('–').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(t.margins.incomplete(1))).toBeTruthy();
+    // The table brings its own surface: no card around a card.
+    const surface = table.closest('.shadow-card');
+    expect(surface).not.toBeNull();
+    expect(surface?.parentElement?.closest('.shadow-card') ?? null).toBeNull();
     // The way to fix it is a kit button (44 px), not a bare link.
     const fix = screen.getByRole('link', { name: t.margins.incompleteAction });
     expect(fix.getAttribute('href')).toBe('/articles');

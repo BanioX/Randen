@@ -10,7 +10,6 @@ import { errorText, useMoney, useQueryResult, useToday } from '../../app/hooks';
 import { paths } from '../../app/paths';
 import { useDetailed } from '../../app/view';
 import { ButtonLink } from '../../ui/Button';
-import { Card } from '../../ui/Card';
 import { DataTable, type DataTableColumn } from '../../ui/DataTable';
 import { EmptyState } from '../../ui/EmptyState';
 import { Notice } from '../../ui/Notice';
@@ -138,16 +137,14 @@ function EngineeringView({ data }: { data: MenuEngineering }) {
           money.format(data.averageMarginRappen),
         )}
       </p>
-      <Card padding="compact">
-        <DataTable
-          caption={t.engineering.table}
-          hideCaption
-          listBelow="md"
-          columns={columns}
-          rows={data.items}
-          getRowKey={(row) => row.recipeId}
-        />
-      </Card>
+      <DataTable
+        caption={t.engineering.table}
+        hideCaption
+        listBelow="md"
+        columns={columns}
+        rows={data.items}
+        getRowKey={(row) => row.recipeId}
+      />
       {data.withoutCost.length > 0 ? (
         <Notice tone="soon" variant="row">
           {t.engineering.without(withoutNames(data))}

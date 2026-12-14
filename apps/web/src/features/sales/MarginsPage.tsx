@@ -10,7 +10,6 @@ import { errorText, useMoney, useQueryResult, useToday } from '../../app/hooks';
 import { paths } from '../../app/paths';
 import { useDetailed } from '../../app/view';
 import { ButtonLink } from '../../ui/Button';
-import { Card } from '../../ui/Card';
 import { DataTable, type DataTableColumn } from '../../ui/DataTable';
 import { EmptyState } from '../../ui/EmptyState';
 import { Notice } from '../../ui/Notice';
@@ -148,22 +147,20 @@ function MarginsView({
           {t.margins.incomplete(totals.incompleteDishes)}
         </Notice>
       ) : null}
-      <Card padding="compact">
-        <DataTable
-          caption={t.margins.table}
-          hideCaption
-          listBelow="md"
-          columns={columns(money)}
-          rows={margins.dishes}
-          getRowKey={(row) => row.recipeId}
-          footer={{
-            dish: t.margins.totals,
-            revenue: money.format(totals.complete.netRevenueRappen),
-            cost: money.format(totals.complete.costRappen),
-            margin: money.format(totals.complete.marginRappen),
-          }}
-        />
-      </Card>
+      <DataTable
+        caption={t.margins.table}
+        hideCaption
+        listBelow="md"
+        columns={columns(money)}
+        rows={margins.dishes}
+        getRowKey={(row) => row.recipeId}
+        footer={{
+          dish: t.margins.totals,
+          revenue: money.format(totals.complete.netRevenueRappen),
+          cost: money.format(totals.complete.costRappen),
+          margin: money.format(totals.complete.marginRappen),
+        }}
+      />
       {withoutDish.count > 0 ? (
         <p className="text-ink-muted">
           {t.margins.withoutDish(withoutDish.count, money.format(withoutDish.netRevenueRappen))}
