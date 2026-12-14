@@ -136,9 +136,9 @@ function StaffForm({ member, lastActive, onClose }: Omit<StaffSheetProps, 'open'
         />
         <Switch
           label={t.active}
-          description={t.activeHint}
+          description={member?.active === true && member.acting ? t.activeActing : t.activeHint}
           checked={active}
-          disabled={member?.active === true && lastActive}
+          disabled={member?.active === true && (lastActive || member.acting)}
           onChange={setActive}
         />
         <FormActions

@@ -21,3 +21,12 @@ export function writeLastBackup(day: LocalDate): void {
     // Without storage the next visit reminds again; the backup itself is saved.
   }
 }
+
+/** Forgets the day of the last backup: after «Alles löschen» there is nothing left to remind of. */
+export function clearLastBackup(): void {
+  try {
+    window.localStorage.removeItem(LAST_BACKUP_KEY);
+  } catch {
+    // Without storage there is nothing to forget.
+  }
+}

@@ -87,6 +87,10 @@ export function createSettingsUseCases(ctx: AppContext) {
       if (current.active && !input.active && stillActive.length === 0) {
         throw new CommandError('not_allowed', 'The last active person cannot be deactivated');
       }
+      // As with removing: the person at work stays active, or the next booking has no author.
+      if (current.id === ctx.actor && current.active && !input.active) {
+        throw new CommandError('not_allowed', 'The person acting cannot be deactivated');
+      }
       const next = StaffMemberSchema.parse({
         ...current,
         name: input.name,

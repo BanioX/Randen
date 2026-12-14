@@ -75,4 +75,34 @@ describe('Betrieb (H3)', () => {
     expect(await screen.findByText(/Hier fehlt eine Angabe/)).toBeTruthy();
     expect((await t.storage.businesses.get(t.businessId))?.targetFoodCostBps).toBe(3000);
   });
+
+  it('changes only the fields of the form, whatever changed elsewhere since the page opened', async () => {
+    const { user, t } = await renderBusiness();
+    const target = await screen.findByRole('textbox', { name: /Ziel Wareneinsatz/ });
+    // Meanwhile, the setup (or another tab) renamed the business, changed its kind and switched
+    // a function on: the form still holds the values of when it opened.
+    const before = await t.storage.businesses.get(t.businessId);
+    if (before === undefined) {
+      throw new Error('No business');
+    }
+    await t.storage.businesses.put({
+      ...before,
+      name: 'Neuer Name',
+      kind: 'canteen',
+      modules: ['menu_card', 'ordering'],
+      setupAt: before.updatedAt,
+    });
+    await user.clear(target);
+    await user.type(target, '35');
+    await user.click(screen.getByRole('button', { name: 'Sichern' }));
+    await waitFor(async () => {
+      expect((await t.storage.businesses.get(t.businessId))?.targetFoodCostBps).toBe(3500);
+    });
+    expect(await t.storage.businesses.get(t.businessId)).toMatchObject({
+      name: 'Neuer Name',
+      kind: 'canteen',
+      modules: ['menu_card', 'ordering'],
+      setupAt: before.updatedAt,
+    });
+  });
 });

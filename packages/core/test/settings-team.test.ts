@@ -172,6 +172,29 @@ describe('staff.save', () => {
     expect(await t.storage.staff.get(actor)).toMatchObject({ active: true });
   });
 
+  it('refuses to deactivate the person who is acting, as it refuses to remove them', async () => {
+    const { t, run, businessId, actor } = await setup();
+    await run['staff.save']({
+      commandId: t.cmd(),
+      businessId,
+      name: 'Zweite Person',
+      role: 'cook',
+      active: true,
+    });
+    const error = await refusal(
+      run['staff.save']({
+        commandId: t.cmd(),
+        businessId,
+        staffId: actor,
+        name: 'Testperson',
+        role: 'chef',
+        active: false,
+      }),
+    );
+    expect(error.code).toBe('not_allowed');
+    expect(await t.storage.staff.get(actor)).toMatchObject({ active: true });
+  });
+
   it('refuses a person that does not exist, or that belongs to another business', async () => {
     const { t, run, businessId } = await setup();
     const unknown = await refusal(
@@ -281,15 +304,12 @@ describe('staff.remove', () => {
       role: 'cook',
       active: true,
     });
-    // Gina is the only active person once the acting one is switched off.
-    await run['staff.save']({
-      commandId: t.cmd(),
-      businessId,
-      staffId: actor,
-      name: 'Testperson',
-      role: 'chef',
-      active: false,
-    });
+    // Gina is the only active person once the acting one is switched off (another device did it).
+    const acting = await t.storage.staff.get(actor);
+    if (acting === undefined) {
+      throw new Error('No acting person');
+    }
+    await t.storage.staff.put({ ...acting, active: false });
     const error = await refusal(run['staff.remove']({ commandId: t.cmd(), businessId, staffId }));
     expect(error.code).toBe('not_allowed');
     expect((await t.storage.staff.get(staffId))?.deletedAt).toBeUndefined();

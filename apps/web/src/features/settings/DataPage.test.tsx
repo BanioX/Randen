@@ -327,4 +327,16 @@ describe('Daten und Sicherung (ADR-0006)', () => {
     });
     expect(await t.storage.businesses.get(t.businessId)).toBeUndefined();
   });
+
+  it('forgets the day of the last backup when everything is deleted', async () => {
+    window.localStorage.setItem('randen:last-backup', '2026-11-12');
+    const { user } = await renderData();
+    await user.click(await screen.findByRole('button', { name: 'Alles löschen …' }));
+    await user.type(screen.getByRole('textbox', { name: 'Name des Betriebs' }), 'Testküche');
+    await user.click(screen.getByRole('button', { name: 'Alles löschen' }));
+    await waitFor(() => {
+      expect(reloadApp).toHaveBeenCalledTimes(1);
+    });
+    expect(window.localStorage.getItem('randen:last-backup')).toBeNull();
+  });
 });

@@ -37,8 +37,9 @@ function vatChoiceOf(bps: number): VatChoice {
 
 /**
  * «Betrieb» (H3): name, kind, the target of the cost of goods and the VAT a new recipe gets. The
- * currency only shows, it is fixed on the business (ADR-0004). The business is saved as a whole
- * with the fields that changed.
+ * currency only shows, it is fixed on the business (ADR-0004). Saving sends only the fields the
+ * person changed in the form: the others stay as they are stored now, so a change made elsewhere
+ * since the page opened (the setup, another tab) is never put back.
  */
 export function BusinessPage() {
   const business = useBusiness();
@@ -46,6 +47,8 @@ export function BusinessPage() {
   const run = useCommand();
   const toast = useToast();
   const navigate = useNavigate();
+  // What the form showed when it opened: only what differs from it is sent.
+  const [opened] = useState(business);
   const [name, setName] = useState(business.name);
   const [kind, setKind] = useState<BusinessKind>(business.kind);
   const [target, setTarget] = useState<number | null>(business.targetFoodCostBps);
@@ -68,10 +71,10 @@ export function BusinessPage() {
     setError(null);
     try {
       await run('business.update', {
-        name: name.trim(),
-        kind,
-        targetFoodCostBps: target,
-        defaultVatBps: vatBps,
+        ...(name.trim() === opened.name ? {} : { name: name.trim() }),
+        ...(kind === opened.kind ? {} : { kind }),
+        ...(target === opened.targetFoodCostBps ? {} : { targetFoodCostBps: target }),
+        ...(vatBps === opened.defaultVatBps ? {} : { defaultVatBps: vatBps }),
       });
       toast({ text: t.saved });
       void navigate(paths.settings());

@@ -203,6 +203,7 @@ export const settingsMessages = {
     created: (name: string) => `${name} ist im Team.`,
     saved: 'Gesichert',
     remove: 'Person entfernen',
+    activeActing: 'Die Person, die gerade arbeitet, bleibt eingeschaltet.',
     removeActing: 'Die Person, die gerade arbeitet, lässt sich nicht entfernen.',
     removeLast: 'Die letzte aktive Person lässt sich nicht entfernen.',
     removeTitle: 'Person entfernen?',

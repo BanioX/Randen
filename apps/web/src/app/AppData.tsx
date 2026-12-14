@@ -91,9 +91,13 @@ export function AppDataProvider({
       // Local-first: ask the browser not to clear the data when space runs low.
       void requestPersistentStorage('storage' in navigator ? navigator.storage : undefined);
       const remembered = IdSchema.safeParse((await database.meta.get('currentStaffId'))?.value);
-      const known = remembered.success
-        ? (await database.rows('staff').get(remembered.data))?.businessId === local.business.id
-        : false;
+      // Only a person who is still there counts: a restored backup may hold the remembered one
+      // removed or switched off, and such a person must not keep booking.
+      const row = remembered.success
+        ? await database.rows('staff').get(remembered.data)
+        : undefined;
+      const known =
+        row?.businessId === local.business.id && row.deletedAt === undefined && row.active;
       if (!run.cancelled) {
         setProfile({
           db: database,

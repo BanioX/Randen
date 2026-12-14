@@ -6,6 +6,7 @@ import { Notice } from '../../ui/Notice';
 import { Section } from '../../ui/Section';
 import { Sheet } from '../../ui/Sheet';
 import { TextField } from '../../ui/TextField';
+import { clearLastBackup } from './last-backup';
 import { reloadApp } from './reload';
 import { settingsMessages } from './messages';
 
@@ -35,6 +36,7 @@ export function DeleteSection() {
     setError(null);
     try {
       await run('settings.deleteAll', { confirm: true });
+      clearLastBackup();
       reloadApp();
     } catch (failure) {
       setBusy(false);
