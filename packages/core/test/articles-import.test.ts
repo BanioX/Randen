@@ -398,7 +398,7 @@ describe('articles.import', () => {
       diet: 'omnivore',
       stock: 0,
       // Meat needs its country before it goes on a menu card.
-      missing: ['origin'],
+      missing: ['origin', 'allergens'],
     });
     expect(row('Halbrahm')).toMatchObject({
       categoryId: 'dairy',
@@ -415,9 +415,12 @@ describe('articles.import', () => {
     expect(row('Olivenöl')).toMatchObject({
       categoryId: 'oils',
       areaName: 'Trockenlager',
-      missing: ['supplier'],
+      missing: ['supplier', 'allergens'],
     });
-    expect(row('Basmatireis')).toMatchObject({ pricePer1000: 0, missing: ['price', 'supplier'] });
+    expect(row('Basmatireis')).toMatchObject({
+      pricePer1000: 0,
+      missing: ['price', 'supplier', 'allergens'],
+    });
     const stored = await t.storage.articles.get(result.articleIds[0] ?? t.cmd());
     expect(stored).toMatchObject({
       name: 'Rindsfilet',

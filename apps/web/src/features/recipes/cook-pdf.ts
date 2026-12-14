@@ -111,9 +111,13 @@ function bigPills(flow: Flow, items: readonly BigPill[]): void {
 function declaration(flow: Flow, card: RecipeCard): void {
   heading(flow, t.allergens, 14);
   const diet: BigPill[] =
-    card.diet === 'omnivore' ? [] : [{ text: dietLabel(card.diet), quiet: true }];
+    card.diet === undefined || card.diet === 'omnivore'
+      ? []
+      : [{ text: dietLabel(card.diet), quiet: true }];
   if (card.allergens.length === 0) {
-    paragraph(flow, t.noAllergens, BODY, { after: 1.5 });
+    paragraph(flow, card.declarationIncomplete ? t.allergensOpen : t.noAllergens, BODY, {
+      after: 1.5,
+    });
     bigPills(flow, diet);
   } else {
     bigPills(flow, [...card.allergens.map((id) => ({ text: allergenLabel(id) })), ...diet]);

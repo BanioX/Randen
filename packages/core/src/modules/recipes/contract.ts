@@ -73,7 +73,8 @@ export const RecipeListRowSchema = z.object({
     .optional(),
   allergens: z.array(AllergenIdSchema),
   traces: z.array(AllergenIdSchema),
-  diet: DietSchema,
+  /** Absent while the declaration is incomplete: no diet is claimed then. */
+  diet: DietSchema.optional(),
   gaps: z.array(RecipeGapSchema),
   /** Cost or declaration not complete: never show these numbers as if they were. */
   incomplete: z.boolean(),
@@ -125,7 +126,7 @@ export const OriginRowSchema = z.object({
 export const RecipeDeclarationSchema = z.object({
   allergens: z.array(AllergenIdSchema),
   traces: z.array(AllergenIdSchema),
-  diet: DietSchema,
+  diet: DietSchema.optional(),
   origins: z.array(OriginRowSchema),
   /** Where each allergen comes from: ingredient names, or `extra` for what the recipe adds. */
   sources: z.array(
@@ -413,7 +414,7 @@ export const recipesContract = {
       steps: z.array(z.string()),
       allergens: z.array(AllergenIdSchema),
       traces: z.array(AllergenIdSchema),
-      diet: DietSchema,
+      diet: DietSchema.optional(),
       declarationIncomplete: z.boolean(),
       businessName: z.string(),
     }),

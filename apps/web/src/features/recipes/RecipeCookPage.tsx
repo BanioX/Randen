@@ -76,7 +76,9 @@ function CookView({ card, onPortions, pdf }: CookViewProps) {
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
           <h2 className="text-xl font-semibold print:text-base">{t.allergens}</h2>
           {card.allergens.length === 0 ? (
-            <p className="text-xl text-ink-muted print:text-base">{t.noAllergens}</p>
+            <p className="text-xl text-ink-muted print:text-base">
+              {card.declarationIncomplete ? t.allergensOpen : t.noAllergens}
+            </p>
           ) : (
             <ul className="flex flex-wrap gap-2">
               {card.allergens.map((id) => (
@@ -94,7 +96,7 @@ function CookView({ card, onPortions, pdf }: CookViewProps) {
               {t.traces(card.traces.map((id) => allergenLabel(id)).join(', '))}
             </p>
           )}
-          <DietBadge diet={card.diet} />
+          {card.diet === undefined ? null : <DietBadge diet={card.diet} />}
         </div>
         {card.declarationIncomplete ? (
           <Notice tone="soon" variant="row">

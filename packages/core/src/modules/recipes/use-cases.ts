@@ -267,7 +267,7 @@ export function createRecipesUseCases(ctx: AppContext) {
           }),
       allergens: declaration.allergens,
       traces: declaration.traces,
-      diet: declaration.diet,
+      ...(declaration.dietClaim === undefined ? {} : { diet: declaration.dietClaim }),
       gaps,
       incomplete: gaps.length > 0,
       active: recipe.active,
@@ -475,7 +475,7 @@ export function createRecipesUseCases(ctx: AppContext) {
     return {
       allergens: declaration.allergens,
       traces: declaration.traces,
-      diet: declaration.diet,
+      ...(declaration.dietClaim === undefined ? {} : { diet: declaration.dietClaim }),
       origins: declaration.origins.map((origin) => ({
         articleId: origin.articleId,
         name: origin.name,
@@ -699,7 +699,7 @@ export function createRecipesUseCases(ctx: AppContext) {
       steps: recipe.steps,
       allergens: declaration.allergens,
       traces: declaration.traces,
-      diet: declaration.diet,
+      ...(declaration.dietClaim === undefined ? {} : { diet: declaration.dietClaim }),
       declarationIncomplete:
         declaration.incomplete ||
         declaration.origins.some((origin) => origin.country === undefined),

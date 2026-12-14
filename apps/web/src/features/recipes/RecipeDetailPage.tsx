@@ -555,14 +555,19 @@ function RecipeDetail({ detail, onPortions, onLeaving }: RecipeDetailProps) {
                 <Card padding="compact">
                   <dl className="divide-y divide-line">
                     <Fact label={t.contains}>
-                      <AllergenBadges allergens={declaration.allergens} empty={t.noAllergens} />
+                      <AllergenBadges
+                        allergens={declaration.allergens}
+                        empty={declaration.incomplete ? t.allergensOpen : t.noAllergens}
+                      />
                     </Fact>
                     {declaration.traces.length === 0 ? null : (
                       <Fact label={t.traces}>
                         <AllergenBadges allergens={[]} traces={declaration.traces} />
                       </Fact>
                     )}
-                    <Fact label={t.diet}>{dietLabel(declaration.diet)}</Fact>
+                    <Fact label={t.diet}>
+                      {declaration.diet === undefined ? t.dietOpen : dietLabel(declaration.diet)}
+                    </Fact>
                     {declaration.origins.length === 0 ? null : (
                       <Fact label={t.origin}>
                         <span className="block space-y-0.5">

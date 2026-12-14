@@ -74,6 +74,11 @@ export const ArticleSchema = z.object({
   allergens: z.array(AllergenIdSchema).max(14),
   traces: z.array(AllergenIdSchema).max(14),
   diet: DietSchema,
+  /**
+   * Set by the import: allergens and diet are only a guess until a person saves them. Dishes
+   * with this article declare «incomplete». Missing means checked.
+   */
+  allergensUnchecked: z.boolean().optional(),
   supplierId: IdSchema.optional(),
   supplierArticleNumber: nameSchema(40).optional(),
   /** One order unit in base units («Karton à 10 kg» = 10000) and its name. */

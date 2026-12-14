@@ -165,7 +165,7 @@ export function analyseDish(
     active: row.active,
     recipe: row,
     declaration,
-    diet: hasIngredients ? declared.diet : undefined,
+    diet: hasIngredients ? declared.dietClaim : undefined,
     problems,
   };
 }

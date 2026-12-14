@@ -13,6 +13,8 @@ export interface DeclaredArticle {
   allergens: readonly AllergenId[];
   traces: readonly AllergenId[];
   diet: Diet;
+  /** True while allergens and diet were never checked by a person (created by an import). */
+  allergensUnchecked?: boolean | undefined;
   originCountry?: CountryCode | undefined;
   recipeId?: Id | undefined;
 }
@@ -43,11 +45,21 @@ export interface Declaration {
   allergens: AllergenId[];
   /** Possible traces that are not already contained. */
   traces: AllergenId[];
+  /**
+   * The diet for rules that must err on the safe side: omnivore while the declaration is
+   * incomplete. Never show it as a claim; show `dietClaim`.
+   */
   diet: Diet;
+  /**
+   * The diet a surface may claim: undefined while the declaration is incomplete, because
+   * nothing is known then (ADR-0008).
+   */
+  dietClaim: Diet | undefined;
   /** Meat and fish with their country of origin. */
   origins: OriginLine[];
   /**
-   * True when an ingredient is unknown (deleted article, recipe that contains itself). The
+   * True when an ingredient is unknown (deleted article, recipe that contains itself), an
+   * ingredient was never checked for allergens, or the dish has no ingredients at all. The
    * declaration may then miss something and must not be shown as complete.
    */
   incomplete: boolean;
@@ -62,7 +74,11 @@ export function declarationOf(recipe: DeclaredRecipe, book: DeclarationBook): De
   const traces = new Set<AllergenId>(recipe.extraTraces);
   const diets: Diet[] = [];
   const origins = new Map<Id, OriginLine>();
-  let incomplete = false;
+  // Nothing declared at all: no ingredients and no allergens typed by hand.
+  let incomplete =
+    recipe.ingredients.length === 0 &&
+    recipe.extraAllergens.length === 0 &&
+    recipe.extraTraces.length === 0;
 
   const visit = (current: DeclaredRecipe, seen: ReadonlySet<Id>) => {
     for (const { articleId } of current.ingredients) {
@@ -70,6 +86,9 @@ export function declarationOf(recipe: DeclaredRecipe, book: DeclarationBook): De
       if (article === undefined) {
         incomplete = true;
         continue;
+      }
+      if (article.allergensUnchecked === true) {
+        incomplete = true;
       }
       article.allergens.forEach((id) => allergens.add(id));
       article.traces.forEach((id) => traces.add(id));
@@ -109,7 +128,8 @@ export function declarationOf(recipe: DeclaredRecipe, book: DeclarationBook): De
   return {
     allergens: contained,
     traces: sortAllergens(traces).filter((id) => !contained.includes(id)),
-    diet: combineDiets(diets),
+    diet: incomplete ? 'omnivore' : combineDiets(diets),
+    dietClaim: incomplete ? undefined : combineDiets(diets),
     origins: [...origins.values()].sort((a, b) => a.name.localeCompare(b.name, 'de-CH')),
     incomplete,
   };

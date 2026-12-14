@@ -218,7 +218,10 @@ export function createArticlesUseCases(ctx: AppContext) {
       traces: sortAllergens([...article.traces, ...(fromRecipe?.traces ?? [])]).filter(
         (id) => !allergens.includes(id),
       ),
-      diet: combineDiets([article.diet, ...(fromRecipe === undefined ? [] : [fromRecipe.diet])]),
+      diet: combineDiets([
+        article.diet,
+        ...(fromRecipe?.diet === undefined ? [] : [fromRecipe.diet]),
+      ]),
     };
   }
 
@@ -236,6 +239,9 @@ export function createArticlesUseCases(ctx: AppContext) {
       (article.supplierId === undefined || !book.suppliers.has(article.supplierId))
     ) {
       missing.push('supplier');
+    }
+    if (article.allergensUnchecked === true) {
+      missing.push('allergens');
     }
     return missing;
   }
@@ -640,6 +646,10 @@ export function createArticlesUseCases(ctx: AppContext) {
           (id) => !allergens.includes(id),
         );
       }
+      if (input.allergens !== undefined || input.traces !== undefined || input.diet !== undefined) {
+        // A person saved the allergen fields: they are checked now.
+        Reflect.deleteProperty(next, 'allergensUnchecked');
+      }
 
       // A spot brings its area; an area that does not hold the old spot lets it go.
       if (input.spotId !== undefined && input.spotId !== null) {
@@ -849,6 +859,8 @@ export function createArticlesUseCases(ctx: AppContext) {
           allergens: [],
           traces: [],
           diet: proposed.diet,
+          // Nobody has read the label yet: dishes with this article declare «incomplete».
+          allergensUnchecked: true,
           dateKind: proposed.dateKind,
           shelfLifeDays: proposed.shelfLifeDays,
           active: true,

@@ -31,7 +31,7 @@ import { IMPORT_MAX_LINES } from './import-lines';
 export { IMPORT_MAX_LINES };
 
 /** What a professional still has to complete on an article. */
-export const ArticleMissingSchema = z.enum(['price', 'origin', 'supplier']);
+export const ArticleMissingSchema = z.enum(['price', 'origin', 'supplier', 'allergens']);
 export type ArticleMissing = z.infer<typeof ArticleMissingSchema>;
 
 /** The four views of the article list. `all` are the active articles. */

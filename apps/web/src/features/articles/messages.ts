@@ -9,6 +9,7 @@ export const articlesMessages = {
     price: 'Preis fehlt',
     origin: 'Herkunft fehlt',
     supplier: 'Lieferant fehlt',
+    allergens: 'Allergene prüfen',
   },
   inactive: 'inaktiv',
   prepared: 'Eigenproduktion',
@@ -80,6 +81,8 @@ export const articlesMessages = {
       pricePrepared: 'Preis fehlt: Im Rezept hat eine Zutat noch keinen Preis.',
       origin: 'Herkunft fehlt: Bei Fleisch und Fisch steht das Land auf der Speisekarte.',
       supplier: 'Lieferant fehlt: Ohne Lieferant steht der Artikel in keinem Bestellvorschlag.',
+      allergens:
+        'Allergene prüfen: Beim Import hat niemand die Packung gelesen. Gerichte mit diesem Artikel gelten als unvollständig, bis du die Angaben sicherst.',
     },
     complete: 'Angaben ergänzen',
     openRecipe: 'Zum Rezept',

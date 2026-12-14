@@ -55,6 +55,7 @@ describe('declarationOf', () => {
     // Milk from cream and butter, sulphites from the wine in the jus.
     expect(declaration.allergens).toEqual(['milk', 'sulphites']);
     expect(declaration.diet).toBe('omnivore');
+    expect(declaration.dietClaim).toBe('omnivore');
     expect(declaration.incomplete).toBe(false);
   });
 
