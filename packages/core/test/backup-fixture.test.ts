@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -12,9 +13,16 @@ import { createTestContext } from '../src/testing';
  * It holds no personal data (test kitchen).
  */
 const file = resolve(import.meta.dirname, 'fixtures', 'backup-2026-12-14.json');
-const data: unknown = JSON.parse(readFileSync(file, 'utf8'));
+const bytes = readFileSync(file);
+const data: unknown = JSON.parse(bytes.toString('utf8'));
 
 describe('backup of 14.12.2026', () => {
+  it('is the file as written that day, never regenerated', () => {
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(
+      'd5d4509c7a847dc6774a8b5a6880f49ccaa0e9ba714c56e8d736d6e3132ba226',
+    );
+  });
+
   it('is accepted as it is', () => {
     const { preview } = checkBackup(data);
     expect(preview.problems).toEqual([]);

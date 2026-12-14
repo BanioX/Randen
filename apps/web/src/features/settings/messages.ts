@@ -1,4 +1,8 @@
 /** Texts of «Einstellungen» and its pages (de-CH, «ss», «du»). */
+/** One text for a backup of a newer version, plain or protected (F-33, U-05). */
+const BACKUP_TOO_NEW =
+  'Diese Sicherung stammt aus einer neueren Version. Aktualisiere zuerst die App.';
+
 export const settingsMessages = {
   settings: {
     title: 'Einstellungen',
@@ -256,7 +260,7 @@ export const settingsMessages = {
     readFailed: 'Die Datei lässt sich nicht lesen. Wähle eine andere Datei.',
     notRandenFile: 'Diese Datei ist keine Sicherung von Randen.',
     damaged: 'Die Datei ist beschädigt und lässt sich nicht öffnen.',
-    tooNew: 'Diese Sicherung stammt aus einer neueren Version. Aktualisiere zuerst die App.',
+    tooNew: BACKUP_TOO_NEW,
     encrypted: 'Diese Sicherung ist mit einem Passwort geschützt.',
     decrypt: 'Öffnen',
     wrongPassword: 'Das Passwort passt nicht. Probiere es noch einmal.',
@@ -267,7 +271,7 @@ export const settingsMessages = {
     previewProblems: 'Diese Sicherung lässt sich nicht zurückholen. Es wurde nichts geändert.',
     problem: {
       format: 'Die Datei ist keine Sicherung von Randen.',
-      newer: 'Diese Sicherung stammt aus einer neueren Version. Aktualisiere zuerst die App.',
+      newer: BACKUP_TOO_NEW,
       version: (version?: string) =>
         version === undefined
           ? 'Die Version dieser Sicherung ist unbekannt.'

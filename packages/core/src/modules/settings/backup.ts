@@ -149,7 +149,8 @@ export function checkBackup(data: unknown): BackupCheck {
     return refused([{ kind: 'version', ...(version === undefined ? {} : { version }) }]);
   }
   if (data.schemaRevision !== undefined && !isRevision(data.schemaRevision)) {
-    return refused([{ kind: 'version', version: JSON.stringify(data.schemaRevision) }]);
+    // A revision that is no positive whole number is not a Randen backup we can read.
+    return refused([{ kind: 'format' }]);
   }
 
   const problems: BackupProblem[] = [];

@@ -15,8 +15,23 @@ import { SCHEMA_REVISION } from '../src/modules/settings/contract';
  */
 const PINNED = {
   revision: 1,
-  fingerprint: 'c567cbbf51f1f707',
+  fingerprint: '821363495cea4347',
 };
+
+/** Drops wording that Zod or a rewording may change without the stored format changing. */
+function withoutWording(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(withoutWording);
+  }
+  if (typeof value === 'object' && value !== null) {
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([key]) => !['description', 'title', '$comment'].includes(key))
+        .map(([key, inner]) => [key, withoutWording(inner)]),
+    );
+  }
+  return value;
+}
 
 function fingerprint(): string {
   const toSchema = (schema: z.ZodType): unknown =>
@@ -25,7 +40,10 @@ function fingerprint(): string {
   for (const name of TABLE_NAMES) {
     schemas[name] = toSchema(TABLE_SCHEMAS[name]);
   }
-  return createHash('sha256').update(JSON.stringify(schemas)).digest('hex').slice(0, 16);
+  return createHash('sha256')
+    .update(JSON.stringify(withoutWording(schemas)))
+    .digest('hex')
+    .slice(0, 16);
 }
 
 describe('backup schema revision', () => {
@@ -33,7 +51,7 @@ describe('backup schema revision', () => {
     const current = fingerprint();
     expect(
       { revision: SCHEMA_REVISION, fingerprint: current },
-      `A table schema changed. Raise SCHEMA_REVISION and pin { revision: <new>, fingerprint: '${current}' }.`,
+      `A table schema changed. Raise SCHEMA_REVISION and pin { revision: <new>, fingerprint: '${current}' }. If only Zod was updated or a description reworded, re-pin the fingerprint only; raise SCHEMA_REVISION only when the stored format changed (field, table, enum value).`,
     ).toEqual(PINNED);
   });
 });

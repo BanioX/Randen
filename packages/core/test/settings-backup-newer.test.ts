@@ -58,7 +58,7 @@ describe('backup revision', () => {
     const { doc } = await backup();
     for (const bad of [0, 1.5, '2', null, -1]) {
       doc.schemaRevision = bad;
-      expect(kinds(doc), String(bad)).toEqual(['version']);
+      expect(kinds(doc), String(bad)).toEqual(['format']);
     }
   });
 });
