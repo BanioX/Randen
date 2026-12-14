@@ -226,59 +226,61 @@ function RecordLine({ index, line, article, onChange, onRemove }: LineProps) {
             />
           </div>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <NumberField
-              label={l.packs}
-              min={1}
-              max={10_000}
-              value={line.packs}
-              onChange={(next) => {
-                onChange({ packs: next });
-              }}
-              required
-            />
-            <NumberField
-              label={l.perPack}
-              min={1}
-              max={10_000}
-              value={line.perPack}
-              onChange={(next) => {
-                onChange({ perPack: next });
-              }}
-              required
-            />
-            <QuantityField
-              label={l.unitSize}
-              unit={article.unit}
-              value={line.unitSize}
-              onChange={(next) => {
-                onChange({ unitSize: next });
-              }}
-              positive
-              required
-            />
-            <MoneyField
-              label={l.packPrice}
-              value={line.packPrice}
-              onChange={(next) => {
-                onChange({ packPrice: next });
-              }}
-              hint={last}
-              required
-            />
-            {quantity === null || line.packs === null || line.unitSize === null ? null : (
-              <p className="text-sm text-ink-muted tabular-nums md:col-span-2 lg:col-span-4">
-                {l.packsText(
-                  line.packs,
-                  line.perPack ?? 1,
-                  formatQuantity(line.unitSize, article.unit),
-                  formatQuantity(quantity, article.unit),
-                )}
-                {amount === null || derived === undefined
-                  ? null
-                  : ` · ${l.derived(money.format(amount), derived)}`}
-              </p>
-            )}
+          <div className="@container">
+            <div className="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-4">
+              <NumberField
+                label={l.packs}
+                min={1}
+                max={10_000}
+                value={line.packs}
+                onChange={(next) => {
+                  onChange({ packs: next });
+                }}
+                required
+              />
+              <NumberField
+                label={l.perPack}
+                min={1}
+                max={10_000}
+                value={line.perPack}
+                onChange={(next) => {
+                  onChange({ perPack: next });
+                }}
+                required
+              />
+              <QuantityField
+                label={l.unitSize}
+                unit={article.unit}
+                value={line.unitSize}
+                onChange={(next) => {
+                  onChange({ unitSize: next });
+                }}
+                positive
+                required
+              />
+              <MoneyField
+                label={l.packPrice}
+                value={line.packPrice}
+                onChange={(next) => {
+                  onChange({ packPrice: next });
+                }}
+                hint={last}
+                required
+              />
+              {quantity === null || line.packs === null || line.unitSize === null ? null : (
+                <p className="text-sm text-ink-muted tabular-nums @lg:col-span-2 @4xl:col-span-4">
+                  {l.packsText(
+                    line.packs,
+                    line.perPack ?? 1,
+                    formatQuantity(line.unitSize, article.unit),
+                    formatQuantity(quantity, article.unit),
+                  )}
+                  {amount === null || derived === undefined
+                    ? null
+                    : ` · ${l.derived(money.format(amount), derived)}`}
+                </p>
+              )}
+            </div>
           </div>
         )}
         <div className="mt-4 grid gap-4 md:grid-cols-2">

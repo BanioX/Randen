@@ -50,61 +50,63 @@ function ProposalLine({ line, quantity, onChange }: LineProps) {
   const money = useMoney();
   const value = lineValue(quantity ?? 0, line.pricePer1000);
   return (
-    <li className="py-3 first:pt-0 last:pb-0 md:flex md:items-center md:gap-4">
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold break-words hyphens-calm">
-          {onChange === undefined ? (
-            <Link
-              to={paths.article(line.articleId)}
-              className="text-accent-700 underline-offset-2 hover:underline"
-            >
-              {line.name}
-            </Link>
-          ) : (
-            line.name
-          )}
-        </p>
-        <p className="text-sm text-ink-muted tabular-nums">{lineFacts(line)}</p>
-        {line.expiresBeforeUse > 0 ? (
-          <p className="text-sm text-soon">
-            {t.expiresBefore(formatQuantity(line.expiresBeforeUse, line.unit))}
+    <li className="@container py-3 first:pt-0 last:pb-0">
+      <div className="@xl:flex @xl:items-center @xl:gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold break-words hyphens-calm">
+            {onChange === undefined ? (
+              <Link
+                to={paths.article(line.articleId)}
+                className="text-accent-700 underline-offset-2 hover:underline"
+              >
+                {line.name}
+              </Link>
+            ) : (
+              line.name
+            )}
           </p>
-        ) : null}
-        <p className="mt-1.5 flex flex-wrap gap-1.5">
-          <ReasonChips reasons={[line.reason]} />
-        </p>
-      </div>
-      <div className="mt-3 flex items-center justify-between gap-3 md:mt-0 md:shrink-0">
-        {onChange === undefined ? (
-          <span className="font-semibold tabular-nums">
-            {quantityLabel(line.quantity, line.unit, line.packs)}
+          <p className="text-sm text-ink-muted tabular-nums">{lineFacts(line)}</p>
+          {line.expiresBeforeUse > 0 ? (
+            <p className="text-sm text-soon">
+              {t.expiresBefore(formatQuantity(line.expiresBeforeUse, line.unit))}
+            </p>
+          ) : null}
+          <p className="mt-1.5 flex flex-wrap gap-1.5">
+            <ReasonChips reasons={[line.reason]} />
+          </p>
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-3 @xl:mt-0 @xl:shrink-0">
+          {onChange === undefined ? (
+            <span className="font-semibold tabular-nums">
+              {quantityLabel(line.quantity, line.unit, line.packs)}
+            </span>
+          ) : line.packs === undefined ? (
+            <QuantityField
+              label={t.quantityOf(line.name)}
+              hideLabel
+              unit={line.unit}
+              value={quantity}
+              onChange={onChange}
+              className="w-52 shrink-0"
+            />
+          ) : (
+            <PackStepper
+              name={line.name}
+              count={Math.round((quantity ?? 0) / line.packs.size)}
+              label={line.packs.label}
+              size={line.packs.size}
+              unit={line.unit}
+              onChange={(count) => {
+                onChange(count * (line.packs?.size ?? 0));
+              }}
+            />
+          )}
+          <span
+            className={`min-w-24 shrink-0 text-right whitespace-nowrap tabular-nums ${line.priceMissing ? 'text-ink-muted' : 'font-semibold'}`}
+          >
+            {line.priceMissing ? purchasingMessages.priceMissing : money.format(value)}
           </span>
-        ) : line.packs === undefined ? (
-          <QuantityField
-            label={t.quantityOf(line.name)}
-            hideLabel
-            unit={line.unit}
-            value={quantity}
-            onChange={onChange}
-            className="w-44"
-          />
-        ) : (
-          <PackStepper
-            name={line.name}
-            count={Math.round((quantity ?? 0) / line.packs.size)}
-            label={line.packs.label}
-            size={line.packs.size}
-            unit={line.unit}
-            onChange={(count) => {
-              onChange(count * (line.packs?.size ?? 0));
-            }}
-          />
-        )}
-        <span
-          className={`w-24 shrink-0 text-right tabular-nums ${line.priceMissing ? 'text-ink-muted' : 'font-semibold'}`}
-        >
-          {line.priceMissing ? purchasingMessages.priceMissing : money.format(value)}
-        </span>
+        </div>
       </div>
     </li>
   );

@@ -148,61 +148,63 @@ function DraftRow({ line, onQuantity, onRemove }: DraftRowProps) {
     () => packSize !== undefined && wholePacks(line.quantity, packSize),
   );
   return (
-    <li className="py-3 first:pt-0 last:pb-0 md:flex md:items-center md:gap-4">
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold break-words hyphens-calm">{line.name}</p>
-        <p className="text-sm text-ink-muted tabular-nums">
-          {line.priceMissing
-            ? purchasingMessages.priceMissing
-            : formatUnitPrice(line.pricePer1000, line.unit, money.currency)}
-          {line.supplierArticleNumber === undefined
-            ? ''
-            : ` · ${t.lines.articleNumber(line.supplierArticleNumber)}`}
-        </p>
-      </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 md:mt-0 md:shrink-0">
-        {packSize === undefined || !asPacks ? (
-          <div
-            onBlur={() => {
-              if (packSize !== undefined && wholePacks(line.quantity, packSize)) {
-                setAsPacks(true);
-              }
-            }}
-          >
-            <QuantityField
-              label={purchasingMessages.proposal.quantityOf(line.name)}
-              hideLabel
+    <li className="@container py-3 first:pt-0 last:pb-0">
+      <div className="@xl:flex @xl:items-center @xl:gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold break-words hyphens-calm">{line.name}</p>
+          <p className="text-sm text-ink-muted tabular-nums">
+            {line.priceMissing
+              ? purchasingMessages.priceMissing
+              : formatUnitPrice(line.pricePer1000, line.unit, money.currency)}
+            {line.supplierArticleNumber === undefined
+              ? ''
+              : ` · ${t.lines.articleNumber(line.supplierArticleNumber)}`}
+          </p>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 @xl:mt-0 @xl:shrink-0 @xl:flex-nowrap">
+          {packSize === undefined || !asPacks ? (
+            <div
+              onBlur={() => {
+                if (packSize !== undefined && wholePacks(line.quantity, packSize)) {
+                  setAsPacks(true);
+                }
+              }}
+            >
+              <QuantityField
+                label={purchasingMessages.proposal.quantityOf(line.name)}
+                hideLabel
+                unit={line.unit}
+                value={line.quantity}
+                onChange={onQuantity}
+                positive
+                className="w-52 shrink-0"
+              />
+            </div>
+          ) : (
+            <PackStepper
+              name={line.name}
+              count={Math.round((line.quantity ?? 0) / packSize)}
+              label={line.packLabel}
+              size={packSize}
               unit={line.unit}
-              value={line.quantity}
-              onChange={onQuantity}
-              positive
-              className="w-44"
+              onChange={(count) => {
+                onQuantity(count * packSize);
+              }}
             />
-          </div>
-        ) : (
-          <PackStepper
-            name={line.name}
-            count={Math.round((line.quantity ?? 0) / packSize)}
-            label={line.packLabel}
-            size={packSize}
-            unit={line.unit}
-            onChange={(count) => {
-              onQuantity(count * packSize);
-            }}
-          />
-        )}
-        <span className="w-24 shrink-0 text-right font-semibold tabular-nums">
-          {line.priceMissing ? '' : money.format(value)}
-        </span>
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={X}
-          aria-label={t.lines.removeOf(line.name)}
-          onClick={onRemove}
-        >
-          {t.lines.remove}
-        </Button>
+          )}
+          <span className="min-w-24 shrink-0 text-right whitespace-nowrap font-semibold tabular-nums">
+            {line.priceMissing ? '' : money.format(value)}
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={X}
+            aria-label={t.lines.removeOf(line.name)}
+            onClick={onRemove}
+          >
+            {t.lines.remove}
+          </Button>
+        </div>
       </div>
     </li>
   );
@@ -467,50 +469,56 @@ function OrderDetail({ detail, onLeaving }: OrderDetailProps) {
             />
           </KpiGrid>
 
-          <div className="space-y-6 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0">
-            <Section title={t.lines.title}>
-              <Card>
-                {editable ? (
-                  <>
-                    {draft.length === 0 ? (
-                      <p className="text-ink-muted">{t.needLine}</p>
-                    ) : (
-                      <ul aria-label={t.lines.caption} className="divide-y divide-line">
-                        {draft.map((line) => (
-                          <DraftRow
-                            key={line.articleId}
-                            line={line}
-                            onQuantity={(quantity) => {
-                              setQuantity(line.articleId, quantity);
-                            }}
-                            onRemove={() => {
-                              setDraft((current) =>
-                                current.filter((each) => each.articleId !== line.articleId),
-                              );
-                            }}
-                          />
-                        ))}
-                      </ul>
-                    )}
-                    <div className="mt-4 space-y-4 border-t border-line pt-4">
-                      <ArticleAdder label={t.lines.add} hint={t.lines.addHint} onAdd={addArticle} />
-                      <p className="flex items-baseline justify-between gap-3 font-semibold tabular-nums">
-                        <span>{t.lines.sum}</span>
-                        <span>{money.format(draftValue)}</span>
-                      </p>
-                    </div>
-                  </>
-                ) : (
-                  <ul aria-label={t.lines.caption} className="divide-y divide-line">
-                    {lines.map((line) => (
-                      <SavedRow key={line.articleId} line={line} />
-                    ))}
-                  </ul>
-                )}
-              </Card>
-            </Section>
+          <div className="space-y-6 lg:grid lg:grid-cols-3 lg:items-start lg:gap-4 lg:space-y-0">
+            <div className="lg:col-span-2">
+              <Section title={t.lines.title}>
+                <Card>
+                  {editable ? (
+                    <>
+                      {draft.length === 0 ? (
+                        <p className="text-ink-muted">{t.needLine}</p>
+                      ) : (
+                        <ul aria-label={t.lines.caption} className="divide-y divide-line">
+                          {draft.map((line) => (
+                            <DraftRow
+                              key={line.articleId}
+                              line={line}
+                              onQuantity={(quantity) => {
+                                setQuantity(line.articleId, quantity);
+                              }}
+                              onRemove={() => {
+                                setDraft((current) =>
+                                  current.filter((each) => each.articleId !== line.articleId),
+                                );
+                              }}
+                            />
+                          ))}
+                        </ul>
+                      )}
+                      <div className="mt-4 space-y-4 border-t border-line pt-4">
+                        <ArticleAdder
+                          label={t.lines.add}
+                          hint={t.lines.addHint}
+                          onAdd={addArticle}
+                        />
+                        <p className="flex items-baseline justify-between gap-3 font-semibold tabular-nums">
+                          <span>{t.lines.sum}</span>
+                          <span>{money.format(draftValue)}</span>
+                        </p>
+                      </div>
+                    </>
+                  ) : (
+                    <ul aria-label={t.lines.caption} className="divide-y divide-line">
+                      {lines.map((line) => (
+                        <SavedRow key={line.articleId} line={line} />
+                      ))}
+                    </ul>
+                  )}
+                </Card>
+              </Section>
+            </div>
 
-            <div className="space-y-6">
+            <div className="space-y-6 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 lg:block lg:space-y-6">
               <Section title={t.supplier.title}>
                 <Card>
                   <p className="font-semibold break-words hyphens-calm">{supplier.name}</p>
@@ -701,7 +709,7 @@ function OrderDetail({ detail, onLeaving }: OrderDetailProps) {
               </Button>
               {editable ? (
                 <Button
-                  variant="ghost"
+                  variant="danger"
                   icon={Trash2}
                   busy={busy}
                   onClick={() => {
