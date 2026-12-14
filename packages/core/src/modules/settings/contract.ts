@@ -15,6 +15,15 @@ import { TABLE_NAMES, TABLE_SCHEMAS, type TableName } from '../../ports/storage'
 export const BACKUP_FORMAT = 'randen-backup';
 export const BACKUP_VERSION = 1;
 
+/**
+ * The revision of the row schemas that wrote a backup (F-33). The file format stays version 1; this
+ * number says which fields, tables and values a file may hold. Every change to a table schema
+ * (a field, a table, a value of a choice) raises it, and `schema-revision.test.ts` fails until it
+ * does. A file with a higher revision is refused by an older app instead of being read with the
+ * unknown parts dropped. Files from before this field count as revision 1.
+ */
+export const SCHEMA_REVISION = 1;
+
 /** One table of the business, by its name in the storage. */
 export const TableNameSchema = z.enum(Object.keys(TABLE_SCHEMAS) as [TableName, ...TableName[]]);
 
@@ -37,6 +46,7 @@ export const BackupTablesSchema = z.object(
 export const BackupDocumentSchema = z.object({
   format: z.literal(BACKUP_FORMAT),
   version: z.literal(BACKUP_VERSION),
+  schemaRevision: z.int().min(1),
   exportedAt: IsoDateTimeSchema,
   app: z.literal('Randen'),
   business: BusinessSchema,
@@ -47,9 +57,21 @@ export type BackupDocument = z.infer<typeof BackupDocumentSchema>;
 
 /** One thing that keeps a backup from coming back: a row, a table, the version, the team. */
 export const BackupProblemSchema = z.object({
-  kind: z.enum(['format', 'version', 'business', 'table', 'row', 'staff']),
+  kind: z.enum([
+    'format',
+    'version',
+    'newer',
+    'business',
+    'table',
+    'unknownTable',
+    'row',
+    'field',
+    'staff',
+  ]),
   table: z.string().optional(),
   id: z.string().optional(),
+  /** For `field`: the first unknown field of that row, as a path. */
+  field: z.string().optional(),
   version: z.string().optional(),
 });
 export type BackupProblem = z.infer<typeof BackupProblemSchema>;

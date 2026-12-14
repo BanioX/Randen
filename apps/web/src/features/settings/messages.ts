@@ -256,6 +256,7 @@ export const settingsMessages = {
     readFailed: 'Die Datei lässt sich nicht lesen. Wähle eine andere Datei.',
     notRandenFile: 'Diese Datei ist keine Sicherung von Randen.',
     damaged: 'Die Datei ist beschädigt und lässt sich nicht öffnen.',
+    tooNew: 'Diese Sicherung stammt aus einer neueren Version. Aktualisiere zuerst die App.',
     encrypted: 'Diese Sicherung ist mit einem Passwort geschützt.',
     decrypt: 'Öffnen',
     wrongPassword: 'Das Passwort passt nicht. Probiere es noch einmal.',
@@ -266,15 +267,20 @@ export const settingsMessages = {
     previewProblems: 'Diese Sicherung lässt sich nicht zurückholen. Es wurde nichts geändert.',
     problem: {
       format: 'Die Datei ist keine Sicherung von Randen.',
+      newer: 'Diese Sicherung stammt aus einer neueren Version. Aktualisiere zuerst die App.',
       version: (version?: string) =>
         version === undefined
           ? 'Die Version dieser Sicherung ist unbekannt.'
           : `Diese Sicherung hat die Version ${version}. Randen kann nur Version 1.`,
       business: 'Die Angaben des Betriebs sind unvollständig.',
       table: (table?: string) =>
-        table === undefined
-          ? 'Die Tabellen fehlen.'
-          : `Die Tabelle «${table}» fehlt oder ist unbekannt.`,
+        table === undefined ? 'Die Tabellen fehlen.' : `Die Tabelle «${table}» fehlt.`,
+      unknownTable: (table?: string) =>
+        `Die Tabelle «${table ?? ''}» kennt diese Version nicht. Es wurde nichts zurückgeholt, damit nichts verloren geht.`,
+      field: (table: string, field: string, id?: string) =>
+        id === undefined
+          ? `«${table}» enthält das Feld «${field}», das diese Version nicht kennt. Es wurde nichts zurückgeholt, damit nichts verloren geht.`
+          : `Die Zeile ${id} in «${table}» enthält das Feld «${field}», das diese Version nicht kennt. Es wurde nichts zurückgeholt, damit nichts verloren geht.`,
       row: (table: string, id?: string) =>
         id === undefined
           ? `Eine Zeile in «${table}» passt nicht.`

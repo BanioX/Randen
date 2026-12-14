@@ -172,14 +172,14 @@ describe('settings.importPreview', () => {
     ).toEqual([{ kind: 'format' }]);
   });
 
-  it('names an unknown version', async () => {
+  it('names a newer version as such and an odd version as unknown', async () => {
     const s = await setup();
     const doc = { ...(await exported(s)), version: 2 };
     const preview = await s.run['settings.importPreview']({ businessId: s.businessId, data: doc });
     expect(preview).toMatchObject({
       recognised: false,
       importable: false,
-      problems: [{ kind: 'version', version: '2' }],
+      problems: [{ kind: 'newer', version: '2' }],
     });
     const odd = { ...doc, version: { major: 2 } };
     const oddPreview = await s.run['settings.importPreview']({
@@ -225,7 +225,7 @@ describe('settings.importPreview', () => {
     expect(preview.problems).toEqual(
       expect.arrayContaining([
         { kind: 'table', table: 'sales' },
-        { kind: 'table', table: 'rettich' },
+        { kind: 'unknownTable', table: 'rettich' },
         { kind: 'business' },
       ]),
     );

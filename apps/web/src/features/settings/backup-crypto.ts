@@ -103,9 +103,13 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * What a parsed file is: a valid envelope, a damaged one (it says it is encrypted but is not
  * usable), or something else (an ordinary export, handled as before).
  */
-export function readEnvelope(json: unknown): EncryptedBackup | 'invalid' | 'plain' {
+export function readEnvelope(json: unknown): EncryptedBackup | 'invalid' | 'newer' | 'plain' {
   if (!isRecord(json) || json.format !== ENCRYPTED_FORMAT) {
     return 'plain';
+  }
+  // An envelope of a newer app is «too new», not «damaged» (U-05): its layout is not ours to judge.
+  if (typeof json.version === 'number' && Number.isInteger(json.version) && json.version > 1) {
+    return 'newer';
   }
   const { kdf, cipher, data } = json;
   if (

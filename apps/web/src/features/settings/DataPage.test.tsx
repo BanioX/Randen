@@ -218,7 +218,7 @@ describe('Daten und Sicherung (ADR-0006)', () => {
       });
       const shared = await share.mock.calls[0]?.[0].files?.[0]?.text();
       const envelope = readEnvelope(JSON.parse(shared ?? '{}'));
-      if (envelope === 'invalid' || envelope === 'plain') {
+      if (envelope === 'invalid' || envelope === 'newer' || envelope === 'plain') {
         throw new Error('The shared backup is not protected');
       }
       expect(await decryptBackup(envelope, 'geheim-geheim')).toContain('randen-backup');
@@ -281,6 +281,63 @@ describe('Daten und Sicherung (ADR-0006)', () => {
     expect(screen.getByText(/in «articles» passt nicht/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Sicherung zurückholen' })).toBeNull();
     expect(reloadApp).not.toHaveBeenCalled();
+  });
+
+  const NEWER = 'Diese Sicherung stammt aus einer neueren Version. Aktualisiere zuerst die App.';
+
+  it('refuses a backup of a newer revision, plain and protected, as too new (F-33, U-05)', async () => {
+    const { user, t } = await renderData();
+    const document = await t.useCases['settings.export']({ businessId: t.businessId });
+    const newer = { ...document, schemaRevision: document.schemaRevision + 1 };
+    await user.upload(
+      await screen.findByLabelText('Sicherungsdatei wählen'),
+      new File([JSON.stringify(newer)], 'neu.json', { type: 'application/json' }),
+    );
+    expect(await screen.findByText(NEWER)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Sicherung zurückholen' })).toBeNull();
+
+    // Protected: once opened, the file says the same.
+    const sealed = await encryptBackup(JSON.stringify(newer), 'geheim-geheim');
+    await user.upload(
+      await screen.findByLabelText('Sicherungsdatei wählen'),
+      new File([sealed], 'neu-verschluesselt.json', { type: 'application/json' }),
+    );
+    await user.type(await screen.findByLabelText('Passwort'), 'geheim-geheim');
+    await user.click(screen.getByRole('button', { name: 'Öffnen' }));
+    expect(await screen.findByText(NEWER)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Sicherung zurückholen' })).toBeNull();
+    expect(reloadApp).not.toHaveBeenCalled();
+  }, 30_000);
+
+  it('calls an envelope of a newer version too new, not damaged (U-05)', async () => {
+    const { user, t } = await renderData();
+    const document = await t.useCases['settings.export']({ businessId: t.businessId });
+    const sealed = JSON.parse(await encryptBackup(JSON.stringify(document), 'geheim-geheim')) as {
+      version: number;
+    };
+    sealed.version = 2;
+    await user.upload(
+      await screen.findByLabelText('Sicherungsdatei wählen'),
+      new File([JSON.stringify(sealed)], 'neu.json', { type: 'application/json' }),
+    );
+    expect(await screen.findByText(NEWER)).toBeTruthy();
+    expect(screen.queryByText(/beschädigt/)).toBeNull();
+  }, 30_000);
+
+  it('names a field it does not know instead of dropping it (F-33)', async () => {
+    const { user, t } = await renderData();
+    const document = (await t.useCases['settings.export']({
+      businessId: t.businessId,
+    })) as unknown as { tables: { articles: object[] } };
+    document.tables.articles[0] = { ...document.tables.articles[0], shelfNote: 'neu' };
+    await user.upload(
+      await screen.findByLabelText('Sicherungsdatei wählen'),
+      new File([JSON.stringify(document)], 'feld.json', { type: 'application/json' }),
+    );
+    expect(
+      await screen.findByText(/das Feld «shelfNote», das diese Version nicht kennt/),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Sicherung zurückholen' })).toBeNull();
   });
 
   it('says what a file that is no backup of Randen is', async () => {

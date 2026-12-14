@@ -16,6 +16,7 @@ import type { Id } from '../../ids';
 import {
   BACKUP_FORMAT,
   BACKUP_VERSION,
+  SCHEMA_REVISION,
   type AboutFigures,
   type BackupPreview,
   type BackupProblem,
@@ -72,6 +73,52 @@ export interface BackupCheck {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+const isRevision = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 1;
+
+/**
+ * The version a file declares when it is newer than this app: a higher format version or a higher
+ * schema revision. Such a file is refused as a whole, whatever else it holds (F-33).
+ */
+function declaredNewer(data: Record<string, unknown>): string | undefined {
+  if (typeof data.version === 'number' && data.version > BACKUP_VERSION) {
+    return String(data.version);
+  }
+  if (isRevision(data.schemaRevision) && data.schemaRevision > SCHEMA_REVISION) {
+    return String(data.schemaRevision);
+  }
+  return undefined;
+}
+
+/**
+ * The first path in `raw` that `parsed` no longer has: a field the schema stripped. Defaults the
+ * schema adds are not a loss; only what the file had and the row would not keep.
+ */
+export function droppedPath(raw: unknown, parsed: unknown, path = ''): string | undefined {
+  if (Array.isArray(raw) && Array.isArray(parsed)) {
+    for (let index = 0; index < raw.length; index += 1) {
+      const found = droppedPath(raw[index], parsed[index], `${path}[${String(index)}]`);
+      if (found !== undefined) {
+        return found;
+      }
+    }
+    return undefined;
+  }
+  if (isRecord(raw) && isRecord(parsed)) {
+    for (const key of Object.keys(raw)) {
+      const next = path === '' ? key : `${path}.${key}`;
+      if (!(key in parsed)) {
+        return next;
+      }
+      const found = droppedPath(raw[key], parsed[key], next);
+      if (found !== undefined) {
+        return found;
+      }
+    }
+  }
+  return undefined;
+}
+
 function refused(problems: BackupProblem[], counts = emptyCounts()): BackupCheck {
   return {
     preview: { recognised: false, importable: false, rows: 0, counts, problems },
@@ -81,11 +128,18 @@ function refused(problems: BackupProblem[], counts = emptyCounts()): BackupCheck
 /**
  * Reads a file as a backup (ADR-0006). Every row is checked with the schema of its table and must
  * belong to the business in the file; a missing or unknown table, a missing active person and an
- * unknown version each keep the file from coming back. Nothing is written here.
+ * unknown version each keep the file from coming back; so does a file of a newer version or
+ * revision, and a row, table or field this app does not know (F-33: nothing is silently dropped).
+ * The rows that pass are the schema's parse of the file's rows, which equals the file's rows plus
+ * defaults, because a row that would lose a field is refused. Nothing is written here.
  */
 export function checkBackup(data: unknown): BackupCheck {
   if (!isRecord(data) || data.format !== BACKUP_FORMAT) {
     return refused([{ kind: 'format' }]);
+  }
+  const newer = declaredNewer(data);
+  if (newer !== undefined) {
+    return refused([{ kind: 'newer', version: newer }]);
   }
   if (data.version !== BACKUP_VERSION) {
     const version =
@@ -94,6 +148,9 @@ export function checkBackup(data: unknown): BackupCheck {
         : undefined;
     return refused([{ kind: 'version', ...(version === undefined ? {} : { version }) }]);
   }
+  if (data.schemaRevision !== undefined && !isRevision(data.schemaRevision)) {
+    return refused([{ kind: 'version', version: JSON.stringify(data.schemaRevision) }]);
+  }
 
   const problems: BackupProblem[] = [];
   const businessRead = BusinessSchema.safeParse(data.business);
@@ -101,6 +158,12 @@ export function checkBackup(data: unknown): BackupCheck {
     problems.push({ kind: 'business' });
   }
   const business = businessRead.success ? businessRead.data : undefined;
+  if (businessRead.success) {
+    const field = droppedPath(data.business, businessRead.data);
+    if (field !== undefined) {
+      problems.push({ kind: 'field', table: 'business', field });
+    }
+  }
   const exported = IsoDateTimeSchema.safeParse(data.exportedAt);
 
   const tables = isRecord(data.tables) ? data.tables : undefined;
@@ -126,6 +189,12 @@ export function checkBackup(data: unknown): BackupCheck {
         parsed.success && business !== undefined && parsed.data.businessId !== business.id;
       if (!parsed.success || foreign) {
         problems.push({ kind: 'row', table: name, ...(id === undefined ? {} : { id }) });
+        continue;
+      }
+      // The schema strips what it does not know; a row that would lose a field is refused.
+      const field = droppedPath(row, parsed.data);
+      if (field !== undefined) {
+        problems.push({ kind: 'field', table: name, field, ...(id === undefined ? {} : { id }) });
       } else {
         (rows[name] as AnyRow[]).push(parsed.data);
       }
@@ -133,7 +202,7 @@ export function checkBackup(data: unknown): BackupCheck {
   }
   for (const key of Object.keys(tables)) {
     if (!isTableName(key)) {
-      problems.push({ kind: 'table', table: key });
+      problems.push({ kind: 'unknownTable', table: key });
     }
   }
   if (activeStaff(rows.staff).length === 0) {

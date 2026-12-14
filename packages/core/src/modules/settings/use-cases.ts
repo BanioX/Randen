@@ -18,7 +18,7 @@ import {
   type BackupRows,
   type AnyRow,
 } from './backup';
-import { BACKUP_FORMAT, BACKUP_VERSION, type BackupDocument } from './contract';
+import { BACKUP_FORMAT, BACKUP_VERSION, SCHEMA_REVISION, type BackupDocument } from './contract';
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'de-CH');
 
@@ -135,6 +135,7 @@ export function createSettingsUseCases(ctx: AppContext) {
     const document: BackupDocument = {
       format: BACKUP_FORMAT,
       version: BACKUP_VERSION,
+      schemaRevision: SCHEMA_REVISION,
       exportedAt: clock.now(),
       app: 'Randen',
       business: row,

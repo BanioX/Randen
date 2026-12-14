@@ -104,7 +104,10 @@ describe('readEnvelope', () => {
       ...good,
       kdf: { ...good.kdf, ...patch },
     });
-    expect(readEnvelope({ ...good, version: 2 })).toBe('invalid');
+    // U-05: a newer envelope is «too new», not «damaged».
+    expect(readEnvelope({ ...good, version: 2 })).toBe('newer');
+    expect(readEnvelope({ ...good, version: 0 })).toBe('invalid');
+    expect(readEnvelope({ ...good, version: '2' })).toBe('invalid');
     expect(readEnvelope({ ...good, data: 42 })).toBe('invalid');
     expect(readEnvelope({ ...good, data: '***' })).toBe('invalid');
     expect(readEnvelope({ ...good, cipher: { name: 'AES-CBC', iv: 'AAAA' } })).toBe('invalid');

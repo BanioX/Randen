@@ -37,12 +37,18 @@ function problemText(problem: BackupProblem): string {
   switch (problem.kind) {
     case 'format':
       return t.problem.format;
+    case 'newer':
+      return t.problem.newer;
     case 'version':
       return t.problem.version(problem.version);
     case 'business':
       return t.problem.business;
     case 'table':
       return t.problem.table(problem.table);
+    case 'unknownTable':
+      return t.problem.unknownTable(problem.table);
+    case 'field':
+      return t.problem.field(problem.table ?? '', problem.field ?? '', problem.id);
     case 'row':
       return t.problem.row(problem.table ?? '', problem.id);
     case 'staff':
@@ -94,6 +100,8 @@ export function RestoreSection() {
     const envelope = readEnvelope(json);
     if (envelope === 'invalid') {
       setError(t.damaged);
+    } else if (envelope === 'newer') {
+      setError(t.tooNew);
     } else if (envelope === 'plain') {
       setLoaded({ data: json });
     } else {
