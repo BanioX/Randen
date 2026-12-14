@@ -107,6 +107,12 @@ describe('MenuCardPage', () => {
     expect(row).toMatchObject({ name: 'Sommerkarte', intro: 'Frisch vom Markt.' });
   });
 
+  it('stacks the details form and the switches in one column, so none stands half-width', async () => {
+    await renderEditor(dinnerCard);
+    const prices = await screen.findByRole('switch', { name: /Preise zeigen/ });
+    expect(prices.closest('.grid')).toBeNull();
+  });
+
   it('switches prices and photos off at once, and publishes the card', async () => {
     const view = await renderEditor(dinnerCard);
     const { user, cardId } = view;

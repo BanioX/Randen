@@ -65,11 +65,8 @@ export function CardSettings({ card }: { card: Card }) {
 
   return (
     <Section title={t.settings.title}>
-      <div className="grid gap-4 md:grid-cols-2 md:items-start">
-        <form
-          onSubmit={save}
-          className="space-y-4 rounded-2xl bg-surface p-4 shadow-card md:col-span-2 md:p-5"
-        >
+      <div className="space-y-4">
+        <form onSubmit={save} className="space-y-4 rounded-2xl bg-surface p-4 shadow-card md:p-5">
           <TextField
             label={t.settings.name}
             value={name}
