@@ -57,3 +57,29 @@ export function withinLimits(
     (limits.maxDeciC === undefined || deciC <= limits.maxDeciC)
   );
 }
+
+/** Frozen goods at pick-up: the Richtwert when the area has no limits of its own. */
+export const FROZEN_PICKUP_PROPOSAL: TemperatureProposal = {
+  maxDeciC: -150,
+  source: 'HyV Art. 25 Abs. 3: minus 18 °C, in den Randschichten höchstens minus 15 °C',
+};
+
+/**
+ * The limits goods are judged against when picked up into an area. The limits of the area win
+ * (the business may change them); without any, a cold area takes the Richtwert for goods at the
+ * door and a frozen area the one for frozen goods. Other areas (dry, bar, station, other) are not
+ * judged: undefined.
+ */
+export function pickupLimits(area: {
+  kind: string;
+  minDeciC?: number | undefined;
+  maxDeciC?: number | undefined;
+}): { minDeciC?: number | undefined; maxDeciC?: number | undefined } | undefined {
+  if (area.kind !== 'cold' && area.kind !== 'frozen') {
+    return undefined;
+  }
+  if (area.minDeciC !== undefined || area.maxDeciC !== undefined) {
+    return { minDeciC: area.minDeciC, maxDeciC: area.maxDeciC };
+  }
+  return area.kind === 'frozen' ? FROZEN_PICKUP_PROPOSAL : TEMPERATURE_PROPOSALS.receiving;
+}

@@ -571,6 +571,11 @@ export const purchasingContract = {
       lines: z.array(PurchaseLineSchema).min(1).max(200),
       /** Optional at pick-up; it becomes a record of the self-control. */
       tempDeciC: DeciCelsiusSchema.optional(),
+      /**
+       * The person's own judgement of the pick-up, like at the goods receipt. Without it, the
+       * reading is judged against the limits of the areas the goods go to.
+       */
+      checkOk: z.boolean().optional(),
       photo: PhotoSchema.optional(),
       note: textSchema(500).optional(),
       /** Lines of the shopping list this purchase settles. */

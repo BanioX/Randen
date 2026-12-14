@@ -11,7 +11,7 @@ import { addDays, toLocalDate } from '../../dates';
 import { hasModule } from '../../domain/business-profiles';
 import { ARTICLE_CATEGORY_IDS, articleCategory } from '../../domain/categories';
 import { lineValue, roundQuantity, unitPriceFromTotal } from '../../domain/units';
-import { TEMPERATURE_PROPOSALS, withinLimits } from '../haccp/limits';
+import { pickupLimits, withinLimits } from '../haccp/limits';
 import type { Id } from '../../ids';
 import { rappen, sumRappen, type Rappen } from '../../money';
 import type { Article, Supplier } from '../../model/article';
@@ -1070,11 +1070,21 @@ export function createPurchasingUseCases(ctx: AppContext) {
           ...(line.promo === true ? { promo: true } : {}),
         });
       }
-      // The temperature at pick-up is judged against the Richtwert for goods at the door, never
-      // taken as in order by default (F-22). Without a reading there is nothing to judge.
-      const checkOk =
-        input.tempDeciC === undefined ||
-        withinLimits(input.tempDeciC, TEMPERATURE_PROPOSALS.receiving);
+      // The reading is judged by the area of each line: cold and frozen areas against their own
+      // limits or the Richtwert, dry and other areas not at all (F-22). `checkOk` is true when
+      // the person says so, or when every judged line is within its limits. Without a reading,
+      // or without a line that can be judged, there is no judgement and the stored boolean stays
+      // true: the delivery and log schemas have no «not judged» state.
+      let checkOk = input.checkOk ?? true;
+      if (input.checkOk === undefined && input.tempDeciC !== undefined) {
+        for (const line of lines) {
+          const area = await storage.areas.get(line.areaId);
+          const limits = area === undefined ? undefined : pickupLimits(area);
+          if (limits !== undefined && !withinLimits(input.tempDeciC, limits)) {
+            checkOk = false;
+          }
+        }
+      }
       const totalRappen = sumRappen(lines.map((line) => line.valueRappen));
       const linesRappen = sumRappen(input.lines.map((line) => rappen(line.lineTotalRappen)));
       const otherRappen = sumRappen(input.otherAmounts.map((amount) => amount.amountRappen));

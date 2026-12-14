@@ -85,7 +85,12 @@ async function purchase(
 }
 
 describe('shopping.record temperature (F-22)', () => {
-  async function recordAt(s: Setup, tempDeciC: number) {
+  async function recordAt(
+    s: Setup,
+    tempDeciC: number,
+    areaId: Id,
+    extra: { checkOk?: boolean } = {},
+  ) {
     const market = await addMarket(s);
     const { deliveryId } = await s.run['shopping.record']({
       commandId: s.t.cmd(),
@@ -93,12 +98,13 @@ describe('shopping.record temperature (F-22)', () => {
       supplierId: market,
       receivedOn: s.today,
       tempDeciC,
+      ...extra,
       lines: [
         {
           articleId: s.kitchen.articles.butter.id,
           quantity: 1000,
           lineTotalRappen: rappen(1400),
-          areaId: s.kitchen.areas.cold.id,
+          areaId,
         },
       ],
     });
@@ -106,18 +112,50 @@ describe('shopping.record temperature (F-22)', () => {
     return { delivery: await s.t.storage.deliveries.get(deliveryId), log: logs[0] };
   }
 
-  it('judges a pick-up temperature above the limit as not in order', async () => {
+  it('judges a cold line above the area limit as not in order, and within it as in order', async () => {
     const s = await setup({ ordering: false });
-    const { delivery, log } = await recordAt(s, 120);
-    expect(delivery?.checkOk).toBe(false);
-    expect(log?.ok).toBe(false);
+    const bad = await recordAt(s, 120, s.kitchen.areas.cold.id);
+    expect(bad.delivery?.checkOk).toBe(false);
+    expect(bad.log?.ok).toBe(false);
+    const good = await recordAt(s, 40, s.kitchen.areas.cold.id);
+    expect(good.delivery?.checkOk).toBe(true);
   });
 
-  it('judges a pick-up temperature within the limit as in order', async () => {
+  it('judges frozen goods at minus 10 degrees as not in order', async () => {
     const s = await setup({ ordering: false });
-    const { delivery, log } = await recordAt(s, 40);
+    const { delivery } = await recordAt(s, -100, s.kitchen.areas.frozen.id);
+    expect(delivery?.checkOk).toBe(false);
+  });
+
+  it('takes the Richtwert for frozen goods when the frozen area has no limits', async () => {
+    const s = await setup({ ordering: false });
+    const { maxDeciC: _gone, ...bare } = s.kitchen.areas.frozen;
+    await s.t.storage.areas.put(bare);
+    expect((await recordAt(s, -100, bare.id)).delivery?.checkOk).toBe(false);
+    expect((await recordAt(s, -170, bare.id)).delivery?.checkOk).toBe(true);
+  });
+
+  it('does not judge a reading when only dry goods are bought', async () => {
+    const s = await setup({ ordering: false });
+    const { delivery, log } = await recordAt(s, 180, s.kitchen.areas.dry.id);
     expect(delivery?.checkOk).toBe(true);
     expect(log?.ok).toBe(true);
+  });
+
+  it('lets the own limit of the area win over the Richtwert', async () => {
+    const s = await setup({ ordering: false });
+    await s.t.storage.areas.put({ ...s.kitchen.areas.cold, maxDeciC: 30 });
+    // 4.0 °C passes the Richtwert of 5 °C, but not the 3 °C this business set.
+    expect((await recordAt(s, 40, s.kitchen.areas.cold.id)).delivery?.checkOk).toBe(false);
+  });
+
+  it('takes the judgement of the person when given', async () => {
+    const s = await setup({ ordering: false });
+    const { delivery, log } = await recordAt(s, 40, s.kitchen.areas.cold.id, { checkOk: false });
+    expect(delivery?.checkOk).toBe(false);
+    expect(log?.ok).toBe(false);
+    const ok = await recordAt(s, 120, s.kitchen.areas.cold.id, { checkOk: true });
+    expect(ok.delivery?.checkOk).toBe(true);
   });
 });
 
