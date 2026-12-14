@@ -56,6 +56,23 @@ describe('Randen einrichten (ADR-0015)', () => {
     expect(readDetailed()).toBe(false);
   });
 
+  it('does not offer «Auslieferung» for a production kitchen (ADR-0037)', async () => {
+    const { user, t } = await renderApp(<SetupPage />, { route: '/setup' });
+    await user.click(await screen.findByRole('button', { name: 'Einrichten' }));
+    await user.click(screen.getByRole('radio', { name: /Produktionsküche/ }));
+    await user.click(screen.getByRole('button', { name: 'Weiter' }));
+    await user.click(screen.getByRole('button', { name: 'Weiter' }));
+    await user.click(screen.getByRole('radio', { name: /Mehr als 10/ }));
+    await user.click(screen.getByRole('button', { name: 'Weiter' }));
+    await user.click(screen.getByRole('button', { name: 'Weiter' }));
+    expect(screen.getByRole('switch', { name: /^Produktion/ })).toBeTruthy();
+    expect(screen.queryByRole('switch', { name: /Auslieferung/ })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Fertig' }));
+    await expect
+      .poll(async () => (await t.storage.businesses.get(t.businessId))?.modules)
+      .not.toContain('dispatch');
+  });
+
   it('asks about orders only for delivered goods and needs at least one answer', async () => {
     const { user } = await renderApp(<SetupPage />, { route: '/setup' });
     await user.click(await screen.findByRole('button', { name: 'Einrichten' }));

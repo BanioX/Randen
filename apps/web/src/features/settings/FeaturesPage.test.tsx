@@ -49,6 +49,17 @@ describe('Funktionen (ADR-0015)', () => {
       .not.toContain('dispatch');
   });
 
+  it('offers no «Auslieferung» even for a business that has it on (ADR-0037)', async () => {
+    const { t } = await renderApp(<FeaturesPage />, { route: '/settings/features' });
+    await t.useCases['business.update']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      modules: ['production', 'dispatch'],
+    });
+    expect(await screen.findByRole('switch', { name: /^Produktion/ })).toBeTruthy();
+    expect(screen.queryByRole('switch', { name: /Auslieferung/ })).toBeNull();
+  });
+
   it('shows a new business only the essentials on «Mehr» until its setup', async () => {
     writeDetailed(false);
     await renderApp(<MorePage />, { route: '/more' });

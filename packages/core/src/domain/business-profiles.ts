@@ -18,6 +18,19 @@ import { DEFAULT_VAT_BPS, VAT_RATES_CH } from './vat';
 /** The switchable functions in their canonical order. */
 export const MODULE_IDS = ModuleIdSchema.options;
 
+/**
+ * Functions kept in the schema so stored businesses and backups stay readable, but not offered
+ * or used in this version (ADR-0037, point 3): «Auslieferung» has no pages yet. Setup, the
+ * function list, `modulesInUse` and `hasModule` all leave them out, even when a business or
+ * the demo has them in its `modules`.
+ */
+export const HIDDEN_MODULES: ReadonlySet<ModuleId> = new Set<ModuleId>(['dispatch']);
+
+/** The functions a person can see and switch, in the canonical order. */
+export const VISIBLE_MODULE_IDS: readonly ModuleId[] = MODULE_IDS.filter(
+  (id) => !HIDDEN_MODULES.has(id),
+);
+
 /** Where the goods come from (setup, step 2). */
 export const GoodsSourcesSchema = z.object({
   /** Fetched by the kitchen itself: cash & carry, market, wholesale with pick-up. */
@@ -281,7 +294,7 @@ export function proposeSetup(answers: SetupAnswers): SetupProposal {
   }
   const eating = profile.asksEating ? answers.eating : undefined;
   return {
-    modules: withRequirements(modules),
+    modules: withRequirements(modules).filter((id) => !HIDDEN_MODULES.has(id)),
     detailed: answers.team === 'large' || (profile.detailed && answers.team !== 'solo'),
     ...(eating === undefined
       ? {}
@@ -296,13 +309,18 @@ export function proposeSetup(answers: SetupAnswers): SetupProposal {
  * loses a function they used, and a new business is not overwhelmed before its setup.
  */
 export function modulesInUse(business: Pick<Business, 'modules'>, detailed: boolean): ModuleId[] {
-  if (business.modules !== undefined) {
-    return orderModules(business.modules);
-  }
-  return detailed ? [...MODULE_IDS] : [...STARTER_MODULES];
+  const list =
+    business.modules !== undefined
+      ? orderModules(business.modules)
+      : detailed
+        ? [...MODULE_IDS]
+        : [...STARTER_MODULES];
+  return list.filter((id) => !HIDDEN_MODULES.has(id));
 }
 
 /** For the core, without a device: a business without a list has every function. */
 export function hasModule(business: Pick<Business, 'modules'>, id: ModuleId): boolean {
-  return business.modules === undefined || business.modules.includes(id);
+  return (
+    !HIDDEN_MODULES.has(id) && (business.modules === undefined || business.modules.includes(id))
+  );
 }

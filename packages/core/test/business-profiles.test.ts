@@ -5,12 +5,14 @@ import {
   BusinessKindSchema,
   businessKindLabel,
   hasModule,
+  HIDDEN_MODULES,
   MODULE_IDS,
   modulesInUse,
   orderModules,
   proposeSetup,
   STARTER_MODULES,
   suggestedSources,
+  VISIBLE_MODULE_IDS,
   switchModule,
   type SetupAnswers,
 } from '../src';
@@ -107,7 +109,7 @@ describe('kinds of business and their functions (ADR-0015)', () => {
   });
 
   it('keeps every function for a business from before, as the view of the device says', () => {
-    expect(modulesInUse({}, true)).toEqual([...MODULE_IDS]);
+    expect(modulesInUse({}, true)).toEqual([...VISIBLE_MODULE_IDS]);
     expect(modulesInUse({}, false)).toEqual([...STARTER_MODULES]);
     expect(modulesInUse({ modules: ['team', 'market'] }, true)).toEqual(['market', 'team']);
     expect(hasModule({}, 'meals')).toBe(true);
@@ -167,5 +169,29 @@ describe('setting the business up', () => {
     const events = await t.storage.events.ofBusiness(t.businessId);
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({ type: 'business.updated', payload: { fields: ['modules'] } });
+  });
+});
+
+describe('hidden functions (ADR-0037, point 3)', () => {
+  it('keeps «Auslieferung» in the schema but hides it', () => {
+    expect(MODULE_IDS).toContain('dispatch');
+    expect(HIDDEN_MODULES.has('dispatch')).toBe(true);
+    expect(VISIBLE_MODULE_IDS).not.toContain('dispatch');
+  });
+
+  it('never proposes a hidden function in the setup', () => {
+    for (const kind of BUSINESS_KINDS) {
+      for (const team of ['solo', 'small', 'large'] as const) {
+        const { modules } = proposeSetup({ kind, sources: suggestedSources(kind), team });
+        expect(modules, kind).not.toContain('dispatch');
+      }
+    }
+  });
+
+  it('does not use a hidden function a business or the demo has switched on', () => {
+    expect(modulesInUse({ modules: ['production', 'dispatch'] }, true)).toEqual(['production']);
+    expect(modulesInUse({}, true)).not.toContain('dispatch');
+    expect(hasModule({ modules: ['dispatch'] }, 'dispatch')).toBe(false);
+    expect(hasModule({}, 'dispatch')).toBe(false);
   });
 });

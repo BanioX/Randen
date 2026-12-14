@@ -15,7 +15,7 @@ describe('Mehr (ADR-0036)', () => {
       within(groupOf('Küche'))
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Produktion', 'Menüplan', 'Auslieferung', 'Speisekarte']);
+    ).toEqual(['Produktion', 'Menüplan', 'Speisekarte']);
     expect(
       within(groupOf('Lager'))
         .getAllByRole('link')
@@ -48,5 +48,16 @@ describe('Mehr (ADR-0036)', () => {
     expect(screen.getByRole('link', { name: 'Speisekarte' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Einkauf' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Selbstkontrolle' })).toBeTruthy();
+  });
+
+  it('shows no «Auslieferung» even when the business has it on (ADR-0037)', async () => {
+    const { t } = await renderApp(<MorePage />, { route: '/more', path: '/more' });
+    await t.useCases['business.update']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      modules: ['production', 'dispatch'],
+    });
+    expect(await screen.findByRole('link', { name: 'Produktion' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Auslieferung' })).toBeNull();
   });
 });

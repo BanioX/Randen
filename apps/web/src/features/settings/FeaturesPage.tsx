@@ -1,4 +1,4 @@
-import { businessKindLabel, MODULE_IDS, switchModule, type ModuleId } from '@randen/core';
+import { businessKindLabel, VISIBLE_MODULE_IDS, switchModule, type ModuleId } from '@randen/core';
 import { Check, Store } from 'lucide-react';
 import { useState } from 'react';
 import { errorText, useBusiness, useCommand } from '../../app/hooks';
@@ -72,7 +72,7 @@ export function FeaturesPage() {
       <Section title={t.modulesTitle} titleStyle="group">
         {error === null ? null : <Notice tone="danger">{error}</Notice>}
         <GroupedList>
-          {MODULE_IDS.map((id) => (
+          {VISIBLE_MODULE_IDS.map((id) => (
             <li key={id} className="relative px-4 py-2 not-first:border-t not-first:border-line">
               <Switch
                 label={settingsMessages.modules[id].title}

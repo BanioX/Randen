@@ -90,7 +90,9 @@ test('a business that exists keeps every function', async ({ page }) => {
   await page.setViewportSize(VIEWPORTS.desktop);
   await page.goto('/more');
   const more = page.getByRole('main');
-  for (const shown of ['Produktion', 'Menüplan', 'Zahlen', 'Wo ist was?', 'Auslieferung']) {
+  for (const shown of ['Produktion', 'Menüplan', 'Zahlen', 'Wo ist was?']) {
     await expect(more.getByRole('link', { name: shown })).toBeVisible();
   }
+  // «Auslieferung» is hidden in 1.0 (ADR-0037).
+  await expect(more.getByRole('link', { name: 'Auslieferung' })).toHaveCount(0);
 });

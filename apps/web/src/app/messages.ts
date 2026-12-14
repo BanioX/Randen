@@ -55,6 +55,10 @@ export const messages = {
   placeholder: {
     text: 'Dieser Bereich ist in Arbeit.',
   },
+  // «Auslieferung» is hidden in 1.0 (ADR-0037); its address stays calm.
+  dispatchLater: {
+    text: 'Kommt in einer späteren Version.',
+  },
   errors: {
     title: 'Das hat nicht geklappt',
     text: 'Die Seite konnte nicht angezeigt werden. Deine Daten sind auf dem Gerät und unverändert.',

@@ -218,7 +218,6 @@ export const TARGETS = ['Heute', 'Lager', 'Erfassen', 'Rezepte', 'Mehr'] as cons
 export const AREAS_OF_MORE = [
   '/production',
   '/plan',
-  '/dispatch',
   '/menu',
   '/purchasing',
   '/areas',

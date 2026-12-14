@@ -2,7 +2,7 @@ import {
   asksWhereGuestsEat,
   BUSINESS_KINDS,
   businessKindLabel,
-  MODULE_IDS,
+  VISIBLE_MODULE_IDS,
   proposeSetup,
   suggestedSources,
   switchModule,
@@ -300,8 +300,8 @@ function Functions({
 }) {
   // The lists are fixed when the screen opens, so a switch does not make its row jump.
   const [initial] = useState(() => new Set(modules));
-  const on = MODULE_IDS.filter((id) => initial.has(id));
-  const off = MODULE_IDS.filter((id) => !initial.has(id));
+  const on = VISIBLE_MODULE_IDS.filter((id) => initial.has(id));
+  const off = VISIBLE_MODULE_IDS.filter((id) => !initial.has(id));
   const rows = (ids: readonly ModuleId[]) => (
     <GroupedList>
       {ids.map((id) => (
