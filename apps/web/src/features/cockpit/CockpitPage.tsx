@@ -42,6 +42,7 @@ export function CockpitPage() {
     <>
       <PageHeader
         title={t.title}
+        windowTitle={null}
         subtitle={dateInWords(today)}
         actions={
           <ButtonLink

@@ -1,6 +1,7 @@
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useRouteError } from 'react-router';
+import { useDocumentTitle } from './document-title';
 import { Button } from '../ui/Button';
 import { messages } from './messages';
 import { isStaleBuildError, mayReloadForUpdate, reloadForUpdate } from './new-version';
@@ -21,6 +22,8 @@ export function RouteError() {
       reloadForUpdate();
     }
   }, [updating]);
+
+  useDocumentTitle(updating ? t.updating : t.title);
 
   return (
     <main className="mx-auto max-w-xl space-y-4 px-4 pt-[calc(1.25rem+env(safe-area-inset-top))]">

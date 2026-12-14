@@ -2,6 +2,7 @@ import { allergenLabel, formatSwissDate, IdSchema } from '@randen/core';
 import { Check } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
+import { useDocumentTitle } from '../../app/document-title';
 import { isNotFound, useQueryResult, useToday } from '../../app/hooks';
 import { NotFoundPage } from '../../app/NotFoundPage';
 import { paths } from '../../app/paths';
@@ -28,6 +29,7 @@ interface CookViewProps {
 /** The recipe at the pass: large, scaled, with steps to tick off, and as a printed card. */
 function CookView({ card, onPortions, pdf }: CookViewProps) {
   const today = useToday();
+  useDocumentTitle(card.name);
   const [done, setDone] = useState<ReadonlySet<number>>(new Set());
   const component = card.kind === 'component';
   const batches = cookBatches(card);

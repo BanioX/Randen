@@ -9,6 +9,7 @@ import {
 import { LoaderCircle, Printer } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
+import { useDocumentTitle } from '../../app/document-title';
 import { errorText, isNotFound, useMoney, useQueryResult, useToday } from '../../app/hooks';
 import { paths } from '../../app/paths';
 import { AllergenPicker } from '../../ui/AllergenPicker';
@@ -78,6 +79,7 @@ export function GuestPage() {
   const [allergenSheet, setAllergenSheet] = useState(false);
   const printed = useRef(false);
   const data = result.status === 'ready' ? result.data : undefined;
+  useDocumentTitle(data?.card.name ?? (parsed.success ? null : t.notFoundTitle));
   const wantsPrint = params.get('drucken') === '1';
   const money = useMoney();
   const today = useToday();

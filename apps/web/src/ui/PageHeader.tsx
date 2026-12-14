@@ -1,4 +1,5 @@
 import { Children, Fragment, isValidElement, type ReactNode } from 'react';
+import { useDocumentTitle } from '../app/document-title';
 import { BackLink } from './BackLink';
 
 /** How many actions the header holds; a fragment of buttons counts its buttons. */
@@ -25,13 +26,26 @@ interface PageHeaderProps {
   actions?: ReactNode | undefined;
   /** `2` only where a page shows a second header, such as the style guide. */
   level?: 1 | 2 | undefined;
+  /**
+   * The title of the window or tab, as «<Titel> · <App>». Default: `title`; `null` for the name of
+   * the app alone («Heute»). A second header (`level` 2) never sets it.
+   */
+  windowTitle?: string | null | undefined;
 }
 
 /**
  * The top of every page: where you came from, the large title, and what you can do here.
  * No brand bar above it; the title leads.
  */
-export function PageHeader({ title, subtitle, back, actions, level = 1 }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  subtitle,
+  back,
+  actions,
+  level = 1,
+  windowTitle,
+}: PageHeaderProps) {
+  useDocumentTitle(level === 1 && (windowTitle === undefined ? title : windowTitle));
   const Heading = level === 1 ? 'h1' : 'h2';
   return (
     <header className="mb-6">
