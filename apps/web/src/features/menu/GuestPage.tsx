@@ -6,9 +6,9 @@ import {
   type AllergenId,
   type Id,
 } from '@randen/core';
-import { LoaderCircle, Printer } from 'lucide-react';
+import { ChevronLeft, LoaderCircle, Printer } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useDocumentTitle } from '../../app/document-title';
 import { errorText, isNotFound, useMoney, useQueryResult, useToday } from '../../app/hooks';
 import { paths } from '../../app/paths';
@@ -27,6 +27,7 @@ import {
   type GuestFilter,
 } from './guest-filter';
 import { menuMessages } from './messages';
+import { openedFromApp } from './opened-from-app';
 
 const t = menuMessages.guest;
 const NO_CARD = IdSchema.parse('00000000-0000-7000-8000-000000000000');
@@ -72,6 +73,8 @@ export function GuestPage() {
   const parsed = IdSchema.safeParse(cardParam);
   const cardId: Id = parsed.success ? parsed.data : NO_CARD;
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
   const preview = params.get('preview') === '1';
   const result = useQueryResult('menu.guest', { cardId, preview }, { enabled: parsed.success });
   const search = params.toString();
@@ -182,6 +185,19 @@ export function GuestPage() {
     <>
       <header className="bg-night px-5 pt-10 pb-8 text-white md:px-10 print:bg-white print:px-0 print:pt-0 print:pb-4 print:text-black">
         <div className="mx-auto max-w-2xl">
+          {openedFromApp(location.key) ? (
+            // For the person who came from the app; a guest who opened the address has none.
+            <button
+              type="button"
+              onClick={() => {
+                void navigate(-1);
+              }}
+              className="-mt-4 mb-4 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-[0.9375rem] font-semibold text-silver hover:text-white focus-visible:outline-white print:hidden"
+            >
+              <ChevronLeft size={18} aria-hidden="true" />
+              {t.backToMenu}
+            </button>
+          ) : null}
           <p className="text-[0.8125rem] font-semibold tracking-[0.08em] text-silver uppercase print:text-black">
             {t.kicker}
           </p>

@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { paths } from '../../app/paths';
 import { renderApp } from '../../app/test-helpers';
@@ -80,6 +81,19 @@ describe('GuestPage', () => {
     expect(within(salmon).getByText('Lachsfilet: Norwegen')).toBeTruthy();
     expect(screen.getByText(t.notice)).toBeTruthy();
     expect(screen.getByRole('link', { name: t.back }).getAttribute('href')).toBe('/');
+  });
+
+  it('offers a way back to where the person came from, never in print', async () => {
+    const view = await renderGuest();
+    const back = screen.getByRole('button', { name: t.backToMenu });
+    expect(back.className).toContain('print:hidden');
+    await view.router.navigate(paths.menu());
+    await view.router.navigate(paths.guest(view.cardId));
+    await screen.findByRole('heading', { level: 1, name: 'Testküche' });
+    await userEvent.click(screen.getByRole('button', { name: t.backToMenu }));
+    await waitFor(() => {
+      expect(view.router.state.location.pathname).toBe(paths.menu());
+    });
   });
 
   it('hides the prices and photos the card does not show', async () => {

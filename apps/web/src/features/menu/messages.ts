@@ -164,6 +164,7 @@ export const menuMessages = {
     notice:
       'Über Zutaten, die Allergien oder Unverträglichkeiten auslösen können, gibt das Personal gern Auskunft.',
     back: `Zurück zu ${BRAND.name}`,
+    backToMenu: 'Zurück zur Speisekarte',
     print: 'Drucken',
     previewNotice:
       'Vorschau: Die Karte ist noch nicht veröffentlicht. Gäste sehen sie erst danach.',
