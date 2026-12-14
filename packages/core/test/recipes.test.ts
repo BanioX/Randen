@@ -368,7 +368,14 @@ describe('recipes.get', () => {
       loop: false,
     });
     expect(detail.figures?.status).toBe('unknown');
+    // F-13: the margin and the share would be too good; they are not shown at all.
+    expect(detail.figures?.marginRappen).toBeUndefined();
+    expect(detail.figures?.foodCostBps).toBeUndefined();
     expect(detail.gaps).toEqual(['cost', 'declaration']);
+    const listed = await run['recipes.list']({ businessId });
+    const row = listed.rows.find((item) => item.id === kitchen.recipes.salmonDish.id);
+    expect(row?.marginRappen).toBeUndefined();
+    expect(row?.foodCostBps).toBeUndefined();
   });
 
   it('refuses an unknown recipe and another business', async () => {

@@ -113,6 +113,24 @@ describe('RecipeDetailPage', () => {
     });
   });
 
+  it('names the article without a price instead of showing a margin that is too good (F-13)', async () => {
+    const { t: context, kitchen } = await renderDetail(
+      (view) => view.kitchen.recipes.entrecoteDish.id,
+    );
+    expect((await figures()).getByText('CHF 25.14')).toBeTruthy();
+    await context.storage.articles.put(
+      ArticleSchema.parse({ ...kitchen.articles.butter, pricePer1000: 0 }),
+    );
+    // The jus holds butter too, so both are named.
+    await waitFor(async () => {
+      expect((await figures()).getByText(t.marginOpen('Rotweinjus, Butter'))).toBeTruthy();
+    });
+    const card = await figures();
+    expect(card.queryByText('CHF 25.14')).toBeNull();
+    expect(card.queryByText(/im Ziel|über dem Ziel|knapp/)).toBeNull();
+    expect(card.queryByRole('button', { name: t.takeProposal })).toBeNull();
+  });
+
   it('shows a component with its cost per litre and where it is used, and keeps it while used', async () => {
     const { user } = await renderDetail((view) => view.kitchen.recipes.jus.id);
     expect(await screen.findByRole('heading', { level: 1, name: 'Rotweinjus' })).toBeTruthy();

@@ -130,9 +130,10 @@ describe('prices and margins', () => {
       ] as const) {
         for (const step of [1, 50]) {
           const proposal = suggestedPrice(rappen(cost), target, vat, step);
-          expect(proposal).toBeDefined();
-          const share = foodCostBps(rappen(cost), netOfVat(proposal as number, vat));
-          expect(share).toBeLessThanOrEqual(target);
+          if (proposal === undefined) {
+            throw new Error('no proposal');
+          }
+          expect(foodCostBps(rappen(cost), netOfVat(proposal, vat))).toBeLessThanOrEqual(target);
         }
       }
     }
@@ -183,6 +184,22 @@ describe('prices and margins', () => {
         costIncomplete: true,
       }).status,
     ).toBe('unknown');
+    // A cost that is only a lower bound gives no margin, no share and no proposal (F-13).
+    expect(
+      dishFigures({
+        costPerPortion: rappen(100),
+        priceRappen: rappen(3400),
+        vatBps: 810,
+        targetFoodCostBps: 3000,
+        costIncomplete: true,
+      }),
+    ).toEqual({
+      netRappen: 3145,
+      marginRappen: undefined,
+      foodCostBps: undefined,
+      status: 'unknown',
+      suggestedPriceRappen: undefined,
+    });
     const noPrice = dishFigures({
       costPerPortion: rappen(670),
       priceRappen: undefined,

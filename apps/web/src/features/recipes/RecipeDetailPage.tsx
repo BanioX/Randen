@@ -50,6 +50,9 @@ function FiguresCard({ detail, onTakeProposal }: { detail: Detail; onTakeProposa
   const money = useMoney();
   const { recipe, cost, figures, component } = detail;
   const incomplete = cost.missingPrices.length > 0;
+  const missingNames = cost.missingPrices
+    .map((line) => (line.name === '' ? recipesMessages.unknownArticle : line.name))
+    .join(', ');
   const row = 'flex items-baseline justify-between gap-4 py-2.5';
 
   if (component !== undefined) {
@@ -120,9 +123,11 @@ function FiguresCard({ detail, onTakeProposal }: { detail: Detail; onTakeProposa
         <div className={row}>
           <dt className="text-mist">{t.margin}</dt>
           <dd className="font-semibold tabular-nums">
-            {figures?.marginRappen === undefined
-              ? recipesMessages.none
-              : money.format(figures.marginRappen)}
+            {figures?.marginRappen !== undefined
+              ? money.format(figures.marginRappen)
+              : incomplete
+                ? t.marginOpen(missingNames)
+                : recipesMessages.none}
           </dd>
         </div>
         <div className={`${row} items-center`}>

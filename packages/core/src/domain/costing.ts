@@ -203,10 +203,15 @@ export function dishFigures(input: {
   priceRappen: Rappen | undefined;
   vatBps: number;
   targetFoodCostBps: number;
-  /** Cost is a lower bound (prices missing): never call the dish «good». */
+  /** Cost is a lower bound (prices missing): no margin, no share, no proposal, never «good». */
   costIncomplete?: boolean;
 }): DishFigures {
-  const suggested = suggestedPrice(input.costPerPortion, input.targetFoodCostBps, input.vatBps);
+  // A cost that is only a lower bound would show a margin that is too good: no margin, no
+  // share and no proposal until the missing prices are filled in (ADR-0008).
+  const suggested =
+    input.costIncomplete === true
+      ? undefined
+      : suggestedPrice(input.costPerPortion, input.targetFoodCostBps, input.vatBps);
   if (input.priceRappen === undefined || input.priceRappen <= 0) {
     return {
       netRappen: undefined,
@@ -217,9 +222,18 @@ export function dishFigures(input: {
     };
   }
   const net = netOfVat(input.priceRappen, input.vatBps);
+  if (input.costIncomplete === true) {
+    return {
+      netRappen: net,
+      marginRappen: undefined,
+      foodCostBps: undefined,
+      status: 'unknown',
+      suggestedPriceRappen: undefined,
+    };
+  }
   const share = foodCostBps(input.costPerPortion, net);
   let status: MarginStatus = 'unknown';
-  if (share !== undefined && input.costIncomplete !== true && input.costPerPortion > 0) {
+  if (share !== undefined && input.costPerPortion > 0) {
     status =
       share <= input.targetFoodCostBps
         ? 'good'

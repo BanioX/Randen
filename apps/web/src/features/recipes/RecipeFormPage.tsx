@@ -835,9 +835,11 @@ function RecipeForm({ editor, recipe }: RecipeFormProps) {
                       <div>
                         <dt className="text-[0.8125rem] text-ink-muted">{t.margin}</dt>
                         <dd className="font-semibold">
-                          {live.figures.marginRappen === undefined
-                            ? recipesMessages.none
-                            : money.format(live.figures.marginRappen)}
+                          {live.figures.marginRappen !== undefined
+                            ? money.format(live.figures.marginRappen)
+                            : live.cost.missingPrices.length > 0
+                              ? t.marginOpen(missingNames)
+                              : recipesMessages.none}
                         </dd>
                       </div>
                       <div>
