@@ -1,19 +1,17 @@
-import { Link } from 'react-router';
+import { House } from 'lucide-react';
 import { messages } from '../../app/messages';
 import { paths } from '../../app/paths';
+import { ButtonLink } from '../../ui/Button';
+import { PageHeader } from '../../ui/PageHeader';
 
 /** «Auslieferung» is hidden in 1.0 (ADR-0037): the address stays, the page says so calmly. */
 export function DispatchLaterPage() {
   return (
-    <div className="space-y-3">
-      <h1 className="large-title">{messages.nav.dispatch}</h1>
-      <p className="text-ink-muted">{messages.dispatchLater.text}</p>
-      <Link
-        to={paths.cockpit()}
-        className="inline-flex min-h-12 items-center rounded-xl font-semibold text-accent-700"
-      >
+    <>
+      <PageHeader title={messages.nav.dispatch} subtitle={messages.dispatchLater.text} />
+      <ButtonLink to={paths.cockpit()} icon={House}>
         {messages.errors.home}
-      </Link>
-    </div>
+      </ButtonLink>
+    </>
   );
 }
