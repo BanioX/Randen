@@ -119,7 +119,7 @@ Zusammen rund **68 Einheiten** (je ein Thema, unter 400 Zeilen, `pnpm check` gr�
 | Phase | Stand |
 | --- | --- |
 | 0 Umfang | erledigt (14.12.2026) |
-| 1 Stabil auf 1.0-RC | in Arbeit (ab 14.12.2026): alle Befunde mit hohem Risiko behoben (F-06, F-07, F-16, F-17, F-25, F-33, U-01 bis U-05, TD-51); Lager, Einkauf, Rezepte, Produktion, Cockpit und Rahmen behoben; Auslieferung ausgeblendet, Verkauf gebaut (F-30), Margen auf dem iPhone als Liste; Sicherheit und Budget des Pakets erledigt (ADR-0038: HSTS, Grenze für Sicherungsdateien, `pnpm bundle:check`, TD-30 widerlegt); F-09 und U-06 bis U-09 behoben, keine bestätigten Fehler offen; TD-46 erledigt (Temperaturdiagramm neu); offen in Phase 1: TD-55 (Kürzel je Kontrolle) |
+| 1 Stabil auf 1.0-RC | 1a erledigt (14.12.2026), 1b (Design-Stufe 2, App und Desktop, Schritt 9) nach Albans Freigabe der Marke: alle Befunde mit hohem Risiko behoben (F-06, F-07, F-16, F-17, F-25, F-33, U-01 bis U-05, TD-51); Lager, Einkauf, Rezepte, Produktion, Cockpit und Rahmen behoben; Auslieferung ausgeblendet, Verkauf gebaut (F-30), Margen auf dem iPhone als Liste; Sicherheit und Budget des Pakets erledigt (ADR-0038: HSTS, Grenze für Sicherungsdateien, `pnpm bundle:check`, TD-30 widerlegt); F-09 und U-06 bis U-09 behoben, keine bestätigten Fehler offen; TD-46 erledigt (Temperaturdiagramm neu); TD-55 erledigt (Kürzel je Eintrag, Revision 4) |
 | 2 Onestrand Kitchen | in Arbeit (ab 14.12.2026): ADR-0039; Name «Onestrand Kitchen» aus dem Modul `brand` (Wächter-Test gegen «Randen» in ausgelieferten Texten), App-Zeichen aus `strand-core.js`, PDFs und HTML-Export in den Farben von ONESTRAND; offen: Tokens der App, dann Vorschaubilder an Alban |
 | 3 Deutsch und Englisch | nicht begonnen |
 | 4 Doku | nicht begonnen |

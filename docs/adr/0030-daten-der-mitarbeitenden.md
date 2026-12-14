@@ -152,3 +152,9 @@ Stattdessen:
 - Ob die «Personalien» im Verzeichnis nach Arbeitsgesetz ein Geburtsdatum Jugendlicher verlangen, ist nicht geklärt; die Wegleitung dazu ist nicht gelesen. Die Frage gehört in `fakten.md` unter «Was offen bleibt».
 - Ob Randen Unterlagen nach Ablauf der Frist selbst entfernt oder nur anbietet, legt AP-5 fest. Vorschlag: anbieten, nie still löschen.
 - E-11 (wer Lohn sieht, neu gefasst in ADR-0034), E-12 (Verschlüsselung), E-13 (Foto beim Stempeln) und E-16 (Abwesenheiten mit Gesundheitsbezug) entscheidet Alban.
+
+## Nachtrag 14.12.2026: Kürzel und Name auf Einträgen der Selbstkontrolle (TD-55)
+
+- Seit Revision 4 der Sicherung (ADR-0017) tragen Temperaturen, Hygienekontrollen und Wareneingänge Kürzel und Namen der Person, die sie erfasst hat, so wie sie an diesem Tag hiessen (`measuredByInitials`/`measuredByName`, `doneByInitials`/`doneByName`, `receivedByInitials`/`receivedByName`). Der Bericht stimmt damit mit dem Papier überein, auch nach einer Umbenennung. Zeilen von vorher bleiben ohne diese Felder und zeigen den heutigen Namen.
+- Der Name steht damit nicht mehr nur in der Tabelle der Mitarbeitenden, sondern auf jedem dieser Einträge. Er verlässt das Gerät wie bisher nur mit Sicherung, Bericht oder Export.
+- Folge für `staff.erase` (Punkt 9, noch nicht gebaut): Der Befehl muss auch diese Felder ersetzen, sonst bliebe der Name nach dem endgültigen Entfernen in den Einträgen stehen. Ob die Selbstkontrolle den Namen bis zum Ende ihrer eigenen Frist behalten muss, ist offen und gehört in `fakten.md`; den Entscheid trifft Alban, bevor `staff.erase` gebaut wird.
