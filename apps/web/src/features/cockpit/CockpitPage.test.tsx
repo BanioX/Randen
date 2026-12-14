@@ -3,6 +3,7 @@ import {
   BudgetSchema,
   createStockLedger,
   HygieneTaskSchema,
+  LocalDateSchema,
   MealCountSchema,
   PlanEntrySchema,
   ShoppingLineSchema,
@@ -458,7 +459,7 @@ describe('CockpitPage, the reminder of the first backup', () => {
   });
 
   it('stays quiet after a backup was made', async () => {
-    writeLastBackup('2026-11-13');
+    writeLastBackup(LocalDateSchema.parse('2026-11-13'));
     await open();
     await today();
     expect(screen.queryByText('Noch keine Sicherung')).toBeNull();
