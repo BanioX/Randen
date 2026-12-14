@@ -55,7 +55,7 @@ export function PlanEntryButton({
   const content = (
     <>
       <DishPhoto photo={entry.photo} alt="" className="size-11 shrink-0" radius="md" />
-      {/* From 1280 px the week is seven narrow columns: the photo sits above the name, which gets the full width. */}
+      {/* From 1536 px the week is seven narrow columns: the photo sits above the name, which gets the full width. */}
       <span className="min-w-0 flex-1 2xl:w-full">
         <span className="block leading-snug font-semibold break-words hyphens-calm">
           {entry.recipeName}
