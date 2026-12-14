@@ -112,6 +112,8 @@ Der Auftrag will die Design-Stufe 2 der Seiten direkt in den neuen Farben. Darum
 
 Zusammen rund **68 Einheiten** (je ein Thema, unter 400 Zeilen, `pnpm check` grün, Push auf Arbeits-Branch und `main`). Das ist Arbeit für mehrere Sitzungen; jede Sitzung führt den Stand unten nach.
 
+**Neu bauen statt flicken** (Alban, 14.12.2026; CLAUDE.md, Arbeitsweise 11): Wo ein Neubau effizienter ist als das Ersetzen, wird neu gebaut. Für 1.0 heisst das vor allem: Tokens und Farben als neuer Satz statt Umfärben der Rotwein-Skala, das App-Zeichen aus einem neuen Skript, die Seiten der Design-Stufe 2 neu auf dem Kit statt Klasse für Klasse umgestellt, die Sprache als neues Gerüst mit Katalogen je Sprache. Die Daten bleiben in jedem Fall lesbar.
+
 ## 5. Stand der Phasen
 
 | Phase | Stand |
