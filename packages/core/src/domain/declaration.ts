@@ -65,6 +65,15 @@ export interface Declaration {
   incomplete: boolean;
 }
 
+/** A recipe that declares nothing: no ingredients and no allergens typed by hand. */
+function declaresNothing(recipe: DeclaredRecipe): boolean {
+  return (
+    recipe.ingredients.length === 0 &&
+    recipe.extraAllergens.length === 0 &&
+    recipe.extraTraces.length === 0
+  );
+}
+
 /**
  * What a dish has to declare, derived from its ingredients all the way down through the
  * components made in house. Nothing is typed twice: change an article and every dish follows.
@@ -74,11 +83,7 @@ export function declarationOf(recipe: DeclaredRecipe, book: DeclarationBook): De
   const traces = new Set<AllergenId>(recipe.extraTraces);
   const diets: Diet[] = [];
   const origins = new Map<Id, OriginLine>();
-  // Nothing declared at all: no ingredients and no allergens typed by hand.
-  let incomplete =
-    recipe.ingredients.length === 0 &&
-    recipe.extraAllergens.length === 0 &&
-    recipe.extraTraces.length === 0;
+  let incomplete = declaresNothing(recipe);
 
   const visit = (current: DeclaredRecipe, seen: ReadonlySet<Id>) => {
     for (const { articleId } of current.ingredients) {
@@ -102,6 +107,9 @@ export function declarationOf(recipe: DeclaredRecipe, book: DeclarationBook): De
         } else {
           sub.extraAllergens.forEach((id) => allergens.add(id));
           sub.extraTraces.forEach((id) => traces.add(id));
+          if (declaresNothing(sub)) {
+            incomplete = true;
+          }
           visit(sub, new Set([...seen, sub.id]));
         }
         continue;
@@ -129,7 +137,7 @@ export function declarationOf(recipe: DeclaredRecipe, book: DeclarationBook): De
     allergens: contained,
     traces: sortAllergens(traces).filter((id) => !contained.includes(id)),
     diet: incomplete ? 'omnivore' : combineDiets(diets),
-    dietClaim: incomplete ? undefined : combineDiets(diets),
+    dietClaim: incomplete || diets.length === 0 ? undefined : combineDiets(diets),
     origins: [...origins.values()].sort((a, b) => a.name.localeCompare(b.name, 'de-CH')),
     incomplete,
   };

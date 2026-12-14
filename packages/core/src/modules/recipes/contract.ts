@@ -106,6 +106,8 @@ export const RecipeLineSchema = z.object({
   costRappen: RappenSchema,
   scaledCostRappen: RappenSchema,
   priceMissing: z.boolean(),
+  /** True: the allergens of this article were never checked; they are left out here. */
+  allergensUnchecked: z.literal(true).optional(),
   allergens: z.array(AllergenIdSchema),
   traces: z.array(AllergenIdSchema),
   /** A component made in house: the recipe behind it. */

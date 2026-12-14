@@ -72,6 +72,17 @@ describe('filterDishes', () => {
     expect(shown[1]?.traceHits).toEqual([]);
   });
 
+  it('never promises «ohne» for a dish whose declaration is incomplete', () => {
+    const dishes = [dish('open', { incomplete: true }), dish('salad')];
+    expect(filterDishes(dishes, { diet: 'all', without: ['milk'] }).map((e) => e.dish.id)).toEqual([
+      'salad',
+    ]);
+    expect(filterDishes(dishes, { diet: 'all', without: [] }).map((e) => e.dish.id)).toEqual([
+      'open',
+      'salad',
+    ]);
+  });
+
   it('combines the diet with the exclusions', () => {
     const dishes = [
       dish('soup', { diet: 'vegetarian' }),

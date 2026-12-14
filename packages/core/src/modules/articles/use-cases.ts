@@ -444,6 +444,7 @@ export function createArticlesUseCases(ctx: AppContext) {
       yieldBps: article.yieldBps,
       ...declared(article, book),
       ...placeOf(article, book),
+      ...(article.allergensUnchecked === true ? { allergensUnchecked: true as const } : {}),
       ...defined({
         supplierArticleNumber: article.supplierArticleNumber,
         packSize: article.packSize,
@@ -635,7 +636,7 @@ export function createArticlesUseCases(ctx: AppContext) {
       const { businessId, articleId } = input;
       const row = await requireRow(storage.articles, businessId, articleId, 'Article');
       const patch: Record<string, unknown> = { ...input };
-      for (const field of ['businessId', 'commandId', 'articleId']) {
+      for (const field of ['businessId', 'commandId', 'articleId', 'allergensChecked']) {
         Reflect.deleteProperty(patch, field);
       }
       const next = patched(row, patch);
@@ -646,8 +647,8 @@ export function createArticlesUseCases(ctx: AppContext) {
           (id) => !allergens.includes(id),
         );
       }
-      if (input.allergens !== undefined || input.traces !== undefined || input.diet !== undefined) {
-        // A person saved the allergen fields: they are checked now.
+      if (input.allergensChecked === true) {
+        // Only the explicit confirmation counts: saving a price does not check allergens.
         Reflect.deleteProperty(next, 'allergensUnchecked');
       }
 

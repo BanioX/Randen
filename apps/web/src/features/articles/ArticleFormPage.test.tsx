@@ -270,6 +270,32 @@ describe('ArticleEditPage', () => {
     expect(await screen.findByText(articlesMessages.detail.openTexts.supplier)).toBeTruthy();
   });
 
+  it('keeps allergens unchecked on a price edit and clears them only when ticked', async () => {
+    const view = await renderApp(<ArticleEditPage />, {
+      route: '/',
+      path: '/articles/:articleId/edit',
+      routes: [detailRoute, { path: '/', element: <p>Start</p> }],
+    });
+    const { user, t: context, kitchen, router } = view;
+    const oil = kitchen.articles.flour;
+    await context.storage.articles.put({ ...oil, allergensUnchecked: true });
+    await router.navigate(paths.articleEdit(oil.id));
+    await screen.findByRole('heading', { level: 1, name: t.editTitle });
+    await user.clear(await screen.findByLabelText(`${t.price} pro kg`));
+    await user.type(screen.getByLabelText(`${t.price} pro kg`), '9.90');
+    await user.click(screen.getByRole('button', { name: t.save }));
+    await screen.findByRole('heading', { level: 1, name: oil.name });
+    expect((await context.storage.articles.get(oil.id))?.allergensUnchecked).toBe(true);
+
+    await router.navigate(paths.articleEdit(oil.id));
+    await screen.findByRole('heading', { level: 1, name: t.editTitle });
+    // No allergen at all is a valid answer, once the person confirms it.
+    await user.click(await screen.findByRole('checkbox', { name: new RegExp(t.checkedLabel) }));
+    await user.click(screen.getByRole('button', { name: t.save }));
+    await screen.findByRole('heading', { level: 1, name: oil.name });
+    expect(await context.storage.articles.get(oil.id)).not.toHaveProperty('allergensUnchecked');
+  });
+
   it('leaves name, price and allergens of a component to its recipe', async () => {
     const view = await renderApp(<ArticleEditPage />, {
       route: '/',

@@ -173,6 +173,20 @@ describe('ArticleDetailPage', () => {
     expect(screen.getByText(t.openTexts.supplier)).toBeTruthy();
   });
 
+  it('says «nicht geprüft» instead of guessed allergens and diet', async () => {
+    await renderDetail(async ({ t: context, kitchen }) => {
+      await context.storage.articles.put({
+        ...kitchen.articles.cream,
+        allergensUnchecked: true,
+      });
+      return kitchen.articles.cream.id;
+    });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Vollrahm' })).toBeTruthy();
+    expect(screen.getAllByText(t.notChecked).length).toBe(2);
+    expect(screen.queryByText(t.noAllergens)).toBeNull();
+    expect(screen.getByText(t.openTexts.allergens)).toBeTruthy();
+  });
+
   it('shows a component with the recipe that makes it and what it declares', async () => {
     const { kitchen } = await renderDetail((view) => view.kitchen.articles.jus.id);
     expect(await screen.findByRole('heading', { level: 1, name: 'Rotweinjus' })).toBeTruthy();

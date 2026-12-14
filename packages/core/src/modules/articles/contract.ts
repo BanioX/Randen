@@ -88,6 +88,8 @@ export const ArticleViewSchema = z.object({
   allergens: z.array(AllergenIdSchema),
   traces: z.array(AllergenIdSchema),
   diet: DietSchema,
+  /** True while nobody has checked allergens, traces and diet against the pack. */
+  allergensUnchecked: z.literal(true).optional(),
   supplierId: IdSchema.optional(),
   supplierName: z.string().optional(),
   supplierArticleNumber: z.string().optional(),
@@ -384,6 +386,8 @@ export const articlesContract = {
       articleId: IdSchema,
       ...optional(articleFields),
       ...clearable(articleOptionalFields),
+      /** A person compared allergens, traces and diet with the pack: lifts the open point. */
+      allergensChecked: z.literal(true).optional(),
     }),
     output: z.object({ articleId: IdSchema, changed: z.array(z.string()) }),
   }),

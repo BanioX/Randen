@@ -566,8 +566,10 @@ export function createRecipesUseCases(ctx: AppContext) {
         costRappen: milliToRappen(line?.costMilli ?? 0),
         scaledCostRappen: milliToRappen(Math.round((line?.costMilli ?? 0) * factor)),
         priceMissing: line?.priceMissing ?? true,
-        allergens: article?.allergens ?? [],
-        traces: article?.traces ?? [],
+        // What nobody has checked is not shown as if it were known.
+        allergens: article?.allergensUnchecked === true ? [] : (article?.allergens ?? []),
+        traces: article?.allergensUnchecked === true ? [] : (article?.traces ?? []),
+        ...(article?.allergensUnchecked === true ? { allergensUnchecked: true as const } : {}),
         usableStock: usableOf(ingredient.articleId, book),
         ...defined({
           note: ingredient.note,

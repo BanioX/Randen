@@ -31,6 +31,7 @@ import { paths } from '../../app/paths';
 import { AllergenPicker } from '../../ui/AllergenPicker';
 import { ButtonLink } from '../../ui/Button';
 import { Card } from '../../ui/Card';
+import { Checkbox } from '../../ui/Checkbox';
 import { ChoiceChips } from '../../ui/ChoiceChips';
 import { FormActions } from '../../ui/FormActions';
 import { Notice } from '../../ui/Notice';
@@ -165,6 +166,9 @@ function ArticleForm({ article, unitLock, recipeName }: ArticleFormProps) {
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<unknown>(null);
   const [submitted, setSubmitted] = useState(false);
+  /** The person confirms that allergens, traces and diet match the pack. */
+  const [checked, setChecked] = useState(false);
+  const unchecked = article?.allergensUnchecked === true;
 
   const category = draft.categoryId === null ? null : articleCategory(draft.categoryId);
   // A new article follows the proposals of its group of goods until the person decides.
@@ -273,6 +277,7 @@ function ArticleForm({ article, unitLock, recipeName }: ArticleFormProps) {
         articleId: article.id,
         ...kitchen,
         ...(prepared ? {} : declared),
+        ...(unchecked && checked ? { allergensChecked: true as const } : {}),
         ...optional,
       });
       return article.id;
@@ -437,6 +442,14 @@ function ArticleForm({ article, unitLock, recipeName }: ArticleFormProps) {
                 }}
                 hint={proposalHint('diet')}
               />
+              {unchecked ? (
+                <Checkbox
+                  label={t.checkedLabel}
+                  description={t.checkedHint}
+                  checked={checked}
+                  onChange={setChecked}
+                />
+              ) : null}
               {showOrigin ? (
                 <CountryPicker
                   label={t.origin}

@@ -80,15 +80,28 @@ describe('allergens of imported articles', () => {
       traces: [],
       diet: 'omnivore',
     });
-    // Saving the same values as before counts as checking, too.
-    const row = await s.t.storage.articles.get(cream);
+    expect((await s.t.storage.articles.get(crevetten))?.allergensUnchecked).toBe(true);
+    // A price edit does not check allergens.
+    await s.run['articles.update']({
+      commandId: s.t.cmd(),
+      businessId: s.businessId,
+      articleId: crevetten,
+      pricePer1000: 41_000,
+    });
+    expect((await s.t.storage.articles.get(crevetten))?.allergensUnchecked).toBe(true);
+    // Only the explicit check lifts it, also with no allergens at all.
+    await s.run['articles.update']({
+      commandId: s.t.cmd(),
+      businessId: s.businessId,
+      articleId: crevetten,
+      allergensChecked: true,
+    });
     await s.run['articles.update']({
       commandId: s.t.cmd(),
       businessId: s.businessId,
       articleId: cream,
       allergens: ['milk'],
-      traces: [],
-      diet: row?.diet ?? 'vegetarian',
+      allergensChecked: true,
     });
     for (const id of articleIds) {
       expect(await s.t.storage.articles.get(id)).not.toHaveProperty('allergensUnchecked');
@@ -156,5 +169,59 @@ describe('a dish without ingredients', () => {
     const book = await bookOf(s);
     const recipe = book.recipes.get(dishId);
     expect(recipe && declarationOf(recipe, book).incomplete).toBe(false);
+  });
+});
+
+describe('components and hand-set allergens', () => {
+  it('claims no diet for extra allergens without ingredients', async () => {
+    const s = await setup();
+    const dishId = await addDish(s, { name: 'Von Hand', extraAllergens: ['eggs'] });
+    const book = await bookOf(s);
+    const recipe = book.recipes.get(dishId);
+    const declaration = recipe && declarationOf(recipe, book);
+    expect(declaration?.incomplete).toBe(false);
+    expect(declaration?.dietClaim).toBeUndefined();
+  });
+
+  it('is incomplete when a component is empty or holds an unchecked article', async () => {
+    const s = await setup();
+    const { articleIds } = await importedDish(s);
+    const [first] = articleIds as [Id, ...Id[]];
+    const now = s.t.clock.now();
+    const make = async (name: string, ingredients: { articleId: Id; quantity: number }[]) => {
+      const recipeId = await addDish(s, { name, kind: 'component', ingredients });
+      const article = ArticleSchema.parse({
+        ...s.kitchen.articles.jus,
+        id: s.t.ids.next(),
+        name: `${name}-Artikel`,
+        recipeId,
+        createdAt: now,
+        updatedAt: now,
+      });
+      await s.t.storage.articles.add(article);
+      return article.id;
+    };
+    const empty = await make('Leer', []);
+    const unchecked = await make('Mit Import', [{ articleId: first, quantity: 1000 }]);
+    for (const component of [empty, unchecked]) {
+      const dishId = await addDish(s, {
+        name: `Gericht ${component}`,
+        ingredients: [{ articleId: component, quantity: 1000 }],
+      });
+      const book = await bookOf(s);
+      const recipe = book.recipes.get(dishId);
+      expect(recipe && declarationOf(recipe, book).incomplete).toBe(true);
+    }
+  });
+});
+
+describe('ingredient rows of a recipe', () => {
+  it('leave out guessed allergens of an unchecked article', async () => {
+    const s = await setup();
+    const { dishId } = await importedDish(s);
+    const { lines } = await s.run['recipes.get']({ businessId: s.businessId, recipeId: dishId });
+    expect(
+      lines.every((line) => line.allergensUnchecked === true && line.allergens.length === 0),
+    ).toBe(true);
   });
 });

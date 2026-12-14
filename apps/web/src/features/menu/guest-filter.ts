@@ -75,6 +75,8 @@ export function filterDishes(dishes: readonly GuestDish[], filter: GuestFilter):
     .filter(
       (dish) =>
         matchesDiet(dish.diet, filter.diet) &&
+        // An open declaration may hide an allergen: never promise «ohne» for it.
+        !(filter.without.length > 0 && dish.incomplete) &&
         !dish.allergens.some((allergen) => filter.without.includes(allergen.id)),
     )
     .map((dish) => ({

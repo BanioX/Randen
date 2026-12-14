@@ -92,6 +92,7 @@ export const articlesMessages = {
     declaration: 'Allergene und Herkunft',
     contains: 'Enthält',
     noAllergens: 'keine Allergene erfasst',
+    notChecked: 'Nicht geprüft',
     traces: 'Kann Spuren enthalten',
     diet: 'Diät',
     origin: 'Herkunft',
@@ -212,6 +213,10 @@ export const articlesMessages = {
       'Name, Preis, Allergene und Diät gehören zum Rezept und werden dort geändert.',
     openRecipe: 'Zum Rezept',
     contains: 'Enthält',
+    checkedLabel: 'Allergene geprüft',
+    checkedHint:
+      'Ich habe Allergene, Spuren und Diät mit der Verpackung oder dem Lieferanten verglichen.',
+    notChecked: 'Nicht geprüft',
     containsHint: 'Was auf der Zutatenliste des Lieferanten hervorgehoben ist.',
     traces: 'Kann Spuren enthalten',
     tracesHint: 'Was der Artikel schon enthält, steht hier nicht zur Wahl.',

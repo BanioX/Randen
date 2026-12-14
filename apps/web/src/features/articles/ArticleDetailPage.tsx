@@ -384,14 +384,20 @@ function ArticleDetail({ detail, onLeaving }: ArticleDetailProps) {
               <Card padding="compact">
                 <dl className="divide-y divide-line">
                   <Fact label={t.contains}>
-                    <AllergenBadges allergens={article.allergens} empty={t.noAllergens} />
+                    {article.allergensUnchecked === true ? (
+                      <span className="text-sm text-ink-muted">{t.notChecked}</span>
+                    ) : (
+                      <AllergenBadges allergens={article.allergens} empty={t.noAllergens} />
+                    )}
                   </Fact>
                   {article.traces.length === 0 ? null : (
                     <Fact label={t.traces}>
                       <AllergenBadges allergens={[]} traces={article.traces} />
                     </Fact>
                   )}
-                  <Fact label={t.diet}>{dietLabel(article.diet)}</Fact>
+                  <Fact label={t.diet}>
+                    {article.allergensUnchecked === true ? t.notChecked : dietLabel(article.diet)}
+                  </Fact>
                   {article.declaresOrigin || article.originCountryName !== undefined ? (
                     <Fact label={t.origin}>
                       {article.originCountryName ?? (
