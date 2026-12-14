@@ -2,6 +2,7 @@ import {
   addDays,
   BudgetSchema,
   createStockLedger,
+  HygieneTaskSchema,
   MealCountSchema,
   PlanEntrySchema,
   ShoppingLineSchema,
@@ -469,6 +470,25 @@ describe('CockpitPage, an empty business', () => {
     expect(screen.queryByLabelText('Im Betrieb suchen')).toBeNull();
     // A new business is offered the setup first.
     expect(screen.getByRole('link', { name: 'Einrichten' }).getAttribute('href')).toBe('/setup');
+  });
+});
+
+describe('CockpitPage, an empty business with a cleaning plan', () => {
+  it('still shows the rows of the self-control above the first steps', async () => {
+    await renderKitchen(<CockpitPage />, 'empty', {
+      prepare: async (t) => {
+        await t.storage.hygieneTasks.add(
+          HygieneTaskSchema.parse({
+            ...base(t),
+            name: 'Arbeitsflächen desinfizieren',
+            active: true,
+            frequency: 'daily',
+          }),
+        );
+      },
+    });
+    expect(await screen.findByRole('list', { name: 'Erste Schritte' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Reinigungsplan/ })).toBeTruthy();
   });
 });
 

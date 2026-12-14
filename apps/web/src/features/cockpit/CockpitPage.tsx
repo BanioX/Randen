@@ -51,7 +51,7 @@ export function CockpitPage() {
         {result.status === 'error' ? (
           <Notice tone="danger">{`${t.failed} ${errorText(result.error)}`}</Notice>
         ) : result.data === undefined ? null : result.data.setup.empty ? (
-          <EmptyCockpit setup={result.data.setup} />
+          <EmptyCockpit data={result.data} />
         ) : (
           <Dashboard data={result.data} />
         )}
@@ -120,11 +120,16 @@ function Dashboard({ data }: { data: CockpitToday }) {
 }
 
 /** A business without articles and recipes: the demo business, then the first steps. */
-function EmptyCockpit({ setup }: { setup: CockpitToday['setup'] }) {
+function EmptyCockpit({ data }: { data: CockpitToday }) {
+  const { setup } = data;
   return (
-    <div className="space-y-8 md:grid md:grid-cols-2 md:items-start md:gap-6 md:space-y-0 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <DemoCard />
-      <FirstSteps setup={setup} />
-    </div>
+    <>
+      {/* The self-control does not wait for the first article: its rows stand on top. */}
+      <TodayList todo={data.todo} meals={data.meals.slots} hideWhenEmpty />
+      <div className="space-y-8 md:grid md:grid-cols-2 md:items-start md:gap-6 md:space-y-0 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <DemoCard />
+        <FirstSteps setup={setup} />
+      </div>
+    </>
   );
 }

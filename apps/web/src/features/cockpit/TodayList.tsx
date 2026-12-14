@@ -15,12 +15,18 @@ const t = cockpitMessages.today;
 export function TodayList({
   todo,
   meals,
+  hideWhenEmpty = false,
 }: {
   todo: readonly CockpitTodo[];
   meals: readonly CockpitMealSlot[];
+  /** Shows nothing at all, not the calm line, when no row is due (the empty business). */
+  hideWhenEmpty?: boolean;
 }) {
   const money = useMoney();
   const rows = dayRows(todo, meals, useModules());
+  if (hideWhenEmpty && rows.length === 0) {
+    return null;
+  }
   return (
     <Section title={t.title} titleStyle="group">
       {rows.length === 0 ? (
