@@ -129,7 +129,8 @@ describe('shopping.record temperature (F-22)', () => {
 
   it('takes the Richtwert for frozen goods when the frozen area has no limits', async () => {
     const s = await setup({ ordering: false });
-    const { maxDeciC: _gone, ...bare } = s.kitchen.areas.frozen;
+    const bare = { ...s.kitchen.areas.frozen };
+    Reflect.deleteProperty(bare, 'maxDeciC');
     await s.t.storage.areas.put(bare);
     expect((await recordAt(s, -100, bare.id)).delivery?.checkOk).toBe(false);
     expect((await recordAt(s, -170, bare.id)).delivery?.checkOk).toBe(true);
