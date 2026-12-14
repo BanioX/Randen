@@ -194,6 +194,8 @@ export interface RankDish {
   recipeId: Id;
   recipeName: string;
   marginStatus: MarginStatus;
+  /** The course of the dish; without it the dish counts as a main course (lunch or dinner). */
+  course?: Course;
   /** Contribution margin of one portion; undefined without a price. */
   marginRappen: number | undefined;
   /** Portions sold in the last 28 days. */
@@ -356,7 +358,13 @@ export function planAutoFill(input: FillInput): FillResult {
           filled += 1;
           continue;
         }
-        const dish = input.ranking.find((candidate) => !used.has(candidate.recipeId));
+        // A dish of the wrong course never fills the meal: the meal stays empty rather than
+        // getting a main course for breakfast.
+        const dish = input.ranking.find(
+          (candidate) =>
+            !used.has(candidate.recipeId) &&
+            slotFits(proposedSlotFor(candidate.course ?? 'main'), slot),
+        );
         if (dish === undefined) {
           break;
         }

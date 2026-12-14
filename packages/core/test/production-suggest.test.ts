@@ -544,6 +544,40 @@ describe('planAutoFill', () => {
     expect(result.skipped).toBe(0);
   });
 
+  it('leaves a meal empty rather than filling it with a dish of the wrong course', () => {
+    const main = {
+      recipeId: nextId(),
+      recipeName: 'Entrecôte',
+      course: 'main' as const,
+      marginStatus: 'good' as const,
+      marginRappen: 2000,
+      soldLast28: 56,
+    };
+    const muesli = {
+      recipeId: nextId(),
+      recipeName: 'Birchermüesli',
+      course: 'breakfast' as const,
+      marginStatus: 'good' as const,
+      marginRappen: 300,
+      soldLast28: 28,
+    };
+    const result = planAutoFill({
+      days: [localDate('2026-11-14')],
+      slots: ['breakfast', 'lunch', 'afternoon_snack'],
+      occupied: new Set(),
+      usedRecipes: new Set(),
+      dishesPerSlot: 1,
+      suggestions: [],
+      ranking: [main, muesli],
+      stock: NO_STOCK,
+    });
+    expect(result.picks.map((pick) => `${pick.slot} ${pick.recipeName}`)).toEqual([
+      'breakfast Birchermüesli',
+      'lunch Entrecôte',
+    ]);
+    expect(result.skipped).toBe(1);
+  });
+
   it('skips a meal when no dish is left', () => {
     const result = planAutoFill({
       days: [localDate('2026-11-14')],

@@ -657,6 +657,7 @@ export function createPlanUseCases(ctx: AppContext) {
             return {
               recipeId: recipe.id,
               recipeName: recipe.name,
+              course: recipe.course,
               marginStatus: figures?.status ?? 'unknown',
               marginRappen: figures?.marginRappen,
               soldLast28: sold.get(recipe.id) ?? 0,
