@@ -25,6 +25,17 @@ describe('bundle budget', () => {
     expect(() => initialScripts('<html></html>')).toThrow(/is the app built/);
   });
 
+  it('reads the attributes in any order', () => {
+    const html = `<script src="/assets/index-A.js" type="module"></script>
+<link href="/assets/react-B.js" crossorigin rel="modulepreload">`;
+    expect(initialScripts(html)).toEqual(['/assets/index-A.js', '/assets/react-B.js']);
+  });
+
+  it('says to build first when dist is missing', () => {
+    const empty = mkdtempSync(join(tmpdir(), 'randen-dist-'));
+    expect(() => measure(pathToFileURL(`${empty}/`))).toThrow(/run pnpm build/);
+  });
+
   it('gzips every file of the first screen', () => {
     const dist = mkdtempSync(join(tmpdir(), 'randen-dist-'));
     mkdirSync(join(dist, 'assets'));

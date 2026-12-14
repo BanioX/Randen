@@ -6,7 +6,7 @@
 //
 //   node scripts/bundle-budget.ts           check; exit code 1 when over budget
 //   node scripts/bundle-budget.ts --update  write the current size as the new baseline
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
 export interface Measured {
@@ -25,21 +25,33 @@ export interface Budget {
 
 const here = new URL('./', import.meta.url);
 
+/** The value of one attribute of a tag, wherever it stands in the tag. */
+function attribute(tag: string, name: string): string | undefined {
+  return new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
+}
+
 /** The scripts the first screen loads: the entry first, then the preloaded chunks. */
 export function initialScripts(html: string): string[] {
-  const entry = /<script[^>]*type="module"[^>]*\ssrc="([^"]+)"/.exec(html)?.[1];
+  const entry = [...html.matchAll(/<script\b[^>]*>/g)]
+    .map(([tag]) => tag)
+    .find((tag) => attribute(tag, 'type') === 'module' && attribute(tag, 'src') !== undefined);
   if (entry === undefined) {
     throw new Error('dist/index.html has no module script: is the app built?');
   }
-  const preloads = [...html.matchAll(/<link[^>]*rel="modulepreload"[^>]*\shref="([^"]+)"/g)].map(
-    (match) => match[1] ?? '',
-  );
-  return [entry, ...preloads];
+  const preloads = [...html.matchAll(/<link\b[^>]*>/g)]
+    .map(([tag]) => tag)
+    .filter((tag) => attribute(tag, 'rel') === 'modulepreload')
+    .map((tag) => attribute(tag, 'href') ?? '');
+  return [attribute(entry, 'src') ?? '', ...preloads];
 }
 
 /** Gzip size of every script of the first screen in `dist`. */
 export function measure(dist: URL = new URL('../dist/', import.meta.url)): Measured {
-  const html = readFileSync(new URL('index.html', dist), 'utf8');
+  const index = new URL('index.html', dist);
+  if (!existsSync(index)) {
+    throw new Error('dist/index.html is missing: run pnpm build first');
+  }
+  const html = readFileSync(index, 'utf8');
   const files = initialScripts(html).map((src) => {
     const file = src.replace(/^\//, '');
     return { file, bytes: gzipSync(readFileSync(new URL(file, dist)), { level: 9 }).length };
