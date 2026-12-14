@@ -370,11 +370,13 @@ export function createStockLedger(ctx: AppContext) {
     }
     // The part leaves the lot as it came in: the initial quantities of the lots stay what was
     // received, so a split does not look like a consumption, and a run's output still adds up.
+    // A count may have raised a lot above what came in; the rest then starts at what it holds.
+    const rest = roundQuantity(lot.quantity - part);
     await storage.lots.put(
       StockLotSchema.parse({
         ...lot,
-        quantity: roundQuantity(lot.quantity - part),
-        initialQuantity: roundQuantity(lot.initialQuantity - part),
+        quantity: rest,
+        initialQuantity: Math.max(rest, roundQuantity(lot.initialQuantity - part)),
         updatedAt: now,
       }),
     );
