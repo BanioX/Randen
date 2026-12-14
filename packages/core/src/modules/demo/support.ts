@@ -1,3 +1,5 @@
+import type { AppContext } from '../../application';
+import { staffIndex } from '../haccp/rules';
 import { addDays, HOME_TIME_ZONE } from '../../dates';
 import { uuidV7, type Id } from '../../ids';
 import {
@@ -106,4 +108,13 @@ export function counterIds(scope?: Id): () => Id {
     bytes[9] = counter & 0xff;
     return uuidV7(1_700_000_000_000, bytes);
   };
+}
+
+/**
+ * Who signed, as the real commands write it (TD-55): the initials and name of the person at that
+ * moment, looked up once for the whole demo. Returns `undefined` for someone not on the team.
+ */
+export async function demoSigner(ctx: AppContext, businessId: Id) {
+  const index = staffIndex(await ctx.storage.staff.ofBusiness(businessId));
+  return (id: Id) => index.signatureOf(id);
 }

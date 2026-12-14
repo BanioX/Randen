@@ -1115,8 +1115,9 @@ export function createPurchasingUseCases(ctx: AppContext) {
           ...(input.photo === undefined ? {} : { photo: input.photo }),
           ...(input.note === undefined ? {} : { note: input.note }),
           receivedBy: actor,
-          receivedByInitials: signature.initials,
-          receivedByName: signature.name,
+          ...(signature === undefined
+            ? {}
+            : { receivedByInitials: signature.initials, receivedByName: signature.name }),
         }),
       );
       if (input.tempDeciC !== undefined) {
@@ -1133,8 +1134,9 @@ export function createPurchasingUseCases(ctx: AppContext) {
             on: input.receivedOn,
             measuredAt: clock.now(),
             measuredBy: actor,
-            measuredByInitials: signature.initials,
-            measuredByName: signature.name,
+            ...(signature === undefined
+              ? {}
+              : { measuredByInitials: signature.initials, measuredByName: signature.name }),
           }),
         );
       }

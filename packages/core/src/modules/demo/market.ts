@@ -12,7 +12,7 @@ import {
 } from '../../model/stock';
 import { articleOf, must } from './plan';
 import { MARKET_PURCHASES, SHOPPING_LINES, type AreaKey } from './catalogue';
-import { dayAt } from './support';
+import { dayAt, demoSigner } from './support';
 
 /**
  * Purchases at Markt Nord (ADR-0015): the kitchen fetches its goods itself, pays at the till and
@@ -42,6 +42,7 @@ export async function writeMarket(
   const { storage } = ctx;
   const { stamps } = createCommandKit(ctx);
   const ledger = createStockLedger({ ...ctx, actor: ids.purchasing });
+  const signature = (await demoSigner(ctx, businessId))(ids.purchasing);
   const articleId = (key: string) => must(ids.articles.get(key), `article ${key}`);
 
   for (const purchase of MARKET_PURCHASES) {
@@ -110,6 +111,9 @@ export async function writeMarket(
         documentTotalRappen,
         otherAmounts,
         receivedBy: ids.purchasing,
+        ...(signature === undefined
+          ? {}
+          : { receivedByInitials: signature.initials, receivedByName: signature.name }),
       }),
     );
   }

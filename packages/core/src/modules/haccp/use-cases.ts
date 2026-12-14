@@ -335,9 +335,14 @@ export function createHaccpUseCases(ctx: AppContext) {
       }));
 
     // Whoever signed in the period, as they signed then: stored initials and name, not today's.
-    const signed = new Map<string, string>();
+    // Keyed by the pair: the same initials may stand for two people over time.
+    const signed = new Map<string, { initials: string; name: string }>();
     const sign = (id: Id, initials: string | undefined, name: string | undefined) => {
-      signed.set(book.staff.initialsFor(id, initials), book.staff.nameFor(id, name));
+      const entry = {
+        initials: book.staff.initialsFor(id, initials),
+        name: book.staff.nameFor(id, name),
+      };
+      signed.set(JSON.stringify([entry.initials, entry.name]), entry);
     };
     for (const log of logs) {
       sign(log.measuredBy, log.measuredByInitials, log.measuredByName);
@@ -371,9 +376,10 @@ export function createHaccpUseCases(ctx: AppContext) {
       tasks: taskRows,
       receipts,
       missingDays: missing,
-      people: [...signed]
-        .map(([initials, name]) => ({ initials, name }))
-        .sort((a, b) => a.initials.localeCompare(b.initials, 'de-CH')),
+      people: [...signed.values()].sort(
+        (a, b) =>
+          a.initials.localeCompare(b.initials, 'de-CH') || a.name.localeCompare(b.name, 'de-CH'),
+      ),
     };
   };
 
@@ -525,8 +531,9 @@ export function createHaccpUseCases(ctx: AppContext) {
         on: clock.today(),
         measuredAt: clock.now(),
         measuredBy: actor,
-        measuredByInitials: signature.initials,
-        measuredByName: signature.name,
+        ...(signature === undefined
+          ? {}
+          : { measuredByInitials: signature.initials, measuredByName: signature.name }),
       });
       await storage.temperatureLogs.add(log);
       await emit(businessId, 'temperature.recorded', {
@@ -646,6 +653,7 @@ export function createHaccpUseCases(ctx: AppContext) {
           created: false,
         };
       }
+      const signature = book.staff.signatureOf(actor);
       const row = HygieneCheckSchema.parse({
         id: ids.next(),
         businessId,
@@ -654,8 +662,9 @@ export function createHaccpUseCases(ctx: AppContext) {
         on: day,
         doneAt: clock.now(),
         doneBy: actor,
-        doneByInitials: book.staff.signatureOf(actor).initials,
-        doneByName: book.staff.signatureOf(actor).name,
+        ...(signature === undefined
+          ? {}
+          : { doneByInitials: signature.initials, doneByName: signature.name }),
         ...defined({ note: input.note }),
       });
       await storage.hygieneChecks.add(row);
@@ -665,7 +674,7 @@ export function createHaccpUseCases(ctx: AppContext) {
         taskId,
         on: day,
         doneAt: row.doneAt,
-        doneByName: book.staff.signatureOf(actor).name,
+        doneByName: book.staff.nameFor(actor, signature?.name),
         created: true,
       };
     });

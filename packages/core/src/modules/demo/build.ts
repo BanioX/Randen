@@ -62,7 +62,15 @@ import {
   writeTakeaway,
   writeWaste,
 } from './service';
-import { createRandom, dayAt, roundToStep, roundUpTo, weekdayOf, zurichInstant } from './support';
+import {
+  createRandom,
+  dayAt,
+  demoSigner,
+  roundToStep,
+  roundUpTo,
+  weekdayOf,
+  zurichInstant,
+} from './support';
 
 /** The demo's VAT: every dish is served on the premises. */
 const VAT_BPS = DEMO_VAT_BPS;
@@ -517,6 +525,13 @@ async function writeHistoryRows(
 ) {
   const { storage } = ctx;
   const { stamps } = createCommandKit(ctx);
+  const signer = await demoSigner(ctx, businessId);
+  const receiver = (id: Id) => {
+    const signature = signer(id);
+    return signature === undefined
+      ? {}
+      : { receivedByInitials: signature.initials, receivedByName: signature.name };
+  };
   const date = (day: number) => dayAt(plan.today, day);
   const articleId = (key: string) => must(ids.articles.get(key), `article ${key}`);
   await addAll(
@@ -543,6 +558,7 @@ async function writeHistoryRows(
         ...(delivery.tempDeciC === undefined ? {} : { tempDeciC: delivery.tempDeciC }),
         checkOk: true,
         receivedBy: ids.staff[delivery.by],
+        ...receiver(ids.staff[delivery.by]),
       }),
     ),
   );
@@ -670,6 +686,13 @@ async function writeTemperatures(
   const { storage, clock } = ctx;
   const { stamps } = createCommandKit(ctx);
   const now = clock.now();
+  const signer = await demoSigner(ctx, businessId);
+  const measurer = (id: Id) => {
+    const signature = signer(id);
+    return signature === undefined
+      ? {}
+      : { measuredByInitials: signature.initials, measuredByName: signature.name };
+  };
   const rows: ReturnType<typeof TemperatureLogSchema.parse>[] = [];
   const log = (fields: Record<string, unknown>) => {
     rows.push(
@@ -709,6 +732,7 @@ async function writeTemperatures(
           on,
           measuredAt,
           measuredBy: staff[evening ? 'luca' : 'noah'],
+          ...measurer(staff[evening ? 'luca' : 'noah']),
         });
         if (incident !== undefined) {
           log({
@@ -720,6 +744,7 @@ async function writeTemperatures(
             on,
             measuredAt: zurichInstant(on, evening ? 18 : 8, evening ? 15 : 45),
             measuredBy: staff.mara,
+            ...measurer(staff.mara),
           });
         }
       }
@@ -734,6 +759,7 @@ async function writeTemperatures(
         on,
         measuredAt: zurichInstant(on, 11, 50),
         measuredBy: staff.luca,
+        ...measurer(staff.luca),
       });
     }
   }
@@ -751,6 +777,13 @@ async function writeHygiene(
   const { storage } = ctx;
   const { stamps } = createCommandKit(ctx);
   const cleaners: readonly StaffKey[] = ['luca', 'mara', 'noah'];
+  const signer = await demoSigner(ctx, businessId);
+  const signerOf = (id: Id) => {
+    const signature = signer(id);
+    return signature === undefined
+      ? {}
+      : { doneByInitials: signature.initials, doneByName: signature.name };
+  };
   const checks: ReturnType<typeof HygieneCheckSchema.parse>[] = [];
   for (const [taskIndex, task] of HYGIENE_TASKS.entries()) {
     const row = HygieneTaskSchema.parse({
@@ -775,6 +808,7 @@ async function writeHygiene(
       if (!due || task.missed.includes(day)) {
         continue;
       }
+      const cleaner = staff[cleaners[(day + HISTORY_DAYS + taskIndex) % cleaners.length] ?? 'luca'];
       checks.push(
         HygieneCheckSchema.parse({
           id: ctx.ids.next(),
@@ -783,7 +817,8 @@ async function writeHygiene(
           taskId: row.id,
           on,
           doneAt: zurichInstant(on, task.frequency === 'daily' ? 22 : 15, 10 + taskIndex * 5),
-          doneBy: staff[cleaners[(day + HISTORY_DAYS + taskIndex) % cleaners.length] ?? 'luca'],
+          doneBy: cleaner,
+          ...signerOf(cleaner),
         }),
       );
     }

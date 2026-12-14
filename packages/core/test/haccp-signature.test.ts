@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { StaffMemberSchema } from '../src';
+import { createUseCases } from '../src/application';
 import { createTestContext, seedKitchen } from '../src/testing';
 
 /** TD-55: an entry keeps the initials and name of who signed it, whatever the person is called later. */
@@ -115,5 +117,95 @@ describe('signatures of the self-control (TD-55)', () => {
     await renameActor(s, 'Berta Neu');
     const report = await s.run['haccp.report'](period(s));
     expect(report.tasks[0]?.cells[0]?.initials).toBe('BN');
+  });
+
+  it('lists both people when the same initials stand for different names', async () => {
+    const s = await setup();
+    await renameActor(s, 'Anna Meier');
+    await recordAll(s);
+    // Anna is renamed; a newcomer takes the free initials «AM».
+    await renameActor(s, 'Bea Keller');
+    const now = s.t.clock.now();
+    const newcomer = s.t.ids.next();
+    await s.t.storage.staff.add(
+      StaffMemberSchema.parse({
+        id: newcomer,
+        businessId: s.businessId,
+        createdAt: now,
+        updatedAt: now,
+        name: 'Arno Moser',
+        role: 'cook',
+        active: true,
+      }),
+    );
+    const other = createUseCases({ ...s.t.ctx, actor: newcomer });
+    await other['temperatures.record']({
+      commandId: s.t.cmd(),
+      businessId: s.businessId,
+      kind: 'storage',
+      areaId: s.kitchen.areas.cold.id,
+      deciC: 20,
+    });
+    const report = await s.run['haccp.report'](period(s));
+    expect(report.people).toEqual([
+      { initials: 'AM', name: 'Anna Meier' },
+      { initials: 'AM', name: 'Arno Moser' },
+    ]);
+  });
+
+  it('still knows a removed person: their entries and initials stay', async () => {
+    const s = await setup();
+    await recordAll(s);
+    const row = await s.t.storage.staff.get(s.t.actor);
+    if (row === undefined) {
+      throw new Error('actor missing');
+    }
+    await s.t.storage.staff.put({ ...row, deletedAt: s.t.clock.now() });
+    // Removed rows are still returned by the storage, which the index relies on.
+    expect(await s.t.storage.staff.ofBusiness(s.businessId)).toContainEqual(
+      expect.objectContaining({ id: s.t.actor, deletedAt: s.t.clock.now() }),
+    );
+    for (const check of await s.t.storage.hygieneChecks.ofBusiness(s.businessId)) {
+      const old = { ...check };
+      delete old.doneByInitials;
+      delete old.doneByName;
+      await s.t.storage.hygieneChecks.put(old);
+    }
+    const report = await s.run['haccp.report'](period(s));
+    expect(report.tasks[0]?.cells[0]?.initials).toBe('TE');
+    expect(report.people).toEqual([{ initials: 'TE', name: 'Testperson' }]);
+  });
+
+  it('stores no signature for an actor who is not on the team', async () => {
+    const s = await setup();
+    const stranger = s.t.ids.next();
+    const other = createUseCases({ ...s.t.ctx, actor: stranger });
+    await other['temperatures.record']({
+      commandId: s.t.cmd(),
+      businessId: s.businessId,
+      kind: 'storage',
+      areaId: s.kitchen.areas.cold.id,
+      deciC: 30,
+    });
+    const task = await other['hygiene.saveTask']({
+      commandId: s.t.cmd(),
+      businessId: s.businessId,
+      name: 'Abfall leeren',
+      frequency: 'daily',
+      active: true,
+    });
+    await other['hygiene.check']({
+      commandId: s.t.cmd(),
+      businessId: s.businessId,
+      taskId: task.taskId,
+    });
+    const [log] = await s.t.storage.temperatureLogs.ofBusiness(s.businessId);
+    const [check] = await s.t.storage.hygieneChecks.ofBusiness(s.businessId);
+    for (const key of ['measuredByInitials', 'measuredByName']) {
+      expect(log).not.toHaveProperty(key);
+    }
+    for (const key of ['doneByInitials', 'doneByName']) {
+      expect(check).not.toHaveProperty(key);
+    }
   });
 });

@@ -559,8 +559,9 @@ export function createStockUseCases(ctx: AppContext) {
           checkOk: input.checkOk,
           ...(input.note === undefined ? {} : { note: input.note }),
           receivedBy: actor,
-          receivedByInitials: signature.initials,
-          receivedByName: signature.name,
+          ...(signature === undefined
+            ? {}
+            : { receivedByInitials: signature.initials, receivedByName: signature.name }),
         }),
       );
       if (order !== undefined && order.status !== 'received') {
@@ -591,8 +592,9 @@ export function createStockUseCases(ctx: AppContext) {
             on: input.receivedOn,
             measuredAt: clock.now(),
             measuredBy: actor,
-            measuredByInitials: signature.initials,
-            measuredByName: signature.name,
+            ...(signature === undefined
+              ? {}
+              : { measuredByInitials: signature.initials, measuredByName: signature.name }),
           }),
         );
       }

@@ -118,10 +118,12 @@ export function staffIndex(rows: readonly StaffMember[]) {
     initialsOf: (id: Id): string => initials.get(id) ?? '–',
     nameOf: (id: Id): string => names.get(id) ?? 'Unbekannt',
     /** What an entry stores when someone signs it, so a later rename leaves it alone (TD-55). */
-    signatureOf: (id: Id): { initials: string; name: string } => ({
-      initials: initials.get(id) ?? '–',
-      name: names.get(id) ?? 'Unbekannt',
-    }),
+    signatureOf: (id: Id): { initials: string; name: string } | undefined => {
+      const own = initials.get(id);
+      const name = names.get(id);
+      // A person who is not in the staff list leaves no signature: the entry keeps the fallback.
+      return own === undefined || name === undefined ? undefined : { initials: own, name };
+    },
     /** The initials on an entry: the stored ones, the person's current ones only for old rows. */
     initialsFor: (id: Id, stored: string | undefined): string => stored ?? initials.get(id) ?? '–',
     /** The name on an entry: the stored one, the person's current one only for old rows. */
