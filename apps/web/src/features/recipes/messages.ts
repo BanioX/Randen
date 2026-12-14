@@ -61,7 +61,7 @@ export const recipesMessages = {
     costPerPortion: 'Wareneinsatz pro Portion',
     costOfBatch: (gives: string) => `Ein Ansatz (${gives}) kostet`,
     costPer: (unit: string) => `Kosten pro ${unit}`,
-    unitNames: { g: 'Kilo', ml: 'Liter', pcs: '1000 Stück' },
+    unitNames: { g: 'Kilo', ml: 'Liter', pcs: 'Stück' },
     costIncomplete: 'Mindestens, ein Preis fehlt',
     /** Instead of a margin that would be too good: names the articles without a price. */
     marginOpen: (names: string) => `Ohne Preis für ${names}`,

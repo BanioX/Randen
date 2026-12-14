@@ -22,7 +22,7 @@ export function asError(error: unknown): Error {
   return error instanceof Error ? error : new Error('Query failed', { cause: error });
 }
 
-/** «Kilo», «Liter», «1000 Stück»: what the cost of a component is quoted per. */
+/** «Kilo», «Liter», «Stück»: what the cost of a component is quoted per. */
 export function unitName(unit: Unit): string {
   return t.detail.unitNames[unit];
 }

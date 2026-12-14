@@ -148,6 +148,18 @@ describe('RecipeDetailPage', () => {
     ).toBeTruthy();
   });
 
+  it('quotes a component in pieces per piece, heading and number alike (F-15)', async () => {
+    const { t: context, kitchen } = await renderDetail((view) => view.kitchen.recipes.jus.id);
+    expect(await screen.findByText(t.costPer('Liter'))).toBeTruthy();
+    await context.storage.articles.put(
+      ArticleSchema.parse({ ...kitchen.articles.jus, unit: 'pcs' }),
+    );
+    // The number is the price of one piece («/ Stk»), so the heading must say «pro Stück».
+    expect(await screen.findByText(t.costPer('Stück'))).toBeTruthy();
+    expect(screen.queryByText(t.costPer('1000 Stück'))).toBeNull();
+    expect(screen.getByText(/^CHF 0\.\d+ \/ Stk\.$/)).toBeTruthy();
+  });
+
   it('deletes a dish after asking, and goes back to the book', async () => {
     const {
       user,
