@@ -407,6 +407,17 @@ describe('Daten und Sicherung (ADR-0006)', () => {
     expect(screen.getByText('Testküche')).toBeTruthy();
   });
 
+  it('shows the delete button as the outlined danger button, filled only in the dialog', async () => {
+    const { user } = await renderData();
+    const open = await screen.findByRole('button', { name: 'Alles löschen …' });
+    expect(open.className).toContain('text-danger');
+    expect(open.className).toContain('border-danger');
+    await user.click(open);
+    expect(screen.getByRole('button', { name: 'Alles löschen' }).className).toContain(
+      'bg-danger text-white',
+    );
+  });
+
   it('deletes everything only after the name of the business is typed', async () => {
     const { user, t } = await renderData();
     await user.click(await screen.findByRole('button', { name: 'Alles löschen …' }));

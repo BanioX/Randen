@@ -51,7 +51,7 @@ export function DeleteSection() {
           <p className="text-ink-muted">{t.deleteIntro}</p>
           <div>
             <Button
-              variant="secondary"
+              variant="danger"
               onClick={() => {
                 setOpen(true);
               }}
