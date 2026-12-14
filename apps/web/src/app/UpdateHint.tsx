@@ -14,7 +14,7 @@ interface UpdateHintProps {
 /**
  * One calm line that never covers the tab bar: a new version is ready, with «Neu laden». It
  * stays until the person decides; «Später» hides it for this visit. Nothing reloads by itself,
- * so a half-filled form is never lost to an update (ADR-0040).
+ * so a half-filled form is never lost to an update (ADR-0041).
  */
 export function UpdateHint({ ready, onReload, onDismiss }: UpdateHintProps) {
   return (

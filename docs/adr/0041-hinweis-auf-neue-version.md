@@ -1,4 +1,4 @@
-# ADR-0040: Hinweis auf eine neue Version statt stillem Austausch
+# ADR-0041: Hinweis auf eine neue Version statt stillem Austausch
 
 - **Status:** angenommen
 - **Datum:** 2026-12-14

@@ -43,7 +43,7 @@ export default defineConfig({
     },
     staticHeaders(new URL('public/_headers', import.meta.url)),
     VitePWA({
-      // A calm hint instead of a silent swap under the hands of the person (ADR-0040).
+      // A calm hint instead of a silent swap under the hands of the person (ADR-0041).
       registerType: 'prompt',
       injectRegister: 'auto',
       workbox: {
