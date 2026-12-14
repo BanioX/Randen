@@ -1,6 +1,6 @@
 import { localDate, rappen, type Id } from '@randen/core';
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, type AppView } from '../../app/test-helpers';
 import { writeDetailed } from '../../app/view';
 import { MarginsPage } from './MarginsPage';
@@ -72,5 +72,35 @@ describe('MarginsPage', () => {
     } finally {
       window.localStorage.clear();
     }
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('lists each dish with its figures and keeps «Ohne Preis für …» readable', async () => {
+      vi.stubGlobal('matchMedia', () => ({
+        matches: false,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }));
+      const view = await renderApp(<MarginsPage />, { route: '/numbers/margins' });
+      await screen.findByText(t.margins.empty.title);
+      await view.t.storage.articles.put({
+        ...view.kitchen.articles.salmon,
+        pricePer1000: rappen(0),
+        updatedAt: view.t.clock.now(),
+      });
+      await sell(view, view.kitchen.recipes.salmonDish.id, 4, 3400);
+      const region = await screen.findByRole('region', { name: t.margins.table });
+      expect(screen.queryByRole('table')).toBeNull();
+      const item = within(region).getByText('Lachs mit Rahmsauce').closest('li') as HTMLElement;
+      expect(within(item).getByText('Ohne Preis für Lachsfilet')).toBeTruthy();
+      expect(within(item).getByText(t.margins.revenue)).toBeTruthy();
+      expect(within(item).getByText('CHF 125.81')).toBeTruthy();
+      expect(within(item).getByText(t.margins.margin).nextElementSibling?.textContent).toBe('–');
+      expect(within(region).getByText(t.margins.totals)).toBeTruthy();
+    });
   });
 });

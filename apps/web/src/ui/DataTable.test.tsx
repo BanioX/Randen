@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DataTable, type DataTableColumn } from './DataTable';
 
 interface Dish {
@@ -148,5 +148,36 @@ describe('DataTable', () => {
   it('has a standard sentence for an empty table', () => {
     renderTable({ rows: [] });
     expect(screen.getByRole('cell', { name: 'Noch keine Einträge.' })).toBeTruthy();
+  });
+
+  describe('as a list below its width', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('shows each row as a name with label and value pairs, and the totals last', () => {
+      vi.stubGlobal('matchMedia', () => ({
+        matches: false,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }));
+      renderTable({ listBelow: 'md', footer: { name: 'Total', price: 'CHF 52.00' } });
+      expect(screen.queryByRole('table')).toBeNull();
+      const region = screen.getByRole('region', { name: 'Gerichte dieser Woche' });
+      const items = within(region).getAllByRole('listitem');
+      expect(items).toHaveLength(2);
+      const [first] = items;
+      if (first === undefined) throw new Error('no row');
+      // `hideBelow` does not apply in the list: the hidden column is there as a pair.
+      expect(within(first).getByText('Verkauft').nextSibling?.textContent).toBe('28');
+      expect(within(first).getByText('CHF 24.00')).toBeTruthy();
+      expect(within(region).getByText('Total')).toBeTruthy();
+      expect(within(region).getByText('CHF 52.00')).toBeTruthy();
+    });
+
+    it('stays a table where there is no matchMedia', () => {
+      renderTable({ listBelow: 'md' });
+      expect(screen.getByRole('table')).toBeTruthy();
+    });
   });
 });

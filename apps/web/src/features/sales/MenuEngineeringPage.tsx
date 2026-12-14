@@ -142,6 +142,7 @@ function EngineeringView({ data }: { data: MenuEngineering }) {
         <DataTable
           caption={t.engineering.table}
           hideCaption
+          listBelow="md"
           columns={columns}
           rows={data.items}
           getRowKey={(row) => row.recipeId}

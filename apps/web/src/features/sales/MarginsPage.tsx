@@ -156,6 +156,7 @@ function MarginsView({
         <DataTable
           caption={t.margins.table}
           hideCaption
+          listBelow="md"
           columns={columns(money)}
           rows={margins.dishes}
           getRowKey={(row) => row.recipeId}

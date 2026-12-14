@@ -1,5 +1,6 @@
 import { useId, type MouseEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { useMinWidth } from '../app/use-min-width';
 import { displayMessages } from './messages.display';
 
 export interface DataTableColumn<TRow> {
@@ -30,6 +31,12 @@ interface DataTableProps<TRow> {
   empty?: ReactNode | undefined;
   /** A CSS height, e.g. `24rem`: beyond it the rows scroll under the sticky header. */
   maxHeight?: string | undefined;
+  /**
+   * Below this width the table becomes a list: each row shows its first column as the title and
+   * the other columns as label and value pairs (`hideBelow` is ignored there). Use it where the
+   * figures do not fit next to each other on a phone.
+   */
+  listBelow?: 'md' | 'lg' | undefined;
 }
 
 const hidden = { md: 'hidden md:table-cell', lg: 'hidden lg:table-cell' } as const;
@@ -56,9 +63,25 @@ export function DataTable<TRow>({
   footer,
   empty,
   maxHeight,
+  listBelow,
 }: DataTableProps<TRow>) {
   const captionId = useId();
   const navigate = useNavigate();
+  const wide = useMinWidth(listBelow ?? 'md');
+  if (listBelow !== undefined && !wide) {
+    return (
+      <FigureList
+        columns={columns}
+        rows={rows}
+        getRowKey={getRowKey}
+        caption={caption}
+        hideCaption={hideCaption}
+        rowLink={rowLink}
+        footer={footer}
+        empty={empty}
+      />
+    );
+  }
 
   /** A click anywhere in the row follows its link; the link itself serves keyboard and readers. */
   function onRowClick(event: MouseEvent<HTMLTableRowElement>, href: string) {
@@ -198,5 +221,87 @@ export function DataTable<TRow>({
         )}
       </table>
     </div>
+  );
+}
+
+type FigureListProps<TRow> = Pick<
+  DataTableProps<TRow>,
+  'columns' | 'rows' | 'getRowKey' | 'caption' | 'hideCaption' | 'rowLink' | 'footer' | 'empty'
+>;
+
+/** The list form of a table: a name on top, the figures below as pairs of label and value. */
+function FigureList<TRow>({
+  columns,
+  rows,
+  getRowKey,
+  caption,
+  hideCaption,
+  rowLink,
+  footer,
+  empty,
+}: FigureListProps<TRow>) {
+  const [first, ...rest] = columns;
+  if (first === undefined) return null;
+  const pairs = (cells: (column: DataTableColumn<TRow>) => ReactNode) => (
+    <dl className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 text-[0.9375rem]">
+      {rest.map((column) => {
+        const value = cells(column);
+        // A totals row has no entry for every column: leave those pairs out.
+        if (value === undefined || value === null) return null;
+        // Figures sit label left, value right; running text gets the full width under its label.
+        return column.align === 'right' ? (
+          <div key={column.key} className="col-span-2 grid grid-cols-subgrid items-baseline">
+            <dt className="text-ink-muted">{column.header}</dt>
+            <dd className="text-right tabular-nums">{value}</dd>
+          </div>
+        ) : (
+          <div key={column.key} className="col-span-2">
+            <dt className="text-ink-muted">{column.header}</dt>
+            <dd>{value}</dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+  return (
+    <section aria-label={caption} className="min-w-0 rounded-2xl bg-surface shadow-card">
+      {hideCaption === true ? null : (
+        <h2 className="px-4 pt-4 pb-1 text-xl font-semibold">{caption}</h2>
+      )}
+      {rows.length === 0 ? (
+        <p className="px-4 py-8 text-center text-ink-muted">
+          {empty ?? displayMessages.table.empty}
+        </p>
+      ) : (
+        <ul>
+          {rows.map((row) => {
+            const href = rowLink?.(row);
+            return (
+              <li key={getRowKey(row)} className="border-t border-line px-4 py-3 first:border-t-0">
+                <p className="font-semibold wrap-anywhere hyphens-calm">
+                  {href === undefined ? (
+                    first.render(row)
+                  ) : (
+                    <Link
+                      to={href}
+                      className="-my-3 flex min-h-11 items-center rounded-lg py-1 text-wine-800"
+                    >
+                      {first.render(row)}
+                    </Link>
+                  )}
+                </p>
+                {pairs((column) => column.render(row))}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {footer === undefined || rows.length === 0 ? null : (
+        <div className="border-t border-line-strong px-4 py-3 font-semibold">
+          <p>{footer[first.key]}</p>
+          {pairs((column) => footer[column.key])}
+        </div>
+      )}
+    </section>
   );
 }
