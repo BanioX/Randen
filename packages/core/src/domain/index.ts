@@ -8,6 +8,7 @@ export * from './fefo';
 export * from './meals';
 export * from './menu-engineering';
 export * from './plan-stock';
+export * from './purchases';
 export * from './price-change';
 export * from './requirements';
 export * from './units';

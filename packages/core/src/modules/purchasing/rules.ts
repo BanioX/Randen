@@ -7,6 +7,7 @@ import {
   type CostBook,
 } from '../../domain/costing';
 import { allocateFefo, isBelowMinimum, usableQuantity, type FefoLot } from '../../domain/fefo';
+import { enteredLotIds } from '../../domain/purchases';
 import { recipeRequirements } from '../../domain/requirements';
 import { formatQuantity, roundQuantity } from '../../domain/units';
 import type { Id } from '../../ids';
@@ -14,7 +15,7 @@ import type { Article } from '../../model/article';
 import type { PlanEntry } from '../../model/menu';
 import type { LocalDate, Unit, Weekday } from '../../model/primitives';
 import type { Recipe } from '../../model/recipe';
-import type { Delivery, PurchaseOrder, StockLot } from '../../model/stock';
+import type { Delivery, PurchaseOrder, StockLot, StockMovement } from '../../model/stock';
 import type { OrderDay, Packs, PriceImpact, PurchaseReason } from './contract';
 
 // ---------------------------------------------------------------------------------------------
@@ -362,10 +363,18 @@ export function promoLots(deliveries: readonly Delivery[]): Set<Id> {
 export function purchaseHistory(
   lots: readonly StockLot[],
   promo: ReadonlySet<Id>,
+  movements: readonly StockMovement[],
 ): Map<Id, PurchasePoint[]> {
+  const entered = enteredLotIds(movements);
   const groups = new Map<string, { articleId: Id; lots: StockLot[] }>();
   for (const lot of lots) {
-    if (lot.origin !== 'purchase' || lot.pricePer1000 <= 0 || promo.has(lot.id)) {
+    // A part moved to another area is no purchase (it has no receipt of its own, F-21).
+    if (
+      lot.origin !== 'purchase' ||
+      lot.pricePer1000 <= 0 ||
+      promo.has(lot.id) ||
+      !entered.has(lot.id)
+    ) {
       continue;
     }
     const key = `${lot.articleId}:${lot.deliveryId ?? lot.id}`;

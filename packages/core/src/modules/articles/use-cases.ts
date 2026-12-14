@@ -17,13 +17,14 @@ import {
 import { effectiveUnitPrice, type CostBook } from '../../domain/costing';
 import { countryName, declarationOf, type DeclarationBook } from '../../domain/declaration';
 import { expiryInfo } from '../../domain/expiry';
+import { purchasedLots } from '../../domain/purchases';
 import { lineValue, roundQuantity } from '../../domain/units';
 import type { Id } from '../../ids';
 import { rappen, sumRappen, type Rappen } from '../../money';
 import { ArticleSchema, SupplierSchema, type Article, type Supplier } from '../../model/article';
 import { WEEKDAYS, type LocalDate, type Weekday } from '../../model/primitives';
 import type { Recipe } from '../../model/recipe';
-import type { PurchaseOrder, StockLot } from '../../model/stock';
+import type { PurchaseOrder, StockLot, StockMovement } from '../../model/stock';
 import type { StorageArea, StorageSpot } from '../../model/storage-area';
 import { alive } from '../../ports/storage';
 import { foldName } from './category-guess';
@@ -133,6 +134,7 @@ interface Book {
   lots: Map<Id, StockLot[]>;
   /** Every lot that was ever booked, also the used-up ones: the price history. */
   allLots: StockLot[];
+  movements: StockMovement[];
   cost: CostBook;
   declaration: DeclarationBook;
 }
@@ -149,14 +151,16 @@ export function createArticlesUseCases(ctx: AppContext) {
   const { emit, runCommand, stamps } = createCommandKit(ctx);
 
   async function loadBook(businessId: Id): Promise<Book> {
-    const [articleRows, supplierRows, areaRows, spotRows, recipeRows, lotRows] = await Promise.all([
-      storage.articles.ofBusiness(businessId),
-      storage.suppliers.ofBusiness(businessId),
-      storage.areas.ofBusiness(businessId),
-      storage.spots.ofBusiness(businessId),
-      storage.recipes.ofBusiness(businessId),
-      storage.lots.ofBusiness(businessId),
-    ]);
+    const [articleRows, supplierRows, areaRows, spotRows, recipeRows, lotRows, movementRows] =
+      await Promise.all([
+        storage.articles.ofBusiness(businessId),
+        storage.suppliers.ofBusiness(businessId),
+        storage.areas.ofBusiness(businessId),
+        storage.spots.ofBusiness(businessId),
+        storage.recipes.ofBusiness(businessId),
+        storage.lots.ofBusiness(businessId),
+        storage.movements.ofBusiness(businessId),
+      ]);
     const articles = alive(articleRows);
     const recipes = alive(recipeRows);
     const articleById = new Map(articles.map((row) => [row.id, row]));
@@ -178,6 +182,7 @@ export function createArticlesUseCases(ctx: AppContext) {
       recipeById,
       lots,
       allLots,
+      movements: movementRows,
       cost: { articles: articleById, recipes: recipeById },
       declaration: { articles: articleById, recipes: recipeById },
     };
@@ -382,14 +387,13 @@ export function createArticlesUseCases(ctx: AppContext) {
 
   /** The last twelve purchases (or productions), newest first, each against the one before. */
   function priceHistory(lots: readonly StockLot[], book: Book): PricePoint[] {
-    const purchases = lots
-      .filter((lot) => lot.origin === 'purchase' || lot.origin === 'production')
-      .sort(
-        (a, b) =>
-          a.receivedOn.localeCompare(b.receivedOn) ||
-          a.createdAt.localeCompare(b.createdAt) ||
-          a.id.localeCompare(b.id),
-      );
+    // Receipts and production runs only: a part moved to another area is no purchase (F-10).
+    const purchases = purchasedLots(lots, book.movements).sort(
+      (a, b) =>
+        a.receivedOn.localeCompare(b.receivedOn) ||
+        a.createdAt.localeCompare(b.createdAt) ||
+        a.id.localeCompare(b.id),
+    );
     return purchases
       .map((lot, index): PricePoint => {
         const before = purchases[index - 1]?.pricePer1000 ?? 0;

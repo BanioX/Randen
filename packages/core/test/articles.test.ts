@@ -268,6 +268,22 @@ describe('articles.get', () => {
     expect(result.blockers).toEqual({ stock: 4000, recipes: 1, orders: 0 });
   });
 
+  it('counts a moved part of a lot as no purchase of its own (F-10)', async () => {
+    const { t, kitchen, run } = await setup();
+    await run['stock.move']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      lotId: kitchen.lots.entrecote.id,
+      areaId: kitchen.areas.frozen.id,
+      quantity: 1500,
+    });
+    const result = await run['articles.get']({
+      businessId: t.businessId,
+      articleId: kitchen.articles.entrecote.id,
+    });
+    expect(result.priceHistory.map((point) => point.lotId)).toEqual([kitchen.lots.entrecote.id]);
+  });
+
   it('takes the earliest date of several lots and tells when stock is below the minimum', async () => {
     const { t, kitchen, run } = await setup();
     const cream = await run['articles.get']({

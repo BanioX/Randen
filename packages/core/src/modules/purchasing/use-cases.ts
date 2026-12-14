@@ -543,17 +543,19 @@ export function createPurchasingUseCases(ctx: AppContext) {
   const priceWatch: UseCase<'purchasing.priceWatch'> = async (raw) => {
     const input = CONTRACT_V1['purchasing.priceWatch'].input.parse(raw);
     await businessOf(input.businessId);
-    const [lotRows, deliveryRows, articleRows, recipeRows, supplierRows] = await Promise.all([
-      storage.lots.ofBusiness(input.businessId),
-      storage.deliveries.ofBusiness(input.businessId),
-      storage.articles.ofBusiness(input.businessId),
-      storage.recipes.ofBusiness(input.businessId),
-      storage.suppliers.ofBusiness(input.businessId),
-    ]);
+    const [lotRows, movementRows, deliveryRows, articleRows, recipeRows, supplierRows] =
+      await Promise.all([
+        storage.lots.ofBusiness(input.businessId),
+        storage.movements.ofBusiness(input.businessId),
+        storage.deliveries.ofBusiness(input.businessId),
+        storage.articles.ofBusiness(input.businessId),
+        storage.recipes.ofBusiness(input.businessId),
+        storage.suppliers.ofBusiness(input.businessId),
+      ]);
     const articles = new Map(alive(articleRows).map((row) => [row.id, row]));
     const recipes = new Map(alive(recipeRows).map((row) => [row.id, row]));
     const suppliers = new Map(supplierRows.map((row) => [row.id, row]));
-    const history = purchaseHistory(alive(lotRows), promoLots(alive(deliveryRows)));
+    const history = purchaseHistory(alive(lotRows), promoLots(alive(deliveryRows)), movementRows);
     const changes = [];
     for (const [articleId, points] of history) {
       const article = articles.get(articleId);

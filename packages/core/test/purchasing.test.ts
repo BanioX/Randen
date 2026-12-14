@@ -359,6 +359,38 @@ describe('purchasing.priceWatch', () => {
     expect(limited).toMatchObject({ total: 2, changes: [{ name: 'Lachsfilet' }] });
   });
 
+  it('does not count a moved part of an offer lot as a regular purchase (F-21)', async () => {
+    const s = await setup();
+    const { salmon } = s.kitchen.articles;
+    // The seed bought salmon at CHF 38.00/kg. Now one lot on offer at CHF 20.00/kg, part of it
+    // moves to another area: neither the lot nor its part is a regular purchase.
+    const bought = await s.t.useCases['shopping.record']({
+      commandId: s.t.cmd(),
+      businessId: s.businessId,
+      receivedOn: s.today,
+      lines: [
+        {
+          articleId: salmon.id,
+          quantity: 2000,
+          lineTotalRappen: rappen(4000),
+          promo: true,
+          areaId: s.kitchen.areas.cold.id,
+        },
+      ],
+    });
+    await s.t.useCases['stock.move']({
+      commandId: s.t.cmd(),
+      businessId: s.businessId,
+      lotId: bought.lotIds[0] ?? '',
+      areaId: s.kitchen.areas.frozen.id,
+      quantity: 500,
+    });
+    const { changes } = await s.t.useCases['purchasing.priceWatch']({
+      businessId: s.businessId,
+    });
+    expect(changes.map((change) => change.articleId)).not.toContain(salmon.id);
+  });
+
   it('follows a price through a component into the dish', async () => {
     const s = await setup();
     const { redWine } = s.kitchen.articles;
