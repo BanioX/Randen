@@ -104,10 +104,10 @@ function bands(doc: jsPDF, columns: Columns, count: number, y: number, height: n
 /** The mark of one cell, at its middle: dot, ring or dash, apart also on a black printer. */
 function mark(doc: jsPDF, state: AllergenState, x: number, y: number): void {
   if (state === 'contains') {
-    doc.setFillColor(...PDF_COLOR.wine);
+    doc.setFillColor(...PDF_COLOR.accent);
     doc.circle(x, y, DOT, 'F');
   } else if (state === 'traces') {
-    doc.setDrawColor(...PDF_COLOR.wine);
+    doc.setDrawColor(...PDF_COLOR.accent);
     doc.setLineWidth(0.45);
     doc.circle(x, y, DOT - 0.2, 'S');
   } else {

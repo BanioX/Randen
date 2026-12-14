@@ -255,4 +255,22 @@ describe('renderGuestHtml', () => {
     expect(html).not.toContain('class="intro"');
     expect(html).not.toContain('class="footer"');
   });
+
+  it('is set in the colours of ONESTRAND: black, silver and blue text on light, no wine', () => {
+    const html = renderGuestHtml({
+      businessName: 'Bistro',
+      currency: DEFAULT_CURRENCY,
+      card: {
+        id: uuidV7(1_800_000_000_000, new Uint8Array(10)),
+        name: 'Farben',
+        showPrices: true,
+        showPhotos: true,
+        published: true,
+      },
+      sections: [],
+    });
+    expect(html).toContain('--accent:#0647B8');
+    expect(html).toContain('--black:#000');
+    expect(html).not.toMatch(/6D1F2F|3F0F1C|E8D9C0/i);
+  });
 });

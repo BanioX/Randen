@@ -156,15 +156,15 @@ describe('charts and numbers', () => {
       doc,
       { x: 20, y: 40, width: 170, height: 60 },
       [
-        { label: 'Okt', values: [{ value: 120, color: PDF_COLOR.wine }] },
-        { label: 'Nov', values: [{ value: 80, color: PDF_COLOR.wine }] },
+        { label: 'Okt', values: [{ value: 120, color: PDF_COLOR.accent }] },
+        { label: 'Nov', values: [{ value: 80, color: PDF_COLOR.accent }] },
       ],
       (value) => `${String(value)} kg`,
     );
     const used = bars(
       doc,
       { x: 20, y: 120, width: 170 },
-      [{ label: 'Abschreiber', value: 3, display: 'CHF 3.00', color: PDF_COLOR.wine }],
+      [{ label: 'Abschreiber', value: 3, display: 'CHF 3.00', color: PDF_COLOR.accent }],
       { labelWidth: 40, valueWidth: 25 },
     );
     expect(used).toBe(8);
@@ -189,5 +189,31 @@ describe('the file', () => {
     // A4 is 595.28 × 841.89 points.
     expect(raw).toMatch(/\/MediaBox \[0 0 595\.2[78]\d* 841\.8[89]\d*\]/);
     expect((await readPdf(file)).text).toContain('Rindsentrecôte');
+  });
+});
+
+describe('PDF colours (ADR-0038)', () => {
+  const luminance = ([r, g, b]: readonly number[]): number => {
+    const [lr = 0, lg = 0, lb = 0] = [r, g, b].map((v) => {
+      const c = (v ?? 0) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+  };
+  const ratio = (a: readonly number[], b: readonly number[]): number => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
+  };
+
+  it('keeps every text colour at 4.5:1 on white and on the page ground', () => {
+    for (const colour of [PDF_COLOR.accent, PDF_COLOR.black, PDF_COLOR.ink, PDF_COLOR.muted]) {
+      expect(ratio(colour, PDF_COLOR.white)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(colour, PDF_COLOR.ground)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('has blue #0647b8 as the accent and no wine red', () => {
+    expect(PDF_COLOR.accent).toEqual([6, 71, 184]);
+    expect(PDF_COLOR).not.toHaveProperty('wine');
   });
 });

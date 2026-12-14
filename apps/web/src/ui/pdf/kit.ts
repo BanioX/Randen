@@ -4,7 +4,7 @@ import { fileMessages } from '../messages.files';
 
 /**
  * A small drawing kit for PDFs made on the device (ADR-0019), ported from Rettich
- * (`features/reports/pdf-kit.ts`, Rettich ADR-0030) and set in Randen's colours (docs/design.md).
+ * (`features/reports/pdf-kit.ts`, Rettich ADR-0030) and set in the colours of ONESTRAND (ADR-0038).
  * A4 portrait, millimetres, the standard font Helvetica (umlauts, «», – and … included). Vector
  * only. A PDF is for paper: it stays light also when the device is dark (Rettich ADR-0081).
  *
@@ -13,37 +13,37 @@ import { fileMessages } from '../messages.files';
  */
 export type Rgb = readonly [number, number, number];
 
-/** The light colours of docs/design.md; no dark surfaces on paper. */
+/** The light colours of ONESTRAND (ADR-0038): black and silver carry the page, blue is for print. */
 export const PDF_COLOR = {
-  /** Rotwein #6D1F2F: headings in small capitals, rules. */
-  wine: [109, 31, 47],
-  /** Traube #3F0F1C: the large title. */
-  grape: [63, 15, 28],
-  /** Kork #E8D9C0: a quiet band. */
-  cork: [232, 217, 192],
-  /** Onyx #14161A: text. */
-  ink: [20, 22, 26],
-  /** #605A50: secondary text. */
-  muted: [96, 90, 80],
-  /** #E3DACC: hairlines. */
-  line: [227, 218, 204],
-  /** #877F72: lines that must be seen. */
-  lineStrong: [135, 127, 114],
-  /** #F0EADF: quiet surfaces, the track of a bar. */
-  surfaceMuted: [240, 234, 223],
-  /** #F9F5F0: the ground of the app, a breath of cork. */
-  ground: [249, 245, 240],
-  /** Zinnober #C33701: what is wrong or missing. */
+  /** Blue #0647b8: headings in small capitals, rules, accents (text on white, 8.6:1). */
+  accent: [6, 71, 184],
+  /** Black #000000: the large title. */
+  black: [0, 0, 0],
+  /** Silver #D5D9E0: a quiet band. */
+  silver: [213, 217, 224],
+  /** Onyx #0B0D10: text. */
+  ink: [11, 13, 16],
+  /** #4A4F57: secondary text (8.0:1 on white). */
+  muted: [74, 79, 87],
+  /** #DCDFE4: hairlines. */
+  line: [220, 223, 228],
+  /** #8A9099: lines that must be seen. */
+  lineStrong: [138, 144, 153],
+  /** #EDEFF2: quiet surfaces, the track of a bar. */
+  surfaceMuted: [237, 239, 242],
+  /** #F6F7F9: the ground of the page, a breath of silver. */
+  ground: [246, 247, 249],
+  /** Zinnober #C33701: what is wrong or missing (status only). */
   danger: [195, 55, 1],
   white: [255, 255, 255],
 } as const satisfies Record<string, Rgb>;
 
-/** Colours for series, from `--color-chart-*` (light). */
+/** Colours for series (light): blue first, then silver-grey, teal and amber. */
 export const PDF_SERIES: readonly Rgb[] = [
-  [149, 52, 71],
+  [6, 71, 184],
+  [96, 104, 116],
   [3, 118, 158],
   [148, 109, 3],
-  [77, 63, 152],
 ];
 
 /** A4 in millimetres and the margin of every page. */
@@ -274,31 +274,31 @@ export function rule(
 
 /**
  * The head of the first page: a small heading in capitals (the business, or the kind of
- * paper), the title in Traube, an optional line below, and a rule in Rotwein.
+ * paper), the title in black, an optional line below, and a rule in blue.
  */
 export function titleBlock(
   flow: Flow,
   block: { kicker: string; title: string; subtitle?: string | undefined },
 ): void {
-  const kicker: TextStyle = { size: 9, color: PDF_COLOR.wine, bold: true, spacing: 0.5 };
+  const kicker: TextStyle = { size: 9, color: PDF_COLOR.accent, bold: true, spacing: 0.5 };
   write(flow.doc, block.kicker.toLocaleUpperCase('de-CH'), PAGE.margin, flow.y, {
     ...kicker,
     baseline: 'top',
   });
   flow.y += lineHeight(kicker) + 1.5;
-  paragraph(flow, block.title, { size: 24, color: PDF_COLOR.grape, bold: true });
+  paragraph(flow, block.title, { size: 24, color: PDF_COLOR.black, bold: true });
   if (block.subtitle !== undefined) {
     flow.y += 0.5;
-    paragraph(flow, block.subtitle, { size: 13, color: PDF_COLOR.wine });
+    paragraph(flow, block.subtitle, { size: 13, color: PDF_COLOR.accent });
   }
   flow.y += 3;
-  rule(flow.doc, flow.y, { color: PDF_COLOR.wine, width: 0.5 });
+  rule(flow.doc, flow.y, { color: PDF_COLOR.accent, width: 0.5 });
   flow.y += 7;
 }
 
-/** A small heading in capitals and Rotwein, kept together with what follows (`keep` mm). */
+/** A small heading in capitals and blue, kept together with what follows (`keep` mm). */
 export function heading(flow: Flow, value: string, keep = 12): void {
-  const style: TextStyle = { size: 9.5, color: PDF_COLOR.wine, bold: true, spacing: 0.45 };
+  const style: TextStyle = { size: 9.5, color: PDF_COLOR.accent, bold: true, spacing: 0.45 };
   room(flow, lineHeight(style) + keep);
   write(flow.doc, value.toLocaleUpperCase('de-CH'), PAGE.margin, flow.y, {
     ...style,

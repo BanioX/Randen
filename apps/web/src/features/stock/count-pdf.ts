@@ -45,7 +45,7 @@ export interface CountSheetPdfInput {
 
 const MUTED: TextStyle = { size: 10, color: PDF_COLOR.muted };
 const SIGNATURE: TextStyle = { size: 10.5, color: PDF_COLOR.ink };
-const CONTINUED: TextStyle = { size: 8.5, color: PDF_COLOR.wine, bold: true, spacing: 0.4 };
+const CONTINUED: TextStyle = { size: 8.5, color: PDF_COLOR.accent, bold: true, spacing: 0.4 };
 
 /**
  * The columns of the printed sheet; «Gezählt» stays empty for the pen. The spot gets more room

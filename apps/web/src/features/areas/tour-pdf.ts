@@ -123,7 +123,7 @@ const QUIET: TextStyle = { size: SIZE, color: PDF_COLOR.muted };
 const NO_PHOTO: TextStyle = { size: SIZE - 1.5, color: PDF_COLOR.muted };
 const HEAD: TextStyle = { size: SIZE - 1, color: PDF_COLOR.muted, bold: true };
 /** The height of an area's caption, as the kit's `heading` draws it. */
-const CAPTION_HEIGHT = lineHeight({ size: 9.5, color: PDF_COLOR.wine }) + 1.5;
+const CAPTION_HEIGHT = lineHeight({ size: 9.5, color: PDF_COLOR.accent }) + 1.5;
 
 /** The three columns: the photo, the spot with its note, and what lies there. */
 const COLUMNS = (() => {
