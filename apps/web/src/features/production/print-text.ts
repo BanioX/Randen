@@ -25,6 +25,14 @@ export interface LabelFact {
   value: string;
 }
 
+/** The allergens of a label; «keine» only for a declaration that is complete. */
+function allergenValue(label: ProductionLabel, allergens: string): string {
+  if (!label.incomplete) {
+    return allergens === '' ? t.label.noAllergens : allergens;
+  }
+  return allergens === '' ? t.label.notChecked : `${allergens} · ${t.label.partlyChecked}`;
+}
+
 /** The facts of a label in the order of the card: dates, quantity, diet, allergens, who. */
 export function labelFacts(label: ProductionLabel): LabelFact[] {
   const allergens = label.allergens.map(allergenLabel).join(', ');
@@ -41,8 +49,8 @@ export function labelFacts(label: ProductionLabel): LabelFact[] {
           ? t.label.portions(label.portions)
           : formatQuantity(label.quantity, label.unit),
     },
-    { label: t.label.diet, value: t.diets[label.diet] },
-    { label: t.label.allergens, value: allergens === '' ? t.label.noAllergens : allergens },
+    ...(label.diet === undefined ? [] : [{ label: t.label.diet, value: t.diets[label.diet] }]),
+    { label: t.label.allergens, value: allergenValue(label, allergens) },
     ...(traces === '' ? [] : [{ label: t.label.traces, value: traces }]),
     ...(label.producedByName === undefined
       ? []
@@ -82,15 +90,28 @@ export function labelFileName(label: ProductionLabel): string {
 export function lineDeclaration(line: PlanLineDay): string {
   const allergens = line.allergens.map(allergenLabel).join(', ');
   const traces = line.traces.map(allergenLabel).join(', ');
-  return `${allergens === '' ? t.plan.allergensNone : allergens}${
-    traces === '' ? '' : ` · ${t.label.traces}: ${traces}`
-  }`;
+  const shown = line.declarationIncomplete
+    ? allergens === ''
+      ? t.plan.allergensNotChecked
+      : `${allergens} · ${t.plan.allergensPartlyChecked}`
+    : allergens === ''
+      ? t.plan.allergensNone
+      : allergens;
+  return `${shown}${traces === '' ? '' : ` · ${t.label.traces}: ${traces}`}`;
 }
 
 /** A promise of a line its dishes do not keep, in words; empty for a warning without detail. */
 export function lineWarning(warning: PlanLineWarning): string {
   if (warning.kind === 'diet' && warning.requiredDiet !== undefined && warning.diet !== undefined) {
     return t.plan.warningDiet(t.diets[warning.requiredDiet], t.diets[warning.diet]);
+  }
+  if (warning.kind === 'unchecked') {
+    if (warning.allergen !== undefined) {
+      return t.plan.warningUnchecked(`frei von ${allergenLabel(warning.allergen)}`);
+    }
+    return warning.requiredDiet === undefined
+      ? ''
+      : t.plan.warningUnchecked(t.diets[warning.requiredDiet]);
   }
   return warning.allergen === undefined
     ? ''

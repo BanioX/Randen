@@ -128,6 +128,10 @@ export const productionMessages = {
     allergens: 'Allergene',
     traces: 'Spuren',
     noAllergens: 'keine deklarierungspflichtigen Allergene',
+    /** An article of the dish was never checked: the label must not read «keine». */
+    notChecked: 'Allergene nicht geprüft',
+    /** Known allergens are listed, but the declaration is not complete. */
+    partlyChecked: 'weitere nicht geprüft',
     diet: 'Kost',
     incomplete: 'Deklaration unvollständig: vor dem Verkauf prüfen',
     producedBy: 'Hergestellt von',
@@ -161,6 +165,11 @@ export const productionMessages = {
     producedBadge: 'Produziert',
     lineAllergens: (name: string) => (name === '' ? 'Ohne Linie' : name),
     allergensNone: 'keine Allergene',
+    allergensNotChecked: 'Allergene nicht geprüft',
+    /** Known allergens of a line whose declaration is not complete. */
+    allergensPartlyChecked: 'weitere nicht geprüft',
+    warningUnchecked: (promise: string) =>
+      `Die Linie verspricht ${promise}, die Allergene der Gerichte sind nicht geprüft.`,
     warningDiet: (requiredDiet: string, diet: string) =>
       `Die Linie verspricht ${requiredDiet}, die Gerichte sind ${diet}.`,
     warningAllergen: (allergen: string, trace: boolean) =>

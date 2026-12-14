@@ -102,6 +102,19 @@ describe('the label of a production run as a PDF', () => {
     expect(lines).toContain('Testperson');
   });
 
+  it('writes «Allergene nicht geprüft» and no diet for an unchecked dish', async () => {
+    const { label } = await jusLabel();
+    const blob = await buildLabelPdf({
+      businessName: 'Testküche',
+      label: { ...label, allergens: [], incomplete: true, diet: undefined },
+      printedOn: label.producedOn,
+    });
+    const { lines } = await readPdf(blob);
+    expect(lines).toContain('Allergene nicht geprüft');
+    expect(lines).not.toContain(t.label.noAllergens);
+    expect(lines).not.toContain(t.label.diet);
+  });
+
   it('names the file after the product and the day it was produced', async () => {
     const { label } = await jusLabel();
     expect(labelFileName(label)).toBe('etikett-rotweinjus-2026-11-14.pdf');

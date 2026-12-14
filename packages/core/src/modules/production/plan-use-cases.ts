@@ -133,17 +133,33 @@ function lineDayOf(
     new Set(declared.flatMap((declaration) => declaration.allergens)),
   );
   const traces = sortAllergens(new Set(declared.flatMap((declaration) => declaration.traces)));
-  const diet = combineDiets(declared.map((declaration) => declaration.diet));
+  // A dish the app cannot read (deleted recipe) or has not fully declared: it vouches for nothing.
+  const declarationIncomplete = items.some(
+    (item) => item.facts === undefined || item.facts.declaration.incomplete,
+  );
+  const claims = declared.map((declaration) => declaration.dietClaim);
+  const diet =
+    declarationIncomplete || claims.length === 0 || claims.some((claim) => claim === undefined)
+      ? undefined
+      : combineDiets(claims.filter((claim): claim is Diet => claim !== undefined));
   const warnings: PlanLineWarning[] = [];
   if (line !== undefined && items.length > 0) {
-    if (line.requiredDiet !== undefined && DIET_RANK[diet] > DIET_RANK[line.requiredDiet]) {
-      warnings.push({ kind: 'diet', requiredDiet: line.requiredDiet, diet });
+    if (line.requiredDiet !== undefined) {
+      if (diet === undefined) {
+        if (declarationIncomplete) {
+          warnings.push({ kind: 'unchecked', requiredDiet: line.requiredDiet });
+        }
+      } else if (DIET_RANK[diet] > DIET_RANK[line.requiredDiet]) {
+        warnings.push({ kind: 'diet', requiredDiet: line.requiredDiet, diet });
+      }
     }
     for (const allergen of line.freeOf) {
       if (allergens.includes(allergen)) {
         warnings.push({ kind: 'allergen', allergen, trace: false });
       } else if (traces.includes(allergen)) {
         warnings.push({ kind: 'allergen', allergen, trace: true });
+      } else if (declarationIncomplete) {
+        warnings.push({ kind: 'unchecked', allergen });
       }
     }
   }
@@ -154,8 +170,9 @@ function lineDayOf(
     portions: items.reduce((sum, item) => sum + item.entry.portions, 0),
     allergens,
     traces,
-    diet,
+    ...(diet === undefined ? {} : { diet }),
     incomplete: items.some((item) => item.facts === undefined || item.facts.incomplete),
+    declarationIncomplete,
     warnings,
   };
 }

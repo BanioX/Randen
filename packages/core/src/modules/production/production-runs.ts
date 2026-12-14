@@ -459,7 +459,7 @@ export function createRunUseCases(ctx: AppContext) {
       portions: production.portions,
       allergens: declaration.allergens,
       traces: declaration.traces,
-      diet: declaration.diet,
+      ...(declaration.dietClaim === undefined ? {} : { diet: declaration.dietClaim }),
       incomplete: declaration.incomplete,
       code: shortCode(outputLot?.id ?? production.id),
       ...(outputLot === undefined

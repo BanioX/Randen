@@ -180,7 +180,8 @@ export const ProductionLabelSchema = z.object({
   portions: z.int(),
   allergens: z.array(AllergenIdSchema),
   traces: z.array(AllergenIdSchema),
-  diet: DietSchema,
+  /** The diet the label may claim; undefined while the declaration is incomplete (ADR-0008). */
+  diet: DietSchema.optional(),
   /** Allergens cannot be declared completely: the label says so. */
   incomplete: z.boolean(),
   producedByName: z.string().optional(),
@@ -229,11 +230,15 @@ export type PlanEntryView = z.infer<typeof PlanEntryViewSchema>;
 
 /** Warnings and the declaration of one line on one day («Allergene je Tag und Linie»). */
 export const PlanLineWarningSchema = z.object({
-  kind: z.enum(['diet', 'allergen']),
+  kind: z.enum(['diet', 'allergen', 'unchecked']),
   /** kind `diet`: the line promises this, the dishes do not keep it. */
   requiredDiet: DietSchema.optional(),
   diet: DietSchema.optional(),
-  /** kind `allergen`: the line promises to be free of it, a dish contains it or may trace it. */
+  /**
+   * kind `allergen`: the line promises to be free of it, a dish contains it or may trace it.
+   * kind `unchecked`: the line promises it, but a dish is not fully declared, so the app cannot
+   * vouch for it (with `requiredDiet` for a diet promise).
+   */
   allergen: AllergenIdSchema.optional(),
   trace: z.boolean().optional(),
 });
@@ -245,8 +250,11 @@ export const PlanLineDaySchema = z.object({
   portions: z.int().min(0),
   allergens: z.array(AllergenIdSchema),
   traces: z.array(AllergenIdSchema),
-  diet: DietSchema,
+  /** The diet the line may claim; undefined while a dish is not fully declared (ADR-0008). */
+  diet: DietSchema.optional(),
   incomplete: z.boolean(),
+  /** A dish of the line is not fully declared: its allergens must not read «keine». */
+  declarationIncomplete: z.boolean(),
   warnings: z.array(PlanLineWarningSchema),
 });
 export type PlanLineDay = z.infer<typeof PlanLineDaySchema>;
