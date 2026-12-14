@@ -830,7 +830,7 @@ export function createStockUseCases(ctx: AppContext) {
         lines.push({
           lotId: line.lotId,
           articleId: result.lot.articleId,
-          expected: result.lot.quantity,
+          expected: result.expected,
           counted: line.counted,
           valueDeltaRappen: result.valueDeltaRappen,
         });

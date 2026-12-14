@@ -26,6 +26,31 @@ describe('stock fixes', () => {
     expect(overview.current.countGainRappen).toBe(520);
   });
 
+  it('F-03: a count dated back sets the stock of that day and keeps later withdrawals', async () => {
+    const { t, run, businessId, kitchen, today } = await setup();
+    // 60 eggs received yesterday; 10 used today.
+    await run['stock.withdraw']({
+      commandId: t.cmd(),
+      businessId,
+      articleId: kitchen.articles.eggs.id,
+      lotId: kitchen.lots.eggs.id,
+      quantity: 10,
+      purpose: 'kitchen',
+    });
+    const yesterday = addDays(today, -1);
+    const result = await run['stock.count']({
+      commandId: t.cmd(),
+      businessId,
+      countedOn: yesterday,
+      lines: [{ lotId: kitchen.lots.eggs.id, counted: 58 }],
+    });
+    // Yesterday 60 were booked, 58 counted: -2. Today's 10 stay out: 48 are left.
+    expect(result.valueDeltaRappen).toBe(-90);
+    expect((await t.storage.lots.get(kitchen.lots.eggs.id))?.quantity).toBe(48);
+    const count = await t.storage.counts.get(result.countId);
+    expect(count?.lines[0]).toMatchObject({ expected: 60, counted: 58 });
+  });
+
   it('F-05: part of a lot that a count increased can be moved', async () => {
     const { t, run, businessId, kitchen } = await setup();
     // 60 eggs were received; 100 counted.

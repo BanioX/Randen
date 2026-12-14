@@ -325,7 +325,11 @@ export function createStockLedger(ctx: AppContext) {
     return { valueRappen: rappen(0 - booked.valueRappen), articleId: lot.articleId };
   }
 
-  /** A count says what is really there («Inventur»): the lot follows, the ledger explains. */
+  /**
+   * A count says what is really there («Inventur»): the lot follows, the ledger explains. A count
+   * dated back says what was there on that day: the difference is the count less the stock of
+   * that day (today's quantity less what moved after it), and what moved later stays.
+   */
   async function adjust(input: {
     businessId: Id;
     lotId: Id;
@@ -333,19 +337,25 @@ export function createStockLedger(ctx: AppContext) {
     on: LocalDate;
     countId?: Id | undefined;
     note?: string | undefined;
-  }): Promise<{ delta: number; valueDeltaRappen: Rappen; lot: StockLot }> {
+  }): Promise<{ delta: number; valueDeltaRappen: Rappen; lot: StockLot; expected: number }> {
     const lot = await requireRow(storage.lots, input.businessId, input.lotId, 'Lot');
     if (input.counted < 0) {
       throw new CommandError('invalid', 'A counted quantity cannot be negative');
     }
-    if (roundQuantity(input.counted) === lot.quantity) {
-      return { delta: 0, valueDeltaRappen: rappen(0), lot };
+    const later = (await storage.movements.ofBusiness(input.businessId))
+      .filter((movement) => movement.lotId === lot.id && movement.on > input.on)
+      .reduce((sum, movement) => sum + movement.quantity, 0);
+    const expected = Math.max(0, roundQuantity(lot.quantity - later));
+    const difference = roundQuantity(input.counted - expected);
+    if (difference === 0) {
+      return { delta: 0, valueDeltaRappen: rappen(0), lot, expected };
     }
-    const booked = await book(lot, input.counted, 'adjustment', input.on, {
+    // Later withdrawals larger than the count cannot be undone: the lot cannot go below nothing.
+    const booked = await book(lot, Math.max(0, lot.quantity + difference), 'adjustment', input.on, {
       countId: input.countId,
       note: input.note,
     });
-    return { delta: booked.quantity, valueDeltaRappen: booked.valueRappen, lot };
+    return { delta: booked.quantity, valueDeltaRappen: booked.valueRappen, lot, expected };
   }
 
   /**
