@@ -93,6 +93,20 @@ describe('parseDateInput', () => {
   });
 
   it.each([
+    ['2027-01-03', '28.12.', '2026-12-28'], // early January: last December, not the next (U-08)
+    ['2027-01-03', '15.2.', '2027-02-15'],
+    ['2026-12-20', '5.1.', '2027-01-05'],
+    ['2027-12-01', '29.2.', '2028-02-29'], // the next leap day is near (U-08)
+    ['2028-03-10', '29.2.', '2028-02-29'], // just past
+  ])('on %s completes %j to %s', (on, input, expected) => {
+    expect(parseDateInput(input, localDate(on))).toBe(expected);
+  });
+
+  it('refuses a 29 February that lies in no year near today', () => {
+    expect(parseDateInput('29.2.', today)).toBeNull();
+  });
+
+  it.each([
     ['11.2026', '2026-11-30'],
     ['02.2028', '2028-02-29'],
     ['11/26', '2026-11-30'],
