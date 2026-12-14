@@ -128,7 +128,7 @@ export function createHaccpUseCases(ctx: AppContext) {
       ok: log.ok,
       on: log.on,
       measuredAt: log.measuredAt,
-      measuredByName: book.staff.nameOf(log.measuredBy),
+      measuredByName: book.staff.nameFor(log.measuredBy, log.measuredByName),
       removable: log.on === today,
     };
   }
@@ -170,7 +170,7 @@ export function createHaccpUseCases(ctx: AppContext) {
                   ok: last.ok,
                   ...defined({ action: last.action }),
                   measuredAt: last.measuredAt,
-                  measuredByName: book.staff.nameOf(last.measuredBy),
+                  measuredByName: book.staff.nameFor(last.measuredBy, last.measuredByName),
                 },
               }),
         };
@@ -196,7 +196,8 @@ export function createHaccpUseCases(ctx: AppContext) {
             areaName: area?.name,
             instructions: task.instructions,
             doneAt: check?.doneAt,
-            doneByName: check === undefined ? undefined : book.staff.nameOf(check.doneBy),
+            doneByName:
+              check === undefined ? undefined : book.staff.nameFor(check.doneBy, check.doneByName),
           }),
           done: check !== undefined,
         };
@@ -291,7 +292,9 @@ export function createHaccpUseCases(ctx: AppContext) {
           return {
             on,
             state,
-            ...(check === undefined ? {} : { initials: book.staff.initialsOf(check.doneBy) }),
+            ...(check === undefined
+              ? {}
+              : { initials: book.staff.initialsFor(check.doneBy, check.doneByInitials) }),
           } as const;
         });
         // A monthly task is due once in each calendar month from the one it was made in. A tick in
@@ -328,16 +331,23 @@ export function createHaccpUseCases(ctx: AppContext) {
           tempDeciC: delivery.tempDeciC,
         }),
         checkOk: delivery.checkOk,
-        initials: book.staff.initialsOf(delivery.receivedBy),
+        initials: book.staff.initialsFor(delivery.receivedBy, delivery.receivedByInitials),
       }));
 
-    const usedBy = new Set<Id>([
-      ...logs.map((log) => log.measuredBy),
-      ...checksInPeriod.map((check) => check.doneBy),
-      ...book.deliveries
-        .filter((delivery) => inPeriod(delivery.receivedOn))
-        .map((delivery) => delivery.receivedBy),
-    ]);
+    // Whoever signed in the period, as they signed then: stored initials and name, not today's.
+    const signed = new Map<string, string>();
+    const sign = (id: Id, initials: string | undefined, name: string | undefined) => {
+      signed.set(book.staff.initialsFor(id, initials), book.staff.nameFor(id, name));
+    };
+    for (const log of logs) {
+      sign(log.measuredBy, log.measuredByInitials, log.measuredByName);
+    }
+    for (const check of checksInPeriod) {
+      sign(check.doneBy, check.doneByInitials, check.doneByName);
+    }
+    for (const delivery of book.deliveries.filter((entry) => inPeriod(entry.receivedOn))) {
+      sign(delivery.receivedBy, delivery.receivedByInitials, delivery.receivedByName);
+    }
     const tasksDue = taskRows.reduce((sum, row) => sum + row.dueCount, 0);
 
     // A day that has not come is not missing a measurement yet.
@@ -361,9 +371,9 @@ export function createHaccpUseCases(ctx: AppContext) {
       tasks: taskRows,
       receipts,
       missingDays: missing,
-      people: book.staff.everyone
-        .filter((person) => usedBy.has(person.id))
-        .map(({ initials, name }) => ({ initials, name })),
+      people: [...signed]
+        .map(([initials, name]) => ({ initials, name }))
+        .sort((a, b) => a.initials.localeCompare(b.initials, 'de-CH')),
     };
   };
 
@@ -462,7 +472,8 @@ export function createHaccpUseCases(ctx: AppContext) {
             instructions: task.instructions,
             lastDoneOn: last?.on,
             lastDoneAt: last?.doneAt,
-            lastDoneByName: last === undefined ? undefined : book.staff.nameOf(last.doneBy),
+            lastDoneByName:
+              last === undefined ? undefined : book.staff.nameFor(last.doneBy, last.doneByName),
           }),
           doneNow: doneFor(task, book.checks, day) !== undefined,
         };
@@ -497,6 +508,7 @@ export function createHaccpUseCases(ctx: AppContext) {
       if (!ok && input.action === undefined) {
         throw new CommandError('invalid', 'Out of range without an action');
       }
+      const signature = staffIndex(await storage.staff.ofBusiness(businessId)).signatureOf(actor);
       const log = TemperatureLogSchema.parse({
         id: ids.next(),
         businessId,
@@ -513,6 +525,8 @@ export function createHaccpUseCases(ctx: AppContext) {
         on: clock.today(),
         measuredAt: clock.now(),
         measuredBy: actor,
+        measuredByInitials: signature.initials,
+        measuredByName: signature.name,
       });
       await storage.temperatureLogs.add(log);
       await emit(businessId, 'temperature.recorded', {
@@ -628,7 +642,7 @@ export function createHaccpUseCases(ctx: AppContext) {
           taskId,
           on: first.on,
           doneAt: first.doneAt,
-          doneByName: book.staff.nameOf(first.doneBy),
+          doneByName: book.staff.nameFor(first.doneBy, first.doneByName),
           created: false,
         };
       }
@@ -640,6 +654,8 @@ export function createHaccpUseCases(ctx: AppContext) {
         on: day,
         doneAt: clock.now(),
         doneBy: actor,
+        doneByInitials: book.staff.signatureOf(actor).initials,
+        doneByName: book.staff.signatureOf(actor).name,
         ...defined({ note: input.note }),
       });
       await storage.hygieneChecks.add(row);
@@ -649,7 +665,7 @@ export function createHaccpUseCases(ctx: AppContext) {
         taskId,
         on: day,
         doneAt: row.doneAt,
-        doneByName: book.staff.nameOf(actor),
+        doneByName: book.staff.signatureOf(actor).name,
         created: true,
       };
     });

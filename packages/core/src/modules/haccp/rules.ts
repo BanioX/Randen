@@ -117,6 +117,15 @@ export function staffIndex(rows: readonly StaffMember[]) {
   return {
     initialsOf: (id: Id): string => initials.get(id) ?? '–',
     nameOf: (id: Id): string => names.get(id) ?? 'Unbekannt',
+    /** What an entry stores when someone signs it, so a later rename leaves it alone (TD-55). */
+    signatureOf: (id: Id): { initials: string; name: string } => ({
+      initials: initials.get(id) ?? '–',
+      name: names.get(id) ?? 'Unbekannt',
+    }),
+    /** The initials on an entry: the stored ones, the person's current ones only for old rows. */
+    initialsFor: (id: Id, stored: string | undefined): string => stored ?? initials.get(id) ?? '–',
+    /** The name on an entry: the stored one, the person's current one only for old rows. */
+    nameFor: (id: Id, stored: string | undefined): string => stored ?? names.get(id) ?? 'Unbekannt',
     /** Everyone of the business, for the list of names behind the initials. */
     everyone: sorted.map((member) => ({
       id: member.id,

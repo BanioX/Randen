@@ -3,6 +3,7 @@ import { IdSchema } from '../ids';
 import { RappenSchema } from '../money';
 import { UnitPriceSchema } from './article';
 import {
+  initialsSchema,
   DateKindSchema,
   DeciCelsiusSchema,
   IsoDateTimeSchema,
@@ -220,6 +221,9 @@ export const DeliverySchema = z.object({
   photo: PhotoSchema.optional(),
   note: textSchema(500).optional(),
   receivedBy: IdSchema,
+  /** Initials and name of `receivedBy` when it was received (TD-55); old rows lack them. */
+  receivedByInitials: initialsSchema.optional(),
+  receivedByName: nameSchema(120).optional(),
 });
 export type Delivery = z.infer<typeof DeliverySchema>;
 

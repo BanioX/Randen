@@ -4,6 +4,7 @@ import {
   DeciCelsiusSchema,
   IsoDateTimeSchema,
   LocalDateSchema,
+  initialsSchema,
   nameSchema,
   syncFields,
   textSchema,
@@ -48,6 +49,9 @@ export const TemperatureLogSchema = z.object({
   on: LocalDateSchema,
   measuredAt: IsoDateTimeSchema,
   measuredBy: IdSchema,
+  /** Initials and name of `measuredBy` when it was measured (TD-55); old rows lack them. */
+  measuredByInitials: initialsSchema.optional(),
+  measuredByName: nameSchema(120).optional(),
 });
 export type TemperatureLog = z.infer<typeof TemperatureLogSchema>;
 
@@ -74,6 +78,9 @@ export const HygieneCheckSchema = z.object({
   on: LocalDateSchema,
   doneAt: IsoDateTimeSchema,
   doneBy: IdSchema,
+  /** Initials and name of `doneBy` when it was signed (TD-55); old rows lack them. */
+  doneByInitials: initialsSchema.optional(),
+  doneByName: nameSchema(120).optional(),
   note: textSchema(300).optional(),
 });
 export type HygieneCheck = z.infer<typeof HygieneCheckSchema>;

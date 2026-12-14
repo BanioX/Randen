@@ -15,6 +15,7 @@ import type { Id } from '../../ids';
 import { rappen, type Rappen } from '../../money';
 import type { Article } from '../../model/article';
 import { TemperatureLogSchema } from '../../model/haccp';
+import { staffIndex } from '../haccp/rules';
 import type { LocalDate } from '../../model/primitives';
 import {
   DeliverySchema,
@@ -540,6 +541,9 @@ export function createStockUseCases(ctx: AppContext) {
       });
       const totalRappen = totalOf(lines);
       const lotIds = lines.map((line) => line.lotId);
+      const signature = staffIndex(await storage.staff.ofBusiness(input.businessId)).signatureOf(
+        actor,
+      );
       await storage.deliveries.add(
         DeliverySchema.parse({
           id: deliveryId,
@@ -555,6 +559,8 @@ export function createStockUseCases(ctx: AppContext) {
           checkOk: input.checkOk,
           ...(input.note === undefined ? {} : { note: input.note }),
           receivedBy: actor,
+          receivedByInitials: signature.initials,
+          receivedByName: signature.name,
         }),
       );
       if (order !== undefined && order.status !== 'received') {
@@ -585,6 +591,8 @@ export function createStockUseCases(ctx: AppContext) {
             on: input.receivedOn,
             measuredAt: clock.now(),
             measuredBy: actor,
+            measuredByInitials: signature.initials,
+            measuredByName: signature.name,
           }),
         );
       }

@@ -12,6 +12,7 @@ import { hasModule } from '../../domain/business-profiles';
 import { ARTICLE_CATEGORY_IDS, articleCategory } from '../../domain/categories';
 import { lineValue, roundQuantity, unitPriceFromTotal } from '../../domain/units';
 import { pickupLimits, withinLimits } from '../haccp/limits';
+import { staffIndex } from '../haccp/rules';
 import type { Id } from '../../ids';
 import { rappen, sumRappen, type Rappen } from '../../money';
 import type { Article, Supplier } from '../../model/article';
@@ -1092,6 +1093,9 @@ export function createPurchasingUseCases(ctx: AppContext) {
         input.documentTotalRappen === undefined
           ? undefined
           : rappen(input.documentTotalRappen - linesRappen - otherRappen);
+      const signature = staffIndex(await storage.staff.ofBusiness(input.businessId)).signatureOf(
+        actor,
+      );
       await storage.deliveries.add(
         DeliverySchema.parse({
           id: deliveryId,
@@ -1111,6 +1115,8 @@ export function createPurchasingUseCases(ctx: AppContext) {
           ...(input.photo === undefined ? {} : { photo: input.photo }),
           ...(input.note === undefined ? {} : { note: input.note }),
           receivedBy: actor,
+          receivedByInitials: signature.initials,
+          receivedByName: signature.name,
         }),
       );
       if (input.tempDeciC !== undefined) {
@@ -1127,6 +1133,8 @@ export function createPurchasingUseCases(ctx: AppContext) {
             on: input.receivedOn,
             measuredAt: clock.now(),
             measuredBy: actor,
+            measuredByInitials: signature.initials,
+            measuredByName: signature.name,
           }),
         );
       }

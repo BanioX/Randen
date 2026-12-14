@@ -48,6 +48,8 @@ describe('temperatures.record: storage areas', () => {
         on: '2026-11-14',
         measuredAt: s.t.clock.now(),
         measuredBy: s.t.actor,
+        measuredByInitials: 'TE',
+        measuredByName: 'Testperson',
       }),
     );
   });

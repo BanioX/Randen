@@ -80,6 +80,8 @@ export const WEEKDAYS = WeekdaySchema.options;
 
 /** Short text typed by a person: trimmed, never empty. */
 export const nameSchema = (max = 120) => z.string().trim().min(1).max(max);
+/** The initials a person signs with («AM», «AM2»), kept with the entry they signed (TD-55). */
+export const initialsSchema = z.string().trim().min(1).max(12);
 /** Longer free text (notes, descriptions); may be empty only if optional. */
 export const textSchema = (max = 2000) => z.string().trim().min(1).max(max);
 

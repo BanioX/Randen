@@ -14,8 +14,8 @@ import { SCHEMA_REVISION } from '../src/modules/settings/contract';
  * the new revision and the fingerprint the failure prints.
  */
 const PINNED = {
-  revision: 3,
-  fingerprint: '0e541a3a77c167c6',
+  revision: 4,
+  fingerprint: 'b75909ae4c543ace',
 };
 
 /** Drops wording that Zod or a rewording may change without the stored format changing. */
