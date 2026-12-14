@@ -6,7 +6,7 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 
 **Risiko:** hoch = falsche Angaben zu Allergenen oder Selbstkontrolle, Datenverlust oder ein Hauptablauf, der nicht aufgeht · mittel = falsche Zahl oder irreführende Anzeige auf einem Nebenweg · tief = Schönheitsfehler.
 
-## Bestätigt (33)
+## Bestätigt (32)
 
 | Nr. | Bereich | Fehler | Risiko | Ort |
 | --- | --- | --- | --- | --- |
@@ -16,7 +16,6 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 | F-04 | Lager | Wareneingang «als Betrag»: Gebucht wird ein gerundeter Betrag, nicht der Betrag des Lieferscheins (drei Zeilen: CHF 1.35 Abweichung); ein Test hält CHF 9.99 statt CHF 10.00 fest | mittel | `packages/core/src/modules/stock/use-cases.ts:472` |
 | F-05 | Lager | Verschieben eines Teils einer Charge, die eine Inventur erhöht hat, scheitert mit «Das hat nicht geklappt» | mittel | `packages/core/src/application/stock-ledger.ts:377` |
 | F-06 | Stammdaten | **Import «Mehrere auf einmal» legt Artikel als allergenfrei an.** Ein Gericht aus Crevetten und Rahm erscheint auf der Speisekarte ohne Allergene und als vegetarisch | hoch | `packages/core/src/modules/articles/use-cases.ts:849` |
-| F-07 | Stammdaten | **Ein Markt (Cash & Carry) lässt sich nur über die Demo anlegen**, nicht von Hand; Einkaufsliste und Einkauf im Markt bleiben für einen echten Betrieb leer | hoch | `packages/core/src/modules/articles/contract.ts:488` |
 | F-08 | Stammdaten | Die Einheit eines Artikels lässt sich ändern, während offene Bestellungen und die Einkaufsliste noch die alte Einheit tragen | mittel | `packages/core/src/modules/articles/use-cases.ts:680` |
 | F-09 | Stammdaten | Ein gelöschter Lagerbereich fällt mit seinen Temperaturen aus dem Bericht der Selbstkontrolle | mittel | `packages/core/src/modules/areas/use-cases.ts:588` |
 | F-10 | Stammdaten | Der Preisverlauf zählt jeden verschobenen Teil einer Charge als eigenen Einkauf | mittel | `packages/core/src/modules/articles/use-cases.ts:380` |
@@ -43,6 +42,14 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 | F-31 | Demo | Die Packungen der Demo tragen ihre Grösse schon im Namen, die App hängt sie noch einmal an: «2 Sack à 10 kg à 10 kg» in Bestellung, Druck und PDF | tief | `packages/core/src/modules/demo/catalogue.ts:770`, `apps/web/src/features/purchasing/shared.tsx:52` |
 | F-32 | Produktion | Nach einem Wechsel zu einer anderen Produktion bleibt der Hinweis «Tippe auf …» mit dem zweiten Knopf «Etikett drucken» stehen, weil die Seite montiert bleibt | tief | `apps/web/src/features/production/ProductionRunPage.tsx:81` |
 | F-33 | Sicherung | **Eine ältere App holt die Sicherung einer neueren App ohne Hinweis zurück und verliert dabei still jedes Feld, das ihr Schema nicht kennt** (am Betrieb, an Personen, Artikeln und jeder anderen Zeile): Die Prüfung liest jede Zeile mit `z.object`, das unbekannte Felder abstreift, und schreibt die geprüften Werte statt der Datei (gegen ADR-0017, «unverändert geschrieben»); die Vorschau zeigt «passt», und eine neue Sicherung auf diesem Gerät hat die Felder nicht mehr. Abgelehnt wird nur eine höhere Formatversion, und `BACKUP_VERSION` bleibt bei neuen Feldern auf 1, ohne Regel oder Test, die das Erhöhen verlangen. Eine neue Tabelle oder ein neuer Wert einer Auswahl wird zwar abgelehnt, aber als «unbekannte Tabelle» oder «Zeile passt nicht» statt als Sicherung einer neueren Version. Gemeldet von der Suite (24.11.2026), mit einem Test nachgeprüft | hoch | `packages/core/src/modules/settings/backup.ts:124`, `packages/core/src/modules/settings/backup.ts:130`, `packages/core/src/modules/settings/use-cases.ts:167` |
+
+## Behoben auf dem Weg zu 1.0
+
+Aus dem Auftrag vom 14.12.2026 ([`release-1.0.md`](release-1.0.md)). Jede Korrektur kam mit einem Test, der den Fehler zeigt.
+
+| Nr. | Fehler | Behoben |
+| --- | --- | --- |
+| F-07 | Ein Markt (Cash & Carry) liess sich nur über die Demo anlegen | `2e39dec`, `bd1e6e2`: «Lieferant oder Markt erfassen» mit der Wahl der Art; `suppliers.create` und `suppliers.update` nehmen `kind`; leere Einkaufsliste und Einkauf im Markt führen zu «Markt erfassen». Ein Wechsel der Art ist gesperrt, solange Artikel oder offene Bestellungen (zum Markt) oder offene Zeilen der Einkaufsliste (zum Lieferanten) daran hängen |
 
 ## Gefunden, Gegenprüfung offen (9)
 
