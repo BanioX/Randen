@@ -116,7 +116,7 @@ function PriceChangeRow({ change, detailed }: { change: PriceChange; detailed: b
                 </span>
                 <span className="tabular-nums">
                   {dish.foodCostBeforeBps === undefined || dish.foodCostAfterBps === undefined
-                    ? `${p.costChange(money.format(dish.costBeforeRappen), money.format(dish.costAfterRappen))}, ${p.noPrice}`
+                    ? `${p.costChange(money.format(dish.costBeforeRappen), money.format(dish.costAfterRappen))}${dish.incomplete ? '' : `, ${p.noPrice}`}`
                     : p.costChange(
                         formatPercent(dish.foodCostBeforeBps),
                         formatPercent(dish.foodCostAfterBps),

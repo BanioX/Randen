@@ -545,9 +545,13 @@ export function priceImpacts(input: {
       recipe.priceRappen === undefined || recipe.priceRappen <= 0
         ? undefined
         : netOfVat(recipe.priceRappen, recipe.vatBps);
-    const shareBefore =
-      net === undefined ? undefined : foodCostBps(costBefore.perPortionRappen, net);
-    const shareAfter = net === undefined ? undefined : foodCostBps(costAfter.perPortionRappen, net);
+    // A cost with a missing price is too low: no share then, the dish says what is missing (F-13).
+    const shareOf = (cost: ReturnType<typeof recipeCost>) =>
+      net === undefined || cost.missingPrices.length > 0
+        ? undefined
+        : foodCostBps(cost.perPortionRappen, net);
+    const shareBefore = shareOf(costBefore);
+    const shareAfter = shareOf(costAfter);
     impacts.push({
       recipeId: recipe.id,
       name: recipe.name,

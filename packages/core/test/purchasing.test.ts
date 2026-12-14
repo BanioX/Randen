@@ -391,6 +391,18 @@ describe('purchasing.priceWatch', () => {
     expect(changes.map((change) => change.articleId)).not.toContain(salmon.id);
   });
 
+  it('gives no food cost share for a dish whose cost is incomplete (F-13)', async () => {
+    const s = await setup();
+    const { salmon, cream } = s.kitchen.articles;
+    await s.t.storage.articles.put({ ...cream, pricePer1000: rappen(0) });
+    await buy(s, salmon, 4275, s.today);
+    const { changes } = await s.t.useCases['purchasing.priceWatch']({ businessId: s.businessId });
+    const dish = changes[0]?.dishes.find((d) => d.recipeId === s.kitchen.recipes.salmonDish.id);
+    expect(dish?.incomplete).toBe(true);
+    expect(dish).not.toHaveProperty('foodCostBeforeBps');
+    expect(dish).not.toHaveProperty('foodCostAfterBps');
+  });
+
   it('follows a price through a component into the dish', async () => {
     const s = await setup();
     const { redWine } = s.kitchen.articles;
