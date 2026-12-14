@@ -14,6 +14,7 @@ import { useSearchParams } from 'react-router';
 import { errorText, useBusiness, useCommand, useMoney, useQuery, useToday } from '../../app/hooks';
 import { useDetailed } from '../../app/view';
 import { useModule } from '../../app/modules';
+import { usePrintFormat } from '../../ui/print-format';
 import { Button } from '../../ui/Button';
 import { PrintButton } from '../../ui/PrintButton';
 import { ConfirmDialog } from '../../ui/Sheet';
@@ -37,6 +38,7 @@ const t = productionMessages;
  * meals and the weighings when the functions are on. The week lives in the address.
  */
 export function PlanPage() {
+  usePrintFormat('landscape');
   const [params, setParams] = useSearchParams();
   const today = useToday();
   const money = useMoney();

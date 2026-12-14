@@ -5,6 +5,7 @@ import { useParams } from 'react-router';
 import { errorText, isNotFound, useQueryResult, useToday } from '../../app/hooks';
 import { NotFoundPage } from '../../app/NotFoundPage';
 import { paths } from '../../app/paths';
+import { usePrintFormat } from '../../ui/print-format';
 import { PrintButton } from '../../ui/PrintButton';
 import { EmptyState } from '../../ui/EmptyState';
 import { PageHeader } from '../../ui/PageHeader';
@@ -41,6 +42,7 @@ function Mark({ state, dish, allergen }: { state: AllergenState; dish: string; a
  * and the origin. A real table; it prints on one landscape page.
  */
 export function MenuAllergensPage() {
+  usePrintFormat('landscape');
   const { cardId: cardParam = '' } = useParams();
   const parsed = IdSchema.safeParse(cardParam);
   const cardId: Id = parsed.success ? parsed.data : NO_CARD;

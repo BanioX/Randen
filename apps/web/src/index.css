@@ -286,3 +286,23 @@ html[data-transition='tab']::view-transition-new(root) {
     animation: none !important;
   }
 }
+
+/*
+ * Paper for the pages that print. A4 portrait with calm margins is the default; a page with a
+ * wide table asks for landscape with `usePrintFormat('landscape')`, which sets a class on <html>
+ * while it is open (the CSP allows no inline style, and @page cannot be scoped by a selector, so
+ * the class selects a named page). A browser without named pages prints portrait: still legible.
+ */
+@page {
+  size: A4 portrait;
+  margin: 14mm 12mm;
+}
+@page landscape {
+  size: A4 landscape;
+  margin: 10mm 12mm;
+}
+@media print {
+  html.print-landscape {
+    page: landscape;
+  }
+}
