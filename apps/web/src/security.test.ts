@@ -237,8 +237,9 @@ describe('service worker (vite.config.ts)', () => {
     expect(patterns).not.toMatch(/json|csv|jpe?g|webp|pdf|\*\*\/\*['"]/);
   });
 
-  it('updates by itself, and the old chunks are dropped (then «Neue Version» reloads once)', () => {
-    expect(config).toContain("registerType: 'autoUpdate'");
+  it('waits for the tap on «Neu laden» (ADR-0041), and the old chunks are dropped', () => {
+    expect(config).toContain("registerType: 'prompt'");
+    expect(config).not.toContain("registerType: 'autoUpdate'");
     expect(config).not.toContain('cleanupOutdatedCaches: false');
   });
 });
