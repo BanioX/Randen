@@ -43,6 +43,21 @@ export const ModuleIdSchema = z.enum([
 export type ModuleId = z.infer<typeof ModuleIdSchema>;
 
 /**
+ * What the business was before the demo overwrote it, so clearing the demo gives it back
+ * (exactly the fields the demo sets). Optional: a business without it never had a demo, or
+ * had one loaded by an older version.
+ */
+export const PreDemoSchema = z.object({
+  name: nameSchema(80),
+  kind: BusinessKindSchema,
+  targetFoodCostBps: BpsSchema,
+  defaultVatBps: BpsSchema,
+  modules: z.array(ModuleIdSchema).max(20).optional(),
+  setupAt: IsoDateTimeSchema.optional(),
+});
+export type PreDemo = z.infer<typeof PreDemoSchema>;
+
+/**
  * One kitchen with its stock, recipes and numbers («Betrieb»). Everything else belongs to
  * exactly one business; a second site is a second business.
  */
@@ -65,6 +80,8 @@ export const BusinessSchema = z.object({
   setupAt: IsoDateTimeSchema.optional(),
   /** True while the business holds the demo data, so the app can offer to clear it. */
   demo: z.boolean().optional(),
+  /** Set while `demo` is true: the values the demo replaced, for `demo.clear`. */
+  preDemo: PreDemoSchema.optional(),
   createdAt: IsoDateTimeSchema,
   updatedAt: IsoDateTimeSchema,
 });

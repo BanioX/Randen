@@ -29,6 +29,7 @@ import {
   type SupplierKey,
 } from './catalogue';
 import { DEFAULT_BUSINESS_NAMES, DEMO_BUSINESS_NAME } from './contract';
+import { DEMO_KIND, DEMO_TARGET_FOOD_COST_BPS, DEMO_VAT_BPS, preDemoOf } from './profile';
 import {
   mirrorBackend,
   priceOn,
@@ -64,8 +65,8 @@ import {
 import { createRandom, dayAt, roundToStep, roundUpTo, weekdayOf, zurichInstant } from './support';
 
 /** The demo's VAT: every dish is served on the premises. */
-const VAT_BPS = 810;
-const TARGET_FOOD_COST_BPS = 3000;
+const VAT_BPS = DEMO_VAT_BPS;
+const TARGET_FOOD_COST_BPS = DEMO_TARGET_FOOD_COST_BPS;
 
 /**
  * The first walk: on the mirror only, outside any transaction (it reads nothing). It decides
@@ -492,12 +493,13 @@ export async function writeDemo(
   const next = BusinessSchema.parse({
     ...business,
     ...(renamed ? { name: DEMO_BUSINESS_NAME } : {}),
-    kind: 'bistro',
-    targetFoodCostBps: TARGET_FOOD_COST_BPS,
-    defaultVatBps: VAT_BPS,
+    kind: DEMO_KIND,
+    targetFoodCostBps: DEMO_TARGET_FOOD_COST_BPS,
+    defaultVatBps: DEMO_VAT_BPS,
     modules: [...MODULE_IDS],
     setupAt: clock.now(),
     demo: true,
+    preDemo: preDemoOf(business),
     updatedAt: clock.now(),
   });
   await storage.businesses.put(next);

@@ -24,7 +24,9 @@ import {
   type Recipe,
   type Tables,
 } from '../src';
-import { MODULE_IDS } from '../src/domain/business-profiles';
+import { MODULE_IDS, suggestedSources } from '../src/domain/business-profiles';
+import { createIdGenerator } from '../src/ids';
+import { isDemoId } from '../src/modules/demo/own-data';
 import {
   AREAS,
   ARTICLES,
@@ -41,7 +43,7 @@ import {
 import { prepareDemo } from '../src/modules/demo/build';
 import { mirrorBackend, walkHistory } from '../src/modules/demo/engine';
 import { must } from '../src/modules/demo/plan';
-import { createRandom } from '../src/modules/demo/support';
+import { counterIds, createRandom } from '../src/modules/demo/support';
 import type { LocalDate } from '../src/model/primitives';
 import { DEMO_CONTENTS } from '../src/modules/demo/use-cases';
 import { createTestContext, seedKitchen, type TestContext } from '../src/testing';
@@ -1245,4 +1247,132 @@ describe('demo.clear', () => {
     expect(alive(await t.storage.articles.ofBusiness(t.businessId))).toHaveLength(10);
     expect(await t.storage.events.ofBusiness(t.businessId)).toEqual([]);
   });
+});
+
+describe('demo.clear gives the business back its own setup (F-25)', () => {
+  async function setUp(t: TestContext) {
+    await t.useCases['business.setup']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      kind: 'cafe',
+      sources: suggestedSources('cafe'),
+      team: 'small',
+      name: 'Café X',
+      modules: ['team', 'market'],
+    });
+    const row = must(await t.storage.businesses.get(t.businessId), 'business');
+    await t.storage.businesses.put({ ...row, defaultVatBps: 260, targetFoodCostBps: 2800 });
+    return must(await t.storage.businesses.get(t.businessId), 'business');
+  }
+  const clearIt = (t: TestContext) =>
+    t.useCases['demo.clear']({ commandId: t.cmd(), businessId: t.businessId, confirm: true });
+  const loadIt = (t: TestContext) =>
+    t.useCases['demo.load']({ commandId: t.cmd(), businessId: t.businessId, confirm: true });
+
+  it('keeps name, kind, functions, VAT and setup of a business that was set up', async () => {
+    const t = await createTestContext({ today: TODAY });
+    const own = await setUp(t);
+    expect(own).toMatchObject({ name: 'Café X', kind: 'cafe', modules: ['market', 'team'] });
+    expect(own.setupAt).toBeDefined();
+    await loadIt(t);
+    expect(await t.storage.businesses.get(t.businessId)).toMatchObject({
+      kind: 'bistro',
+      demo: true,
+    });
+    await clearIt(t);
+    const after = await t.storage.businesses.get(t.businessId);
+    expect(after).toEqual({ ...own, updatedAt: after?.updatedAt });
+    expect(after?.demo).toBeUndefined();
+    expect(after?.preDemo).toBeUndefined();
+  }, 60_000);
+
+  it('keeps a field the person changed while the demo was loaded', async () => {
+    const t = await createTestContext({ today: TODAY });
+    const own = await setUp(t);
+    await loadIt(t);
+    const row = must(await t.storage.businesses.get(t.businessId), 'business');
+    await t.storage.businesses.put({
+      ...row,
+      name: 'Neuer Name',
+      kind: 'bakery',
+      defaultVatBps: 260,
+      modules: ['team'],
+    });
+    await clearIt(t);
+    expect(await t.storage.businesses.get(t.businessId)).toMatchObject({
+      name: 'Neuer Name',
+      kind: 'bakery',
+      defaultVatBps: 260,
+      modules: ['team'],
+      // Not changed: given back from before the demo.
+      targetFoodCostBps: own.targetFoodCostBps,
+      setupAt: own.setupAt,
+    });
+  }, 60_000);
+
+  it('resets only the fields that still equal the demo values when there is no snapshot', async () => {
+    const t = await createTestContext({ today: TODAY });
+    await loadIt(t);
+    // A demo of an older version: no snapshot; the person changed the VAT and the functions.
+    const row = must(await t.storage.businesses.get(t.businessId), 'business');
+    const { preDemo: _preDemo, ...legacy } = row; // eslint-disable-line @typescript-eslint/no-unused-vars
+    await t.storage.businesses.put({ ...legacy, defaultVatBps: 260, modules: ['team'] });
+    await clearIt(t);
+    const after = await t.storage.businesses.get(t.businessId);
+    expect(after).toMatchObject({
+      name: 'Testküche',
+      kind: 'restaurant',
+      targetFoodCostBps: 3000,
+      defaultVatBps: 260,
+      modules: ['team'],
+    });
+    expect(after?.setupAt).toBeUndefined();
+    expect(after?.demo).toBeUndefined();
+  }, 60_000);
+
+  it('never takes an id of a real generator for one of the demo', () => {
+    let seed = 1;
+    const next = createIdGenerator(
+      () => 1_800_000_000_000,
+      (length) => Uint8Array.from({ length }, () => (seed = (seed * 48_271) % 2_147_483_647) % 256),
+    );
+    const businessId = next();
+    for (let count = 0; count < 200; count += 1) {
+      expect(isDemoId(next(), businessId)).toBe(false);
+    }
+    expect(isDemoId(businessId, businessId)).toBe(false);
+    expect(isDemoId(counterIds(businessId)(), businessId)).toBe(true);
+  });
+
+  it('leaves the storage as it was when clearing fails midway', async () => {
+    const { t } = await loaded();
+    const before = JSON.stringify([
+      await snapshot(t),
+      await t.storage.businesses.get(t.businessId),
+      await t.storage.events.ofBusiness(t.businessId),
+    ]);
+    const events = t.storage.events;
+    let appended = 0;
+    t.storage.events = {
+      ...events,
+      append: async (event) => {
+        appended += 1;
+        if (appended === 2) {
+          throw new Error('disk full');
+        }
+        return events.append(event);
+      },
+    };
+    const useCases = createUseCases({ ...t.ctx, storage: t.storage });
+    await expect(
+      useCases['demo.clear']({ commandId: t.cmd(), businessId: t.businessId, confirm: true }),
+    ).rejects.toThrow('disk full');
+    t.storage.events = events;
+    const after = JSON.stringify([
+      await snapshot(t),
+      await t.storage.businesses.get(t.businessId),
+      await t.storage.events.ofBusiness(t.businessId),
+    ]);
+    expect(after).toBe(before);
+  }, 60_000);
 });

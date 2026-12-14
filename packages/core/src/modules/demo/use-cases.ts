@@ -14,14 +14,8 @@ import {
   type Storage,
   type TableName,
 } from '../../ports/storage';
-import { DEFAULT_TARGET_FOOD_COST_BPS, DEFAULT_VAT_BPS } from '../../domain/vat';
-import type { Business } from '../../model/business';
-import {
-  DEFAULT_BUSINESS_NAMES,
-  DEMO_BUSINESS_NAME,
-  type DemoContents,
-  type DemoCounts,
-} from './contract';
+import type { DemoContents, DemoCounts } from './contract';
+import { withoutDemo } from './profile';
 import { hasOwnData, splitRows } from './own-data';
 import { createScratchStorage } from './scratch-storage';
 import { counterIds } from './support';
@@ -48,23 +42,6 @@ export const DEMO_CONTENTS: DemoContents = {
 interface Row {
   id: Id;
   businessId: Id;
-}
-
-/** The business as a new one, once the demo is gone: its first name and the app's defaults. */
-function withoutDemo(row: Business): Business {
-  const {
-    modules: _modules, // eslint-disable-line @typescript-eslint/no-unused-vars
-    setupAt: _setupAt, // eslint-disable-line @typescript-eslint/no-unused-vars
-    demo: _demo, // eslint-disable-line @typescript-eslint/no-unused-vars
-    ...rest
-  } = row;
-  return {
-    ...rest,
-    name: row.name === DEMO_BUSINESS_NAME ? (DEFAULT_BUSINESS_NAMES[0] ?? row.name) : row.name,
-    kind: 'restaurant',
-    targetFoodCostBps: DEFAULT_TARGET_FOOD_COST_BPS,
-    defaultVatBps: DEFAULT_VAT_BPS,
-  };
 }
 
 /**
@@ -311,8 +288,9 @@ export function createDemoUseCases(ctx: AppContext) {
       // so the rows to keep are written back after it, with the events of the business.
       const { keep } = await splitRows(storage, input.businessId);
       const events = await storage.events.ofBusiness(input.businessId);
+      const loaded = events.filter((event) => event.type === 'demo.loaded').at(-1);
       await storage.purge(input.businessId);
-      await storage.businesses.add(withoutDemo(row));
+      await storage.businesses.add(withoutDemo(row, loaded?.at));
       for (const [name, rows] of keep) {
         await addRows(storage, name, rows);
       }
