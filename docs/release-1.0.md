@@ -119,8 +119,8 @@ Zusammen rund **68 Einheiten** (je ein Thema, unter 400 Zeilen, `pnpm check` gr�
 | Phase | Stand |
 | --- | --- |
 | 0 Umfang | erledigt (14.12.2026) |
-| 1 Stabil auf 1.0-RC | in Arbeit (ab 14.12.2026): alle Befunde mit hohem Risiko behoben (F-06, F-07, F-16, F-17, F-25, F-33, U-01 bis U-05, TD-51); Lager, Einkauf, Rezepte, Produktion, Cockpit und Rahmen behoben; Auslieferung ausgeblendet, Verkauf gebaut (F-30); Sicherheit und Budget des Pakets in Arbeit |
-| 2 Onestrand Kitchen | nicht begonnen |
+| 1 Stabil auf 1.0-RC | in Arbeit (ab 14.12.2026): alle Befunde mit hohem Risiko behoben (F-06, F-07, F-16, F-17, F-25, F-33, U-01 bis U-05, TD-51); Lager, Einkauf, Rezepte, Produktion, Cockpit und Rahmen behoben; Auslieferung ausgeblendet, Verkauf gebaut (F-30); Sicherheit erledigt (TD-30 im Web Worker, CSP und Header enger, Grenzen für Sicherung und Fotos beim Einlesen, Service Worker geprüft) und Budget für das Paket in `pnpm check` (`pnpm bundle:budget`); offen: F-09, Gegenprüfung U-06 bis U-09, Margen auf schmalen Bildschirmen |
+| 2 Onestrand Kitchen | in Arbeit (ab 14.12.2026): ADR-0038; Modul `brand` und App-Zeichen in Arbeit |
 | 3 Deutsch und Englisch | nicht begonnen |
 | 4 Doku | nicht begonnen |
 | 5 Release 1.0.0 | nicht begonnen |
