@@ -6,7 +6,9 @@ import { Donut } from './Donut';
 import { HBarChart } from './HBarChart';
 import { LineChart } from './LineChart';
 import { ProgressBar } from './ProgressBar';
+import { RangeChart } from './RangeChart';
 import { Sparkline } from './Sparkline';
+import { displayMessages } from '../messages.display';
 
 const WEEK = [
   { label: 'Mo', value: 1840, second: 560 },
@@ -613,5 +615,76 @@ describe('geometry never contains NaN', () => {
     const line = render(<LineChart {...base} data={one} />);
     expect(line.container.querySelectorAll('svg path')).toHaveLength(0);
     expect(line.container.querySelectorAll('svg circle')).toHaveLength(1);
+  });
+});
+
+describe('RangeChart', () => {
+  const tenths = (value: number) => `${String(value / 10)} °C`;
+  const freezer = [
+    { label: '09.11.', high: -185, low: -200 },
+    { label: '10.11.', high: -175, low: -190 },
+    { label: '11.11.' },
+    { label: '12.11.', high: -182, low: -195 },
+  ];
+
+  function freezerChart() {
+    return render(
+      <RangeChart
+        summary="Tiefkühler"
+        categoryLabel="Tag"
+        valueLabel="Wärmster Wert"
+        lowLabel="Kältester Wert"
+        bandMax={-180}
+        bandLabel="Bereich"
+        missingText="Keine Messung"
+        data={freezer}
+        formatValue={tenths}
+      />,
+    );
+  }
+
+  it('goes below zero: the ticks are the real values of a freezer', () => {
+    const { container } = freezerChart();
+    const ticks = [...container.querySelectorAll('svg g text')].map((text) => text.textContent);
+    expect(ticks).toContain('-18 °C');
+    expect(ticks).toContain('-20 °C');
+    expect(ticks.every((tick) => !tick.startsWith('0'))).toBe(true);
+  });
+
+  it('leaves a gap for a day without a measurement and says so in the table', () => {
+    const { container } = freezerChart();
+    const lines = [...container.querySelectorAll('svg path')].map((path) => path.getAttribute('d'));
+    expect(lines).toHaveLength(2);
+    for (const d of lines) {
+      // Two pieces: before and after the 11.11.
+      expect(d?.match(/M/g)).toHaveLength(2);
+    }
+    const missing = screen.getByRole('row', { name: /11\.11\./ });
+    expect(within(missing).getAllByText('Keine Messung')).toHaveLength(2);
+  });
+
+  it('shows the range as a band with its limit and marks a value outside it', () => {
+    const { container } = freezerChart();
+    expect(container.querySelector('[data-band]')).not.toBeNull();
+    expect(container.querySelectorAll('[data-limit]')).toHaveLength(1);
+    // Only -17.5 °C on the 10.11. is warmer than -18 °C.
+    expect(container.querySelectorAll('[data-outside]')).toHaveLength(1);
+    expect(screen.getByText('Bereich')).toBeTruthy();
+  });
+
+  it('draws no band for an area without a range, and says when there is nothing', () => {
+    const { container } = render(
+      <RangeChart
+        summary="s"
+        categoryLabel="Tag"
+        valueLabel="Wärmster Wert"
+        lowLabel="Kältester Wert"
+        bandLabel="Bereich"
+        missingText="Keine Messung"
+        data={[{ label: '09.11.' }, { label: '10.11.' }]}
+      />,
+    );
+    expect(container.querySelector('[data-band]')).toBeNull();
+    expect(screen.getByText(displayMessages.chart.empty)).toBeTruthy();
   });
 });

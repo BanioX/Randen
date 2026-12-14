@@ -38,6 +38,35 @@ export function niceScale(top: number, steps = 3): NiceScale {
   return { max: ticks[count] ?? step, ticks };
 }
 
+export interface NiceRange {
+  min: number;
+  max: number;
+  /** The tick values from `min` to `max`. */
+  ticks: number[];
+}
+
+/**
+ * A round axis from at most `low` to at least `high`, also below zero (temperatures of a freezer):
+ * about `steps` steps of 1, 2, 2.5 or 5 times a power of ten.
+ */
+export function niceRange(low: number, high: number, steps = 4): NiceRange {
+  const lo = Number.isFinite(low) ? low : 0;
+  const hi = Number.isFinite(high) ? Math.max(high, lo) : lo;
+  const span = hi - lo || Math.max(1, Math.abs(hi) / 10);
+  const rough = span / Math.max(1, steps);
+  const magnitude = 10 ** Math.floor(Math.log10(rough));
+  const normalized = rough / magnitude;
+  const factor =
+    normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 2.5 ? 2.5 : normalized <= 5 ? 5 : 10;
+  const step = factor * magnitude;
+  const first = Math.floor(lo / step + 1e-9);
+  const last = Math.max(first + 1, Math.ceil(hi / step - 1e-9));
+  const ticks = Array.from({ length: last - first + 1 }, (_, index) =>
+    Number(((first + index) * step).toPrecision(12)),
+  );
+  return { min: ticks[0] ?? lo, max: ticks[ticks.length - 1] ?? hi, ticks };
+}
+
 /** Width of a line of text in the chart font, estimated: good enough to keep labels apart. */
 export function textWidth(text: string, fontSize = 12): number {
   return text.length * fontSize * 0.6;

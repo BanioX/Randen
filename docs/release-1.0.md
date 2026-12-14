@@ -119,7 +119,7 @@ Zusammen rund **68 Einheiten** (je ein Thema, unter 400 Zeilen, `pnpm check` gr�
 | Phase | Stand |
 | --- | --- |
 | 0 Umfang | erledigt (14.12.2026) |
-| 1 Stabil auf 1.0-RC | in Arbeit (ab 14.12.2026): alle Befunde mit hohem Risiko behoben (F-06, F-07, F-16, F-17, F-25, F-33, U-01 bis U-05, TD-51); Lager, Einkauf, Rezepte, Produktion, Cockpit und Rahmen behoben; Auslieferung ausgeblendet, Verkauf gebaut (F-30); Sicherheit und Budget des Pakets erledigt (ADR-0038: HSTS, Grenze f체r Sicherungsdateien, `pnpm bundle:check`, TD-30 widerlegt); F-09 und U-06 bis U-09 behoben, keine best채tigten Fehler offen; offen in Phase 1: TD-46 und TD-55 (Selbstkontrolle) |
+| 1 Stabil auf 1.0-RC | in Arbeit (ab 14.12.2026): alle Befunde mit hohem Risiko behoben (F-06, F-07, F-16, F-17, F-25, F-33, U-01 bis U-05, TD-51); Lager, Einkauf, Rezepte, Produktion, Cockpit und Rahmen behoben; Auslieferung ausgeblendet, Verkauf gebaut (F-30); Sicherheit und Budget des Pakets erledigt (ADR-0038: HSTS, Grenze f체r Sicherungsdateien, `pnpm bundle:check`, TD-30 widerlegt); F-09 und U-06 bis U-09 behoben, keine best채tigten Fehler offen; TD-46 erledigt (Temperaturdiagramm neu); offen in Phase 1: TD-55 (K체rzel je Kontrolle) |
 | 2 Onestrand Kitchen | nicht begonnen |
 | 3 Deutsch und Englisch | nicht begonnen |
 | 4 Doku | nicht begonnen |

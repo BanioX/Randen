@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { columnPath, labelIndices, niceScale, px, safe } from './scale';
+import { columnPath, labelIndices, niceRange, niceScale, px, safe } from './scale';
 
 describe('safe and px', () => {
   it('turns anything that is not a positive finite number into zero', () => {
@@ -43,6 +43,29 @@ describe('niceScale', () => {
       expect(scale.ticks.length).toBeGreaterThanOrEqual(3);
       expect(scale.ticks.length).toBeLessThanOrEqual(4);
     }
+  });
+});
+
+describe('niceRange', () => {
+  it('covers a freezer below zero with round ticks', () => {
+    // -21 to -18 °C in tenths, the limit at -18 °C.
+    expect(niceRange(-210, -180)).toEqual({
+      min: -210,
+      max: -180,
+      ticks: [-210, -200, -190, -180],
+    });
+  });
+
+  it('spans zero for a cold room and its band', () => {
+    expect(niceRange(0, 75)).toEqual({ min: 0, max: 80, ticks: [0, 20, 40, 60, 80] });
+    expect(niceRange(-5, 50).ticks).toEqual([-20, 0, 20, 40, 60]);
+  });
+
+  it('opens a single value into one step and never draws NaN', () => {
+    const one = niceRange(40, 40);
+    expect(one.min).toBeLessThanOrEqual(40);
+    expect(one.max).toBeGreaterThan(40);
+    expect(niceRange(Number.NaN, Number.NaN).ticks.every(Number.isFinite)).toBe(true);
   });
 });
 

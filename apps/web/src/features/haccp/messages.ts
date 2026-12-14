@@ -114,6 +114,8 @@ export const haccpMessages = {
       warmest: 'Wärmster Wert',
       coolest: 'Kältester Wert',
       noRange: 'ohne Bereich',
+      band: 'Bereich',
+      missing: 'Keine Messung',
     },
     table: {
       caption: 'Messungen',
