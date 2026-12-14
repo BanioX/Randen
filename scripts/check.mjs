@@ -15,7 +15,16 @@ import { readFileSync } from 'node:fs';
 const root = new URL('..', import.meta.url);
 
 /** The steps in the order of the CI (.github/workflows/ci.yml): cheap ones first. */
-const STEPS = ['licenses:check', 'format:check', 'lint', 'typecheck', 'contrast', 'test', 'build'];
+const STEPS = [
+  'licenses:check',
+  'format:check',
+  'lint',
+  'typecheck',
+  'contrast',
+  'test',
+  'build',
+  'bundle:budget',
+];
 const OPTIONAL = { '--e2e': 'e2e' };
 
 const args = process.argv.slice(2);

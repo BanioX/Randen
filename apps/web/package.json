@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "e2e": "playwright test",
-    "preview:shots": "node scripts/preview.ts"
+    "preview:shots": "node scripts/preview.ts",
+    "bundle:budget": "node scripts/bundle-budget.ts"
   },
   "dependencies": {
     "@randen/core": "workspace:*",

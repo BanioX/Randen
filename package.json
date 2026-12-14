@@ -23,7 +23,8 @@
     "licenses:check": "node scripts/check-licenses.mjs",
     "check": "node scripts/check.mjs",
     "contrast": "node scripts/check-contrast.mjs",
-    "build:cf": "node scripts/build-cf.mjs"
+    "build:cf": "node scripts/build-cf.mjs",
+    "bundle:budget": "pnpm --filter @randen/web bundle:budget"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
