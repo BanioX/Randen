@@ -7,7 +7,7 @@ import {
   type PlanWeek,
   type WeighingRow,
 } from '@randen/core';
-import { Trash2, Users } from 'lucide-react';
+import { Scale, Trash2, Users } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { errorText, useCommand, useToday } from '../../app/hooks';
 import { Button } from '../../ui/Button';
@@ -156,15 +156,34 @@ export function MealsPanel({ week }: { week: PlanWeek }) {
       <Section
         title={t.weighings.title}
         hint={t.weighings.caption}
-        action={{
-          label: t.weighings.add,
-          onClick: () => {
-            setAdding(true);
-          },
-        }}
+        // One place per action: the empty state carries it until there is a first weighing.
+        action={
+          week.weighings.length === 0
+            ? undefined
+            : {
+                label: t.weighings.add,
+                onClick: () => {
+                  setAdding(true);
+                },
+              }
+        }
       >
         {week.weighings.length === 0 ? (
-          <p className="text-ink-muted">{t.weighings.empty}</p>
+          <EmptyState
+            icon={Scale}
+            title={t.weighings.title}
+            text={t.weighings.empty}
+            action={
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setAdding(true);
+                }}
+              >
+                {t.weighings.add}
+              </Button>
+            }
+          />
         ) : (
           <GroupedList label={t.weighings.title}>
             {week.weighings.map((weighing) => (

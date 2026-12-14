@@ -177,6 +177,23 @@ describe('PlanPage', () => {
   );
 
   it(
+    'keeps the add action in one place: the empty state first, the section once there is a weighing',
+    async () => {
+      const view = await renderPlan();
+      expect(await screen.findByText(t.weighings.empty)).toBeTruthy();
+      expect(screen.getAllByRole('button', { name: t.weighings.add })).toHaveLength(1);
+      await view.user.click(screen.getByRole('button', { name: t.weighings.add }));
+      const dialog = await screen.findByRole('dialog', { name: t.weighings.add });
+      await view.user.type(within(dialog).getByLabelText(t.weighings.grams), '1000');
+      await view.user.click(within(dialog).getByRole('button', { name: t.weighings.action }));
+      expect(await screen.findByText('1 kg')).toBeTruthy();
+      expect(screen.queryByText(t.weighings.empty)).toBeNull();
+      expect(screen.getAllByRole('button', { name: t.weighings.add })).toHaveLength(1);
+    },
+    SLOW,
+  );
+
+  it(
     'shows the revenue and the cost of a day only under «Erweitert»',
     async () => {
       writeDetailed(false);
