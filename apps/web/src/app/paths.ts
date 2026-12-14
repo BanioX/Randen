@@ -26,6 +26,8 @@ export const paths = {
   articleEdit: (articleId: string) => `/articles/${articleId}/edit`,
   suppliers: () => '/suppliers',
   supplierNew: () => '/suppliers/new',
+  /** The supplier form, starting on «Markt». */
+  marketNew: () => '/suppliers/new?kind=market',
   supplier: (supplierId: string) => `/suppliers/${supplierId}`,
 
   // Wo ist was?

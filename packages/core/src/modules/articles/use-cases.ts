@@ -880,6 +880,7 @@ export function createArticlesUseCases(ctx: AppContext) {
       id: supplier.id,
       name: supplier.name,
       ...defined({
+        kind: supplier.kind === 'market' ? ('market' as const) : undefined,
         customerNumber: supplier.customerNumber,
         phone: supplier.phone,
         email: supplier.email,
@@ -967,6 +968,8 @@ export function createArticlesUseCases(ctx: AppContext) {
         orderDays: sortWeekdays(input.orderDays),
         deliveryDays: sortWeekdays(input.deliveryDays),
         ...defined({
+          kind: input.kind === 'market' ? ('market' as const) : undefined,
+          categoryOrder: input.categoryOrder,
           customerNumber: input.customerNumber,
           phone: input.phone,
           email: input.email,
@@ -985,8 +988,24 @@ export function createArticlesUseCases(ctx: AppContext) {
     return runCommand('suppliers.update', input.commandId, async () => {
       const { businessId, supplierId } = input;
       const row = await requireRow(storage.suppliers, businessId, supplierId, 'Supplier');
+      if (input.kind === 'market' && row.kind !== 'market') {
+        const orders = alive(await storage.orders.ofBusiness(businessId));
+        if (orders.some((order) => order.supplierId === row.id && isOpenOrder(order))) {
+          throw new CommandError('in_use', 'An open order still names the supplier');
+        }
+      }
+      if (input.kind === 'supplier' && row.kind === 'market') {
+        const lines = await storage.shoppingLines.ofBusiness(businessId);
+        const open = (line: (typeof lines)[number]) =>
+          line.deletedAt === undefined && line.deliveryId === undefined;
+        if (lines.some((line) => line.supplierId === row.id && open(line))) {
+          throw new CommandError('in_use', 'The shopping list still names the market');
+        }
+      }
       const patch: Record<string, unknown> = {
         ...input,
+        // A delivering supplier carries no `kind`: «supplier» clears it.
+        ...(input.kind === undefined ? {} : { kind: input.kind === 'market' ? 'market' : null }),
         ...defined({
           orderDays: input.orderDays === undefined ? undefined : sortWeekdays(input.orderDays),
           deliveryDays:

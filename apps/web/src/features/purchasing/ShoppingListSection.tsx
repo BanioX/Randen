@@ -5,10 +5,11 @@ import {
   type Id,
   type ShoppingItem,
 } from '@randen/core';
-import { Check, ListPlus, ShoppingBasket, X } from 'lucide-react';
+import { Check, ListPlus, ShoppingBasket, Store, X } from 'lucide-react';
 import { useId, useState } from 'react';
+import { paths } from '../../app/paths';
 import { errorText, useCommand, useMoney, useQuery } from '../../app/hooks';
-import { Button } from '../../ui/Button';
+import { Button, ButtonLink } from '../../ui/Button';
 import { ChoiceChips } from '../../ui/ChoiceChips';
 import { EmptyState } from '../../ui/EmptyState';
 import { FormActions } from '../../ui/FormActions';
@@ -333,6 +334,14 @@ export function ShoppingListSection({
               onMarket(next === ALL ? undefined : next);
             }}
           />
+        ) : null}
+        {data?.markets.length === 0 ? (
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 text-sm text-ink-muted">
+            <span>{t.noMarket}</span>
+            <ButtonLink to={paths.marketNew()} variant="secondary" size="sm" icon={Store}>
+              {t.createMarket}
+            </ButtonLink>
+          </p>
         ) : null}
         {data === undefined ? null : data.count === 0 ? (
           <EmptyState

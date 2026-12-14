@@ -130,6 +130,9 @@ export const purchasingMessages = {
     allMarkets: 'Alle Märkte',
     empty:
       'Die Einkaufsliste ist leer. Was unter den Mindestbestand fällt oder fehlt, erscheint hier.',
+    noMarket:
+      'Du hast noch keinen Markt erfasst. Mit einem Markt ordnet sich die Liste nach deinem Gang.',
+    createMarket: 'Markt erfassen',
     add: 'Zeile hinzufügen',
     addTitle: 'Auf die Einkaufsliste',
     mode: 'Was',
@@ -166,6 +169,8 @@ export const purchasingMessages = {
       title: 'Beleg',
       market: 'Markt',
       noMarket: 'Ohne Markt',
+      noMarketYet: 'Du hast noch keinen Markt erfasst. Erfasse ihn, dann steht er hier zur Wahl.',
+      createMarket: 'Markt erfassen',
       date: 'Eingekauft am',
       document: 'Beleg-Nr.',
       total: 'Belegtotal',

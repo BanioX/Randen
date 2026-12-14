@@ -394,12 +394,25 @@ export const articlesMessages = {
       close: 'Schliessen',
     },
     form: {
-      createTitle: 'Lieferant erfassen',
+      createTitle: 'Lieferant oder Markt erfassen',
       editTitle: 'Lieferant bearbeiten',
       save: 'Sichern',
       cancel: 'Abbrechen',
       saved: 'Gesichert',
       sections: { supplier: 'Lieferant', days: 'Bestellen und liefern', more: 'Weitere Angaben' },
+      kind: 'Art',
+      kinds: { supplier: 'Lieferant', market: 'Markt' },
+      kindHint: {
+        supplier: 'Liefert dir die Ware, du bestellst bei ihm.',
+        market:
+          'Cash & Carry oder Markt: Du holst die Ware selbst. Er erscheint in der Einkaufsliste.',
+      },
+      kindLocked: {
+        supplier:
+          'Die Einkaufsliste nennt diesen Markt noch. Hake die Zeilen ab oder entferne sie, dann kannst du die Art ändern.',
+        market:
+          'Eine offene Bestellung nennt diesen Lieferanten noch. Schliesse sie ab, dann kannst du die Art ändern.',
+      },
       name: 'Name',
       duplicate: 'Diesen Lieferanten gibt es schon. Wähle einen anderen Namen.',
       customerNumber: 'Kundennummer',

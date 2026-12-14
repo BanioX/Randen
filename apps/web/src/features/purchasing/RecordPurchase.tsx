@@ -15,7 +15,7 @@ import {
   type Rappen,
   type ReceiptAmountKind,
 } from '@randen/core';
-import { Plus, X } from 'lucide-react';
+import { Plus, Store, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import {
@@ -27,7 +27,8 @@ import {
   useToday,
 } from '../../app/hooks';
 import { NotFoundPage } from '../../app/NotFoundPage';
-import { Button } from '../../ui/Button';
+import { paths } from '../../app/paths';
+import { Button, ButtonLink } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { Checkbox } from '../../ui/Checkbox';
 import { ChoiceChips } from '../../ui/ChoiceChips';
@@ -462,6 +463,14 @@ function RecordForm({ draft, onBooked }: { draft: Draft; onBooked: (marketId?: I
     >
       <Section title={t.head.title}>
         <Card>
+          {draft.markets.length === 0 ? (
+            <p className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted">
+              <span>{t.head.noMarketYet}</span>
+              <ButtonLink to={paths.marketNew()} variant="secondary" size="sm" icon={Store}>
+                {t.head.createMarket}
+              </ButtonLink>
+            </p>
+          ) : null}
           <div className="grid gap-4 md:grid-cols-2">
             {draft.markets.length === 0 ? null : (
               <SelectField

@@ -129,4 +129,33 @@ describe('SupplierNewPage', () => {
     expect(screen.getByRole('alert').textContent).toBe(messages.errors.codes.duplicate_name);
     expect(alive(await context.storage.suppliers.ofBusiness(context.businessId))).toHaveLength(2);
   });
+
+  it('creates a market through the form and puts it on the shopping list', async () => {
+    const { user, t: context } = await renderApp(<SupplierNewPage />, {
+      route: paths.supplierNew(),
+      path: '/suppliers/new',
+      routes: [{ path: '/suppliers/:supplierId', element: <SupplierDetailPage /> }],
+    });
+    await screen.findByRole('heading', { level: 1, name: t.form.createTitle });
+    await user.click(screen.getByRole('radio', { name: t.form.kinds.market }));
+    // A market has no order and delivery days.
+    expect(screen.queryByRole('group', { name: t.form.orderDays })).toBeNull();
+    await user.type(screen.getByLabelText(t.form.name), 'Markt Süd');
+    await user.type(screen.getByLabelText(t.form.customerNumber), '4711');
+    await user.click(screen.getByRole('button', { name: t.form.save }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Markt Süd' })).toBeTruthy();
+    const stored = alive(await context.storage.suppliers.ofBusiness(context.businessId)).find(
+      (supplier) => supplier.name === 'Markt Süd',
+    );
+    expect(stored).toMatchObject({ kind: 'market', customerNumber: '4711', orderDays: [] });
+    const list = await context.useCases['shopping.list']({ businessId: context.businessId });
+    expect(list.markets.map((market) => market.name)).toEqual(['Markt Süd']);
+  });
+
+  it('starts on «Markt» when the link says so', async () => {
+    await renderApp(<SupplierNewPage />, { route: paths.marketNew(), path: '/suppliers/new' });
+    await screen.findByRole('heading', { level: 1, name: t.form.createTitle });
+    const market = screen.getByRole('radio', { name: t.form.kinds.market });
+    expect((market as HTMLInputElement).checked).toBe(true);
+  });
 });

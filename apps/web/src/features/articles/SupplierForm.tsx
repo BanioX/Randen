@@ -1,6 +1,7 @@
 import {
   CommandError,
   SupplierSchema,
+  type SupplierKind,
   WEEKDAYS,
   type Id,
   type OperationOutput,
@@ -10,7 +11,7 @@ import {
 import { useState, type SyntheticEvent, type ReactNode } from 'react';
 import { errorText, useCommand } from '../../app/hooks';
 import { Card } from '../../ui/Card';
-import { MultiChoiceChips } from '../../ui/ChoiceChips';
+import { ChoiceChips, MultiChoiceChips } from '../../ui/ChoiceChips';
 import { FormActions } from '../../ui/FormActions';
 import { MoneyField } from '../../ui/MoneyField';
 import { Section } from '../../ui/Section';
@@ -22,6 +23,7 @@ const t = articlesMessages.suppliers.form;
 type SupplierFacts = OperationOutput<'suppliers.get'>['supplier'];
 
 interface Draft {
+  kind: SupplierKind;
   name: string;
   customerNumber: string;
   phone: string;
@@ -33,6 +35,7 @@ interface Draft {
 }
 
 const EMPTY: Draft = {
+  kind: 'supplier',
   name: '',
   customerNumber: '',
   phone: '',
@@ -54,6 +57,8 @@ const textOrNull = (text: string) => (text.trim() === '' ? null : text.trim());
 interface SupplierFormProps {
   /** The supplier to change; without it the form creates one. */
   supplier?: SupplierFacts | undefined;
+  /** The kind the form starts with when it creates one. */
+  initialKind?: SupplierKind | undefined;
   /** `page` on a page of its own, `inline` inside a sheet. */
   placement: 'page' | 'inline';
   onSaved: (supplierId: Id) => void;
@@ -61,12 +66,19 @@ interface SupplierFormProps {
 }
 
 /** The fields of a supplier, for «Lieferant erfassen» and for editing in a sheet. */
-export function SupplierForm({ supplier, placement, onSaved, onCancel }: SupplierFormProps) {
+export function SupplierForm({
+  supplier,
+  initialKind,
+  placement,
+  onSaved,
+  onCancel,
+}: SupplierFormProps) {
   const run = useCommand();
   const [draft, setDraft] = useState<Draft>(() =>
     supplier === undefined
-      ? EMPTY
+      ? { ...EMPTY, kind: initialKind ?? 'supplier' }
       : {
+          kind: supplier.kind ?? 'supplier',
           name: supplier.name,
           customerNumber: supplier.customerNumber ?? '',
           phone: supplier.phone ?? '',
@@ -89,6 +101,8 @@ export function SupplierForm({ supplier, placement, onSaved, onCancel }: Supplie
   const emailError =
     email !== '' && !SupplierSchema.shape.email.safeParse(email).success ? t.emailInvalid : null;
   const duplicate = failure instanceof CommandError && failure.code === 'duplicate_name';
+  const kindLocked = failure instanceof CommandError && failure.code === 'in_use';
+  const market = draft.kind === 'market';
 
   async function save(): Promise<Id> {
     const optional = {
@@ -98,10 +112,17 @@ export function SupplierForm({ supplier, placement, onSaved, onCancel }: Supplie
       minOrderRappen: draft.minOrderRappen,
       note: textOrNull(draft.note),
     };
-    const days = { orderDays: draft.orderDays, deliveryDays: draft.deliveryDays };
+    // A market has no order and delivery days and no minimum order value (ADR-0015).
+    const days = market
+      ? { orderDays: [], deliveryDays: [] }
+      : { orderDays: draft.orderDays, deliveryDays: draft.deliveryDays };
+    if (market) {
+      optional.minOrderRappen = null;
+    }
     if (supplier !== undefined) {
       await run('suppliers.update', {
         supplierId: supplier.id,
+        kind: draft.kind,
         name: draft.name,
         ...days,
         ...optional,
@@ -109,6 +130,7 @@ export function SupplierForm({ supplier, placement, onSaved, onCancel }: Supplie
       return supplier.id;
     }
     const created = await run('suppliers.create', {
+      ...(market ? { kind: 'market' as const } : {}),
       name: draft.name,
       ...days,
       ...(optional.customerNumber === null ? {} : { customerNumber: optional.customerNumber }),
@@ -156,6 +178,22 @@ export function SupplierForm({ supplier, placement, onSaved, onCancel }: Supplie
         {block(
           'grid gap-5 sm:grid-cols-2',
           <>
+            <ChoiceChips
+              legend={t.kind}
+              hint={market ? t.kindHint.market : t.kindHint.supplier}
+              segmented
+              options={[
+                { value: 'supplier', label: t.kinds.supplier },
+                { value: 'market', label: t.kinds.market },
+              ]}
+              value={draft.kind}
+              onChange={(kind) => {
+                change({ kind });
+                setFailure(null);
+              }}
+              error={kindLocked ? (market ? t.kindLocked.market : t.kindLocked.supplier) : null}
+              className="sm:col-span-2"
+            />
             <TextField
               label={t.name}
               required
@@ -196,39 +234,41 @@ export function SupplierForm({ supplier, placement, onSaved, onCancel }: Supplie
         )}
       </Section>
 
-      <Section title={t.sections.days} level={level}>
-        {block(
-          'space-y-5',
-          <>
-            <MultiChoiceChips
-              legend={t.orderDays}
-              hint={t.orderDaysHint}
-              options={DAY_OPTIONS}
-              value={draft.orderDays}
-              onChange={(orderDays) => {
-                change({ orderDays });
-              }}
-            />
-            <MultiChoiceChips
-              legend={t.deliveryDays}
-              options={DAY_OPTIONS}
-              value={draft.deliveryDays}
-              onChange={(deliveryDays) => {
-                change({ deliveryDays });
-              }}
-            />
-            <MoneyField
-              label={t.minOrder}
-              optional
-              value={draft.minOrderRappen}
-              onChange={(minOrderRappen) => {
-                change({ minOrderRappen });
-              }}
-              className="sm:max-w-xs"
-            />
-          </>,
-        )}
-      </Section>
+      {market ? null : (
+        <Section title={t.sections.days} level={level}>
+          {block(
+            'space-y-5',
+            <>
+              <MultiChoiceChips
+                legend={t.orderDays}
+                hint={t.orderDaysHint}
+                options={DAY_OPTIONS}
+                value={draft.orderDays}
+                onChange={(orderDays) => {
+                  change({ orderDays });
+                }}
+              />
+              <MultiChoiceChips
+                legend={t.deliveryDays}
+                options={DAY_OPTIONS}
+                value={draft.deliveryDays}
+                onChange={(deliveryDays) => {
+                  change({ deliveryDays });
+                }}
+              />
+              <MoneyField
+                label={t.minOrder}
+                optional
+                value={draft.minOrderRappen}
+                onChange={(minOrderRappen) => {
+                  change({ minOrderRappen });
+                }}
+                className="sm:max-w-xs"
+              />
+            </>,
+          )}
+        </Section>
+      )}
 
       <Section title={t.sections.more} level={level}>
         {block(

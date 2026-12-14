@@ -13,6 +13,7 @@ import { RappenSchema } from '../../money';
 import {
   ArticleKindSchema,
   ArticleSchema,
+  SupplierKindSchema,
   SupplierSchema,
   UnitPriceSchema,
 } from '../../model/article';
@@ -134,6 +135,8 @@ export type SupplierDay = z.infer<typeof SupplierDaySchema>;
 const SupplierFacts = {
   id: IdSchema,
   name: z.string(),
+  /** Only present for a market; missing means a delivering supplier. */
+  kind: SupplierKindSchema.optional(),
   customerNumber: z.string().optional(),
   phone: z.string().optional(),
   email: z.string().optional(),
@@ -225,6 +228,7 @@ const articleOptionalFields = {
 };
 
 const supplierOptionalFields = {
+  categoryOrder: SupplierSchema.shape.categoryOrder.unwrap(),
   customerNumber: SupplierSchema.shape.customerNumber.unwrap(),
   phone: SupplierSchema.shape.phone.unwrap(),
   email: SupplierSchema.shape.email.unwrap(),
@@ -486,6 +490,8 @@ export const articlesContract = {
     input: z.object({
       ...commandBase,
       name: SupplierSchema.shape.name,
+      /** `market`: where the kitchen fetches goods itself. Missing: a delivering supplier. */
+      kind: SupplierKindSchema.optional(),
       orderDays: SupplierSchema.shape.orderDays.default([]),
       deliveryDays: SupplierSchema.shape.deliveryDays.default([]),
       ...optional(supplierOptionalFields),
@@ -503,6 +509,7 @@ export const articlesContract = {
       ...commandBase,
       supplierId: IdSchema,
       name: SupplierSchema.shape.name.optional(),
+      kind: SupplierKindSchema.optional(),
       orderDays: SupplierSchema.shape.orderDays.optional(),
       deliveryDays: SupplierSchema.shape.deliveryDays.optional(),
       ...clearable(supplierOptionalFields),

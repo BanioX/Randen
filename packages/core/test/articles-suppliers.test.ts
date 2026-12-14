@@ -441,3 +441,116 @@ describe('suppliers.delete', () => {
     ).rejects.toMatchObject({ code: 'not_found' });
   });
 });
+
+describe('suppliers: markets by hand (F-07)', () => {
+  it('creates a market and shows it in the shopping list query', async () => {
+    const { t, run } = await setup();
+    const created = await run['suppliers.create']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      name: 'Markt Süd',
+      kind: 'market',
+      customerNumber: '4711',
+    });
+    const got = await run['suppliers.get']({
+      businessId: t.businessId,
+      supplierId: created.supplierId,
+    });
+    expect(got.supplier.kind).toBe('market');
+    const list = await run['shopping.list']({ businessId: t.businessId });
+    expect(list.markets.map((market) => market.name)).toEqual(['Markt Süd']);
+    expect(list.marketId).toBe(created.supplierId);
+  });
+
+  it('stays a delivering supplier without `kind`', async () => {
+    const { t, run } = await setup();
+    const created = await run['suppliers.create']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      name: 'Bäckerei Neu',
+    });
+    const got = await run['suppliers.get']({
+      businessId: t.businessId,
+      supplierId: created.supplierId,
+    });
+    expect(got.supplier.kind).toBeUndefined();
+    expect((await run['shopping.list']({ businessId: t.businessId })).markets).toEqual([]);
+  });
+
+  it('changes a supplier into a market and back', async () => {
+    const { t, run } = await setup();
+    const { supplierId } = await run['suppliers.create']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      name: 'Cash Mitte',
+    });
+    const toMarket = await run['suppliers.update']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      supplierId,
+      kind: 'market',
+    });
+    expect(toMarket.changed).toEqual(['kind']);
+    const back = await run['suppliers.update']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      supplierId,
+      kind: 'supplier',
+    });
+    expect(back.changed).toEqual(['kind']);
+    expect((await run['shopping.list']({ businessId: t.businessId })).markets).toEqual([]);
+  });
+
+  it('refuses to turn a market into a supplier while a list line names it', async () => {
+    const { t, run } = await setup();
+    const { supplierId } = await run['suppliers.create']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      name: 'Markt Ost',
+      kind: 'market',
+    });
+    await run['shopping.add']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      text: 'Servietten',
+      supplierId,
+    });
+    await expect(
+      run['suppliers.update']({
+        commandId: t.cmd(),
+        businessId: t.businessId,
+        supplierId,
+        kind: 'supplier',
+      }),
+    ).rejects.toMatchObject({ code: 'in_use' });
+  });
+
+  it('refuses to turn a supplier with an open order into a market', async () => {
+    const { t, kitchen, run } = await setup();
+    await t.storage.orders.add(
+      PurchaseOrderSchema.parse({
+        id: t.cmd(),
+        businessId: t.businessId,
+        createdAt: t.clock.now(),
+        updatedAt: t.clock.now(),
+        supplierId: kitchen.suppliers.wholesaler.id,
+        status: 'draft',
+        lines: [
+          {
+            articleId: Object.values(kitchen.articles)[0]?.id,
+            quantity: 1000,
+            pricePer1000: 100,
+          },
+        ],
+      }),
+    );
+    await expect(
+      run['suppliers.update']({
+        commandId: t.cmd(),
+        businessId: t.businessId,
+        supplierId: kitchen.suppliers.wholesaler.id,
+        kind: 'market',
+      }),
+    ).rejects.toMatchObject({ code: 'in_use' });
+  });
+});

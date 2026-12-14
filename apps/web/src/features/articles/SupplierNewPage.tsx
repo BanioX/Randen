@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { paths } from '../../app/paths';
 import { PageHeader } from '../../ui/PageHeader';
 import { useToast } from '../../ui/Toast';
@@ -11,11 +11,13 @@ const t = articlesMessages.suppliers;
 export function SupplierNewPage() {
   const navigate = useNavigate();
   const toast = useToast();
+  const [params] = useSearchParams();
   return (
     <>
       <PageHeader title={t.form.createTitle} back={{ to: paths.suppliers(), label: t.back }} />
       <SupplierForm
         placement="page"
+        initialKind={params.get('kind') === 'market' ? 'market' : undefined}
         onSaved={(supplierId) => {
           toast({ text: t.form.saved, tone: 'ok' });
           void navigate(paths.supplier(supplierId), { replace: true });
