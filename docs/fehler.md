@@ -50,17 +50,17 @@ Aus dem Auftrag vom 14.12.2026 ([`release-1.0.md`](release-1.0.md)). Jede Korrek
 | Nr. | Fehler | Behoben |
 | --- | --- | --- |
 | F-07 | Ein Markt (Cash & Carry) liess sich nur über die Demo anlegen | `2e39dec`, `bd1e6e2`: «Lieferant oder Markt erfassen» mit der Wahl der Art; `suppliers.create` und `suppliers.update` nehmen `kind`; leere Einkaufsliste und Einkauf im Markt führen zu «Markt erfassen». Ein Wechsel der Art ist gesperrt, solange Artikel oder offene Bestellungen (zum Markt) oder offene Zeilen der Einkaufsliste (zum Lieferanten) daran hängen |
+| U-01 | Das Formular «Betrieb» setzte Änderungen zurück, die anderswo gemacht wurden (teilweise bestätigt: Name, Betriebsart, Ziel und MWST; Funktionen und Einrichtung waren nie betroffen, weil `business.update` pro Feld zusammenführt) | `ad8f32b`, `24762e6`: Sichern schickt nur, was die Person im Formular geändert hat |
+| U-02 | Nach dem Zurückholen buchte eine entfernte oder ausgeschaltete Person weiter | `ad8f32b`: Beim Start gilt die gemerkte Person nur, wenn sie im Betrieb liegt, nicht entfernt und aktiv ist; sonst die erste aktive Person |
+| U-03 | Die handelnde Person liess sich ausschalten, obwohl ihr Entfernen verweigert wurde | `ad8f32b`, `24762e6`: `staff.save` verweigert es; das Blatt sperrt den Schalter und sagt warum |
+| U-04 | «Alles löschen» behielt den Tag der letzten Sicherung | `ad8f32b`: Der Wert von `randen:last-backup` wird entfernt, der Schlüssel bleibt |
 
-## Gefunden, Gegenprüfung offen (9)
+## Gefunden, Gegenprüfung offen (5)
 
 Die zweite Prüfung dieser Befunde brach am Nutzungslimit ab. Sie gelten erst als Fehler, wenn sie nachgeprüft sind.
 
 | Nr. | Bereich | Befund | Risiko laut Fund | Ort |
 | --- | --- | --- | --- | --- |
-| U-01 | Betrieb | Das Formular «Betrieb» startet mit dem Stand beim Start der App; Sichern kann das Einrichten und frühere Änderungen zurücksetzen | hoch | `apps/web/src/features/settings/BusinessPage.tsx:49` |
-| U-02 | Sicherung | Wiederherstellen übernimmt die aktive Person der Sicherung nicht; eine entfernte Person bucht weiter | mittel | `apps/web/src/features/settings/RestoreSection.tsx:195` |
-| U-03 | Team | Die handelnde Person lässt sich ausschalten, obwohl ihr Entfernen verweigert wird | mittel | `packages/core/src/modules/settings/use-cases.ts:87` |
-| U-04 | Sicherung | «Alles löschen» behält den Tag der letzten Sicherung | tief | `apps/web/src/features/settings/DeleteSection.tsx:37` |
 | U-05 | Sicherung | Eine passwortgeschützte Sicherung einer neueren Version heisst «beschädigt» statt «zu neu» | tief | `apps/web/src/features/settings/backup-crypto.ts:112` |
 | U-06 | Eingabe | Eine getippte Einheit ändert nur die Anzeige; wird sie wieder gelöscht, liest der verborgene Schalter kg/l die Zahl 1000-fach falsch | mittel | `apps/web/src/ui/QuantityField.tsx:143` |
 | U-07 | Rahmen | Zurückwischen vom linken Rand verlässt die Seite, auch wenn ein Sheet offen ist | mittel | `apps/web/src/app/use-edge-swipe-back.ts:48` |
