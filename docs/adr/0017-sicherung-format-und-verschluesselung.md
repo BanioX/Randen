@@ -39,4 +39,4 @@ Die Daten liegen nur auf dem Gerät (ADR-0006). Ohne Konto und Server ist die Si
 - Die Sicherung `packages/core/test/fixtures/backup-2026-12-14.json` (aus der Test-Küche) muss sich in jeder späteren Version zurückholen lassen; ihre Prüfsumme ist im Test festgehalten.
 
 
-Verlauf der Revision: 1 (14.12.2026) erste Revision; 2 (14.12.2026) Artikel tragen `allergensUnchecked` (F-06).
+Verlauf der Revision: 1 (14.12.2026) erste Revision; 2 (14.12.2026) Artikel tragen `allergensUnchecked` (F-06); 3 (14.12.2026) der Betrieb trägt `preDemo`, die eigene Einrichtung vor dem Laden der Demo (F-25).

@@ -23,7 +23,7 @@ export const BACKUP_VERSION = 1;
  * does not help. A file with a higher revision is refused by an older app instead of being read with the
  * unknown parts dropped. Files from before this field count as revision 1.
  */
-export const SCHEMA_REVISION = 2;
+export const SCHEMA_REVISION = 3;
 
 /** One table of the business, by its name in the storage. */
 export const TableNameSchema = z.enum(Object.keys(TABLE_SCHEMAS) as [TableName, ...TableName[]]);

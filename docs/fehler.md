@@ -6,7 +6,7 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 
 **Risiko:** hoch = falsche Angaben zu Allergenen oder Selbstkontrolle, Datenverlust oder ein Hauptablauf, der nicht aufgeht · mittel = falsche Zahl oder irreführende Anzeige auf einem Nebenweg · tief = Schönheitsfehler.
 
-## Bestätigt (28)
+## Bestätigt (26)
 
 | Nr. | Bereich | Fehler | Risiko | Ort |
 | --- | --- | --- | --- | --- |
@@ -30,11 +30,9 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 | F-22 | Einkauf | Einkauf im Markt: Jede Temperatur beim Abholen gilt als «in Ordnung», ohne dass jemand sie beurteilt | mittel | `packages/core/src/modules/purchasing/use-cases.ts:1094` |
 | F-23 | Einkauf | Eine Zeile der Einkaufsliste für einen gelöschten Markt lässt sich weder sehen noch abhaken noch entfernen | mittel | `packages/core/src/modules/purchasing/use-cases.ts:735` |
 | F-24 | Einkauf | Die Einkaufsliste zeigt Bestand 0 für eine Zeile, deren Artikel nicht im Vorschlag steht | tief | `packages/core/src/modules/purchasing/use-cases.ts:705` |
-| F-25 | Demo | **Die Demo hält einen Betrieb mit eigenen Aufzeichnungen der Selbstkontrolle für leer**, und «Demo-Daten entfernen» löscht diese Aufzeichnungen mit | hoch | `packages/core/src/modules/demo/use-cases.ts:184` |
 | F-26 | Cockpit | Die Zeile «Unter Mindestbestand» rechnet anders als der Bestellvorschlag, auf den sie verweist | mittel | `packages/core/src/modules/cockpit/use-cases.ts:207` |
 | F-27 | Rahmen | «Heute» wechselt um Mitternacht nicht, solange die App offen und sichtbar bleibt | mittel | `apps/web/src/app/AppData.tsx:116` |
 | F-28 | Cockpit | Das leere Cockpit eines neuen Betriebs blendet die Zeilen der Selbstkontrolle aus | tief | `apps/web/src/features/cockpit/CockpitPage.tsx:53` |
-| F-29 | Demo | Das Einkaufsbudget des laufenden Monats in der Demo wird aus einem einzigen Tag hochgerechnet | tief | `packages/core/src/modules/demo/build.ts:976` |
 | F-30 | Zahlen | Die Verweise auf das Modul Verkauf führen auf «Nicht gefunden – Diesen Eintrag gibt es nicht mehr»: «Verkäufe erfassen» und «Margen» in den Zahlen (mit «Erweitert» auch «Menu-Engineering»), «Verkäufe» oder «Umsatz» unter «＋ Erfassen» und «Alle» bei den Gerichten im Cockpit. Für `/numbers/sales`, `/numbers/margins` und `/numbers/menu-engineering` gibt es keine Route, seit die Zahlen den Platzhalter `numbers/*` ersetzt haben. Betrifft jeden Betrieb mit der Funktion Zahlen oder Verkäufe und den Demo-Betrieb | mittel | `apps/web/src/features/numbers/routes.tsx:9` |
 | F-31 | Demo | Die Packungen der Demo tragen ihre Grösse schon im Namen, die App hängt sie noch einmal an: «2 Sack à 10 kg à 10 kg» in Bestellung, Druck und PDF | tief | `packages/core/src/modules/demo/catalogue.ts:770`, `apps/web/src/features/purchasing/shared.tsx:52` |
 | F-32 | Produktion | Nach einem Wechsel zu einer anderen Produktion bleibt der Hinweis «Tippe auf …» mit dem zweiten Knopf «Etikett drucken» stehen, weil die Seite montiert bleibt | tief | `apps/web/src/features/production/ProductionRunPage.tsx:81` |
@@ -54,7 +52,9 @@ Aus dem Auftrag vom 14.12.2026 ([`release-1.0.md`](release-1.0.md)). Jede Korrek
 | F-17 | «Woche füllen» plante ablaufende Ware ein, die schon geplante Einträge brauchen | `6ae231e`, `f33c66f`: Vorschläge nutzen nur, was nach den offenen Einträgen der Woche übrig bleibt |
 | F-33 | Eine ältere App holte die Sicherung einer neueren App zurück und verlor still jedes unbekannte Feld | `acf51a4`, `0f199e6`: Jede Sicherung trägt `schemaRevision`; eine neuere wird als Ganzes abgewiesen («Diese Sicherung stammt aus einer neueren Version. Aktualisiere zuerst die App.»), unbekannte Felder und Tabellen werden gemeldet statt abgestreift. Ein Test bindet die Schemas an die Revision; eine Sicherung vom 14.12.2026 muss sich in jeder späteren Version zurückholen lassen (ADR-0017, Nachtrag) |
 | U-05 | Eine passwortgeschützte Sicherung einer neueren Version hiess «beschädigt» | `acf51a4`: heisst «zu neu», vor der Frage nach dem Passwort |
-| F-06 | Der Import «Mehrere auf einmal» legte Artikel als allergenfrei an; ein Gericht aus Crevetten und Rahm hiess «vegetarisch» und ohne Allergene | `62d9f81`, `abd3e5c`: Importierte Artikel tragen `allergensUnchecked`; erst «Allergene geprüft» im Formular des Artikels hebt die Marke auf, eine Änderung des Preises nicht. Ein Gericht mit einem ungeprüften Artikel, ohne Zutaten oder mit einer leeren Komponente ist «unvollständig», nennt keine Diät, und der Filter für Gäste blendet es aus, sobald ein Allergen ausgeschlossen ist. Die Artikelseite zeigt «Nicht geprüft». Revision der Sicherung 2 |
+| F-06 | Der Import «Mehrere auf einmal» legte Artikel als allergenfrei an; ein Gericht aus Crevetten und Rahm hiess «vegetarisch» und ohne Allergene | `62d9f81`, `abd3e5c`: Importierte Artikel tragen `allergensUnchecked`; erst «Allergene geprüft» im Formular des Artikels hebt die Marke auf, eine Änderung des Preises nicht. Ein Gericht mit einem ungeprüften Artikel, ohne Zutaten oder mit einer leeren Komponente ist «unvollständig», nennt keine Diät, und der Filter für Gäste blendet es aus, sobald ein Allergen ausgeschlossen ist. Die Artikelseite zeigt «Nicht geprüft». Etiketten, Produktionsplan und ihre PDF sagen «Allergene nicht geprüft» statt «keine» und nennen keine Diät; eine Linie, die eine Diät oder «ohne» verspricht, warnt, wenn die App es nicht belegen kann (`77a4340`, `f703a3b`). Revision der Sicherung 2 |
+| F-25 | Die Demo hielt einen Betrieb mit eigenen Aufzeichnungen der Selbstkontrolle für leer, und «Demo-Daten entfernen» löschte sie mit | `424ef3a`, `112c7fa`: Die Demo lädt nur in einen Betrieb ohne eigene Daten (jede eigene Zeile zählt, ausser der Einrichtung). «Demo-Daten entfernen» entfernt nur Zeilen der Demo; eine Demo-Zeile, auf die eigene Daten zeigen, bleibt stehen. Name, Betriebsart, Ziel, MWST, Funktionen und Einrichtung kommen so zurück, wie sie vor der Demo waren, ausser die Person hat sie während der Demo geändert (`preDemo`, Revision der Sicherung 3) |
+| F-29 | Das Einkaufsbudget des laufenden Monats in der Demo wurde aus einem einzigen Tag hochgerechnet | `424ef3a`: Unter sieben Tagen nimmt die Demo die Werte des Vormonats |
 
 ## Gefunden, Gegenprüfung offen (4)
 

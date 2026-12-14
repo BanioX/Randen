@@ -119,7 +119,7 @@ Zusammen rund **68 Einheiten** (je ein Thema, unter 400 Zeilen, `pnpm check` gr√
 | Phase | Stand |
 | --- | --- |
 | 0 Umfang | erledigt (14.12.2026) |
-| 1 Stabil auf 1.0-RC | in Arbeit (ab 14.12.2026) |
+| 1 Stabil auf 1.0-RC | in Arbeit (ab 14.12.2026): alle Befunde mit hohem Risiko behoben (F-06, F-07, F-16, F-17, F-25, F-33, U-01 bis U-05, TD-51); Lager F-01 bis F-05 und Einkauf in Pr√ºfung |
 | 2 Onestrand Kitchen | nicht begonnen |
 | 3 Deutsch und Englisch | nicht begonnen |
 | 4 Doku | nicht begonnen |
