@@ -74,7 +74,7 @@ export function KeyFigures({ figures }: { figures: CockpitToday['figures'] }) {
         tone={foodCost.status === 'unknown' ? undefined : statusTone[foodCost.status]}
         hint={
           foodCost.status === 'unknown'
-            ? `${t.noRevenue(month)}. ${t.noRevenueAction}`
+            ? t.noRevenueLead(month)
             : t.target[foodCost.status](formatPercent(foodCost.targetBps))
         }
         // Without revenue the figure needs sales: lead to where they are recorded (ADR-0037).

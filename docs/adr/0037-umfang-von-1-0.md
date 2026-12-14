@@ -32,3 +32,8 @@ Der Ausbau (AP-0 bis AP-19: Küchenmonitor, Rollen, Kasse, Team und Zeit, Kopplu
 - F-30, TD-29 und TD-44 werden mit diesem Umfang erledigt. TD-26 (Slot) und TD-27 (Wareneinsatz pro Mahlzeit, E-21) bleiben offen und stehen in [`release-1.0.md`](../release-1.0.md) als bekannte Grenzen von 1.0.
 - Der Ausbau im Masterplan bleibt unverändert; AP-0 verliert die Teile, die 1.0 schon erledigt.
 - Die Demo zeigt die Auslieferung nicht mehr; ihre Verkäufe erscheinen auf den neuen Seiten.
+
+## Nachtrag 14.12.2026: Umsetzung
+
+- Verkauf: `sales.record`, `sales.update`, `sales.remove`, `sales.day`, `sales.list`, `sales.margins`, `sales.menuEngineering`; Seiten `/numbers/sales`, `/numbers/margins`, `/numbers/menu-engineering`. Margen, Gerichte der Zahlen und Break-even rechnen mit derselben Regel (`domain/dish-margins.ts`, L-19). Die Seiten des Verkaufs prüfen `useModule('sales')` nicht, weil «＋ Erfassen › Umsatz» auch ohne die Funktion dorthin führt; die Verweise in Zahlen und Cockpit erscheinen nur mit ihr.
+- Auslieferung: `HIDDEN_MODULES` in `domain/business-profiles.ts`; gespeicherte Kennungen bleiben beim Sichern erhalten (`withHiddenModules`).

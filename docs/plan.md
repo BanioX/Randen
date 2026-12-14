@@ -42,7 +42,7 @@ Dieses Dokument sagt, was gebaut ist, was gerade entsteht und was danach kommt. 
 | Design-Stufe 2 auf den Seiten | Das Kit ist gebaut; fünf Pakete folgen: Cockpit und Rahmen, Lager und Einkauf, Rezepte mit Plan und Produktion, Zahlen und Speisekarte, Selbstkontrolle und Betrieb |
 | App und Desktop | Aus der Prüfung vom 16.11.2026: Fenstertitel je Seite, Hinweis auf eine neue Version, Anleitung zum Installieren, Erinnerung an die erste Sicherung, Druckseiten mit eigenem Seitenformat, Rückweg oben in der Gästeansicht, breiterer Inhalt auf grossen Bildschirmen, Tastenkürzel |
 | Module, Welle 3 | Verkauf mit Slot (Mittag, Abend; offen, TD-26) · Auslieferung an Aussenstellen und Anlässe mit Lieferschein und Etikett. Im Ausbau geplant: Verkäufe in AP-0 und AP-10, Auslieferung spätestens in AP-18 |
-| Demo-Betrieb | Gebaut. Die Auslieferung ist für 1.0 ausgeblendet (ADR-0037); die Verweise auf Verkäufe, Margen und Menu-Engineering führen auf «Nicht gefunden», bis das Modul Verkauf gebaut ist (TD-44, F-30 in [`fehler.md`](fehler.md)) |
+| Demo-Betrieb | Gebaut. Die Auslieferung ist für 1.0 ausgeblendet (ADR-0037); Verkäufe, Margen und Menu-Engineering haben seit 14.12.2026 ihre Seiten (F-30) |
 | Ausbau, Teil A | Plan und Entscheide vor dem Code (23. und 24.11.2026): Masterplan in [`intern/ausbau.md`](intern/ausbau.md), ADR-Entwürfe 0022 bis 0035 (0033 bis 0035 zu Albans Wünschen vom 24.11.2026), die Abschnitte 10 bis 13 in [`fakten.md`](fakten.md) (Arbeit und Zeit, Take-away und Stände, Handwerk, Buchführung und Kasse), Bericht an Alban. Kein Produktcode |
 
 ## Ausbau (geplant)

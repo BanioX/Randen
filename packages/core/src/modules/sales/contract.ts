@@ -16,6 +16,9 @@ import {
   PositiveQuantitySchema,
 } from '../../model/primitives';
 
+/** A plausible ceiling for one sale line or portion: CHF 1'000'000. */
+const MAX_SALE_RAPPEN = 100_000_000;
+
 /**
  * One sale as a list shows it: the dish or the label, the portions and the line with VAT. A
  * sale of a dish that was deleted since keeps its row; `name` is then empty.
@@ -67,12 +70,13 @@ const saleFields = {
   label: nameSchema(80).optional(),
   portions: PositiveQuantitySchema,
   /** The price of one portion with VAT; the line is this times the portions, rounded. */
-  unitPriceRappen: RappenSchema.min(0).optional(),
+  unitPriceRappen: RappenSchema.min(0).max(MAX_SALE_RAPPEN).optional(),
   /**
    * The whole line with VAT, exactly as stored. It wins over the unit price; a form that left
-   * price and portions as they were sends it back so the amount cannot drift (rounding).
+   * price and portions as they were sends it back so the amount cannot drift (rounding). It is
+   * not checked against the portions: the stored line is the truth, its unit price is derived.
    */
-  grossRappen: RappenSchema.min(0).optional(),
+  grossRappen: RappenSchema.min(0).max(MAX_SALE_RAPPEN).optional(),
   vatBps: BpsSchema.optional(),
 };
 

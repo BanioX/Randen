@@ -59,7 +59,7 @@ export function SaleSheet({ sale, day, onClose }: SaleSheetProps) {
           ? t.sheet.dishMissing
           : kind === 'label' && label.trim() === ''
             ? t.sheet.labelMissing
-            : portions === null || portions < 1
+            : portions === null || portions <= 0
               ? t.sheet.portionsMissing
               : price === null
                 ? t.sheet.priceMissing

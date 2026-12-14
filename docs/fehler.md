@@ -6,12 +6,11 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 
 **Risiko:** hoch = falsche Angaben zu Allergenen oder Selbstkontrolle, Datenverlust oder ein Hauptablauf, der nicht aufgeht · mittel = falsche Zahl oder irreführende Anzeige auf einem Nebenweg · tief = Schönheitsfehler.
 
-## Bestätigt (2)
+## Bestätigt (1)
 
 | Nr. | Bereich | Fehler | Risiko | Ort |
 | --- | --- | --- | --- | --- |
 | F-09 | Stammdaten | Ein gelöschter Lagerbereich fällt mit seinen Temperaturen aus dem Bericht der Selbstkontrolle | mittel | `packages/core/src/modules/areas/use-cases.ts:588` |
-| F-30 | Zahlen | Die Verweise auf das Modul Verkauf führen auf «Nicht gefunden – Diesen Eintrag gibt es nicht mehr»: «Verkäufe erfassen» und «Margen» in den Zahlen (mit «Erweitert» auch «Menu-Engineering»), «Verkäufe» oder «Umsatz» unter «＋ Erfassen» und «Alle» bei den Gerichten im Cockpit. Für `/numbers/sales`, `/numbers/margins` und `/numbers/menu-engineering` gibt es keine Route, seit die Zahlen den Platzhalter `numbers/*` ersetzt haben. Betrifft jeden Betrieb mit der Funktion Zahlen oder Verkäufe und den Demo-Betrieb | mittel | `apps/web/src/features/numbers/routes.tsx:9` |
 
 ## Behoben auf dem Weg zu 1.0
 
@@ -55,6 +54,7 @@ Aus dem Auftrag vom 14.12.2026 ([`release-1.0.md`](release-1.0.md)). Jede Korrek
 | F-14 | Der Preisvorschlag verfehlte nach dem Runden das Ziel knapp | `2e7868a`, `1f690c7`: Der Vorschlag steigt um einen Schritt, bis er das Ziel erreicht; gelingt das nicht, gibt es keinen Vorschlag |
 | F-15 | Eine Komponente in Stück trug die Überschrift «Kosten pro 1000 Stück», zeigte aber den Preis eines Stücks | `094da14`: Die Überschrift heisst «Kosten pro Stück» |
 | F-31 | Die Packungen der Demo trugen ihre Grösse schon im Namen, die App hängte sie noch einmal an: «2 Sack à 10 kg à 10 kg» | `e50385b`, `312a670`: Die Demo nennt nur «Sack», «Karton» …; die App hängt die Grösse nie an einen Namen, der schon mit ihr endet (`packWithSize`, gross oder klein, mit jedem Leerzeichen), in Bestellung, Druck, PDF und auf der Artikelseite |
+| F-30 | Die Verweise auf das Modul Verkauf führten auf «Nicht gefunden» | `75ab7fd`, `d309cdc`, `af137ef`, `eadc04a` und Folge-Commit: Schlanker Verkauf nach ADR-0037: Verkäufe je Tag und Gericht von Hand erfassen, ändern und entfernen; «Margen» und «Menu-Engineering» (nur «Erweitert»). Margen, Zahlen und Break-even rechnen mit einer Regel (`domain/dish-margins.ts`); ohne Umsatz führt das Cockpit zu «Verkäufe erfassen» |
 
 ## Gefunden, Gegenprüfung offen (4)
 
