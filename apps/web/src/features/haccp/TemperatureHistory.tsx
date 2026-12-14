@@ -1,6 +1,7 @@
+import { addDays, type LocalDate } from '@randen/core';
 import { useDetailed } from '../../app/view';
 import { Card } from '../../ui/Card';
-import { LineChart } from '../../ui/charts';
+import { RangeChart } from '../../ui/charts';
 import { DataTable, type DataTableColumn } from '../../ui/DataTable';
 import { StatusChip } from '../../ui/StatusChip';
 import { haccpMessages as t } from './messages';
@@ -31,7 +32,7 @@ export function TemperatureHistory({ list, hrefOf }: TemperatureHistoryProps) {
                 {t.temperatures.chart.title(areaName(series))}
               </h3>
               <div className="mt-3">
-                <SeriesChart series={series} />
+                <SeriesChart series={series} from={list.from} to={list.to} />
               </div>
             </Card>
           ))
@@ -97,28 +98,32 @@ function columnsOf(): DataTableColumn<LogRow>[] {
 }
 
 /**
- * One chart per area: the warmest and the coolest reading of each day. The axis starts at zero
- * in the kit, so the values are shifted by a whole ten degrees below zero and shifted back on the
- * ticks and in the table.
+ * One chart per area: the warmest and the coolest reading of each day of the period against the
+ * range of the area (TD-46). A day without a reading stays a gap, a freezer goes below zero.
  */
-function SeriesChart({ series }: { series: SeriesRow }) {
-  const lowest = Math.min(...series.points.map((point) => point.lowestDeciC));
-  const base = Math.min(0, Math.floor(lowest / 100) * 100);
+function SeriesChart({ series, from, to }: { series: SeriesRow; from: LocalDate; to: LocalDate }) {
   const range = rangeText(series.minDeciC, series.maxDeciC) ?? t.temperatures.chart.noRange;
-  const shown = (value: number) => degrees(value + base);
+  const byDay = new Map(series.points.map((point) => [point.on, point] as const));
+  const days: LocalDate[] = [];
+  for (let on = from; on <= to; on = addDays(on, 1)) {
+    days.push(on);
+  }
   return (
-    <LineChart
+    <RangeChart
       summary={t.temperatures.chart.summary(areaName(series), range)}
       categoryLabel={t.temperatures.chart.day}
       valueLabel={t.temperatures.chart.warmest}
-      secondLabel={t.temperatures.chart.coolest}
-      data={series.points.map((point) => ({
-        label: `${point.on.slice(8, 10)}.${point.on.slice(5, 7)}.`,
-        value: point.highestDeciC - base,
-        second: point.lowestDeciC - base,
+      lowLabel={t.temperatures.chart.coolest}
+      bandMin={series.minDeciC}
+      bandMax={series.maxDeciC}
+      bandLabel={t.temperatures.chart.band}
+      missingText={t.temperatures.chart.missing}
+      data={days.map((on) => ({
+        label: `${on.slice(8, 10)}.${on.slice(5, 7)}.`,
+        high: byDay.get(on)?.highestDeciC,
+        low: byDay.get(on)?.lowestDeciC,
       }))}
-      formatValue={shown}
-      formatTick={shown}
+      formatValue={degrees}
     />
   );
 }
