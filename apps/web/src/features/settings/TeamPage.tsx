@@ -32,19 +32,35 @@ export function TeamPage() {
         back={{ to: paths.settings(), label: settingsMessages.settings.title }}
         subtitle={t.intro}
         actions={
-          <Button
-            icon={Plus}
-            onClick={() => {
-              setEditing('new');
-            }}
-          >
-            {t.add}
-          </Button>
+          staff === undefined || people.length === 0 ? undefined : (
+            <Button
+              icon={Plus}
+              onClick={() => {
+                setEditing('new');
+              }}
+            >
+              {t.add}
+            </Button>
+          )
         }
       />
 
-      {people.length === 0 ? (
-        <EmptyState icon={UsersRound} title={t.title} text={t.empty} />
+      {staff === undefined ? null : people.length === 0 ? (
+        <EmptyState
+          icon={UsersRound}
+          title={t.title}
+          text={t.empty}
+          action={
+            <Button
+              icon={Plus}
+              onClick={() => {
+                setEditing('new');
+              }}
+            >
+              {t.add}
+            </Button>
+          }
+        />
       ) : (
         ROLE_ORDER.map((role: StaffRole) => {
           const members = people.filter((person) => person.role === role);

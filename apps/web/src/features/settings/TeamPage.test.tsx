@@ -1,9 +1,40 @@
 import { screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderApp } from '../../app/test-helpers';
 import { TeamPage } from './TeamPage';
 
+/** Mounts the page on a tap, so a test can change the stored rows first. */
+function Late() {
+  const [open, setOpen] = useState(false);
+  return open ? (
+    <TeamPage />
+  ) : (
+    <button
+      type="button"
+      onClick={() => {
+        setOpen(true);
+      }}
+    >
+      Seite öffnen
+    </button>
+  );
+}
+
 describe('Team (ADR-0015, function «team»)', () => {
+  it('carries the one add action in the empty state, and moves it to the header with the first person', async () => {
+    const { user, t } = await renderApp(<Late />, {
+      route: '/settings/team',
+      path: '/settings/team',
+    });
+    for (const row of await t.storage.staff.ofBusiness(t.businessId)) {
+      await t.storage.staff.put({ ...row, deletedAt: t.clock.now() });
+    }
+    await user.click(screen.getByRole('button', { name: 'Seite öffnen' }));
+    await screen.findByText('Noch niemand', { exact: false });
+    expect(screen.getAllByRole('button', { name: 'Person erfassen' })).toHaveLength(1);
+  });
+
   it('lists the people by role and marks the one who works now', async () => {
     const { t } = await renderApp(<TeamPage />, {
       route: '/settings/team',
