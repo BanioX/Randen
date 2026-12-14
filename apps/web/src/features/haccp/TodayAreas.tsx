@@ -20,7 +20,7 @@ export function TodayAreas({ areas }: { areas: TodayArea[] }) {
   return (
     <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-1">
       {areas.map((area) => (
-        <li key={area.areaId} className="min-w-0">
+        <li key={area.areaId} className="@container min-w-0">
           <AreaCard area={area} />
         </li>
       ))}
@@ -86,7 +86,7 @@ function AreaCard({ area }: { area: TodayArea }) {
       </p>
       <form
         ref={form}
-        className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+        className="mt-4 flex flex-col gap-3 @md:flex-row @md:items-end"
         onSubmit={(event) => {
           event.preventDefault();
           if (value === null || busy) {
@@ -99,7 +99,7 @@ function AreaCard({ area }: { area: TodayArea }) {
           }
         }}
       >
-        <div className="min-w-0 sm:flex-1">
+        <div className="min-w-0 @md:flex-1">
           <TemperatureField
             label={t.today.field(area.name)}
             hint={range === undefined ? undefined : t.today.fieldHint(range)}
@@ -109,7 +109,7 @@ function AreaCard({ area }: { area: TodayArea }) {
             className="w-full"
           />
         </div>
-        <Button type="submit" busy={busy} disabled={value === null} className="w-full sm:w-auto">
+        <Button type="submit" busy={busy} disabled={value === null} className="w-full @md:w-auto">
           {t.today.record} <span className="sr-only">für {area.name}</span>
         </Button>
       </form>
