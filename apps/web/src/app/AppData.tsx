@@ -23,6 +23,7 @@ import { browserClock, browserIds } from '../data/adapters';
 import { RandenDb } from '../data/db';
 import { dexieStorage } from '../data/dexie-storage';
 import { requestPersistentStorage } from '../data/persistence';
+import { msUntilZurichMidnight } from './midnight';
 import { startWithEssentials } from './view';
 import { messages } from './messages';
 
@@ -115,19 +116,35 @@ export function AppDataProvider({
     };
   }, [db, clock, ids]);
 
-  // A new day starts while the app is open in the background: refresh «today».
+  // A new day starts while the app is open: refresh «today» at the next midnight in Zurich (a
+  // timer, for a page that stays open and visible) and when the page becomes visible again (a
+  // device that slept, a background tab whose timers were held back).
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const refresh = () => {
+      setToday((current) => {
+        const now = clock.today();
+        return current === now ? current : now;
+      });
+    };
+    const arm = () => {
+      timer = setTimeout(() => {
+        refresh();
+        arm();
+      }, msUntilZurichMidnight(Date.parse(clock.now())));
+    };
+    const onVisible = () => {
       if (document.visibilityState === 'visible') {
-        setToday((current) => {
-          const now = clock.today();
-          return current === now ? current : now;
-        });
+        refresh();
+        clearTimeout(timer);
+        arm();
       }
     };
-    document.addEventListener('visibilitychange', refresh);
+    arm();
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
-      document.removeEventListener('visibilitychange', refresh);
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [clock]);
 

@@ -1,9 +1,14 @@
+import { toLocalDate, type Clock, type IsoDateTime } from '@randen/core';
 import { createTestContext } from '@randen/core/testing';
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RandenDb } from '../data/db';
 import { dexieStorage } from '../data/dexie-storage';
 import { AppDataProvider, useAppData } from './AppData';
+
+function TodayProbe() {
+  return <p data-testid="today">{useAppData().today}</p>;
+}
 
 function Probe() {
   return <p data-testid="acting">{useAppData().staffId}</p>;
@@ -58,5 +63,35 @@ describe('the person at work after the start (or a restored backup)', () => {
   it('does not let a person who is switched off keep booking', async () => {
     const { acting, first } = await actingAfterStart('deactivate');
     expect(acting).toBe(first);
+  });
+});
+
+describe('«Heute» at midnight', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('moves to the next day at midnight in Zurich while the app stays open and visible', async () => {
+    // 23:59 in Zurich (winter time, UTC+1): one minute before midnight.
+    const instant = { at: Date.parse('2026-11-14T22:59:00.000Z') };
+    const clock: Clock = {
+      now: () => new Date(instant.at).toISOString() as IsoDateTime,
+      today: () => toLocalDate(instant.at),
+    };
+    const db = new RandenDb(`test-${crypto.randomUUID()}`);
+    const t = await createTestContext({ storage: dexieStorage(db) });
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] });
+    render(
+      <AppDataProvider db={db} clock={clock} ids={t.ids}>
+        <TodayProbe />
+      </AppDataProvider>,
+    );
+    expect((await screen.findByTestId('today')).textContent).toBe('2026-11-14');
+    // The clock passes midnight; only the timer can tell the page, no visibility change comes.
+    instant.at = Date.parse('2026-11-14T23:00:30.000Z');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2 * 60_000);
+    });
+    expect(screen.getByTestId('today').textContent).toBe('2026-11-15');
   });
 });
