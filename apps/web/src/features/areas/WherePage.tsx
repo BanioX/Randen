@@ -22,7 +22,7 @@ const c = areasMessages.counts;
 const SEARCH_ID = 'where-search';
 
 const LINK =
-  '-my-2 inline-flex min-h-11 items-center gap-0.5 rounded-lg font-semibold text-wine-800 hover:underline';
+  '-my-2 inline-flex min-h-11 items-center gap-0.5 rounded-lg font-semibold text-accent-700 hover:underline';
 
 /** A small picture of a spot for a row: its photo, or a quiet pin. */
 function SpotThumb({ photo }: { photo?: string | undefined }) {
@@ -36,7 +36,7 @@ function ArticleHit({ hit }: { hit: WhereArticleHit }) {
     <li className="flex min-w-0 flex-col rounded-2xl bg-surface p-4 shadow-card">
       <h3 className="text-xl leading-snug font-semibold break-words hyphens-calm">{hit.name}</h3>
       <p className="mt-1 flex items-start gap-1.5 font-medium">
-        <MapPin size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-wine-800" />
+        <MapPin size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-accent-700" />
         <span className="min-w-0 break-words">
           {hit.area === undefined
             ? t.noPlace

@@ -47,7 +47,7 @@ function PickButton({
 }) {
   return (
     <label
-      className={`${QUIET_BUTTON} cursor-pointer hover:bg-surface-muted has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-wine-600 has-disabled:cursor-not-allowed has-disabled:opacity-50`}
+      className={`${QUIET_BUTTON} cursor-pointer hover:bg-surface-muted has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-not-allowed has-disabled:opacity-50`}
     >
       <Icon size={20} aria-hidden="true" />
       {text}

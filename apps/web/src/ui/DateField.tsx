@@ -165,7 +165,7 @@ export function DateField({
                 }}
                 className={`min-h-11 rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                   selected
-                    ? 'border-wine-700 bg-wine-700 text-white'
+                    ? 'border-accent-500 bg-accent-500 text-white'
                     : 'border-line-strong bg-surface text-ink hover:bg-surface-muted'
                 }`}
               >

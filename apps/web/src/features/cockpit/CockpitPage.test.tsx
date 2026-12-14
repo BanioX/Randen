@@ -160,7 +160,7 @@ describe('CockpitPage', () => {
     expect(screen.getByText('In den letzten 30 Tagen wurde nichts abgeschrieben.')).toBeTruthy();
     expect(screen.queryByRole('img')).toBeNull();
 
-    // «Gerichte nach Marge»: the best carries the mark in Traube.
+    // «Gerichte nach Marge»: the best carries the mark in black.
     const table = screen.getByRole('table', { name: 'Gerichte nach Marge' });
     const best = within(table).getByRole('row', { name: /Entrecôte mit Rotweinjus/ });
     expect(within(best).getByText('Beste Marge')).toBeTruthy();

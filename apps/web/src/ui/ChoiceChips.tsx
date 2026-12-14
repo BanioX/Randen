@@ -7,7 +7,7 @@ export interface ChoiceOption<TValue extends string> {
   label: string;
   /** The long form of a short label: shown as a tooltip and read out by screen readers. */
   description?: string | undefined;
-  /** Chosen, the option is vermilion instead of Rotwein: a choice that writes goods off. */
+  /** Chosen, the option is vermilion instead of blue: a choice that writes goods off. */
   danger?: boolean | undefined;
   disabled?: boolean | undefined;
 }
@@ -39,21 +39,21 @@ export interface MultiChoiceChipsProps<TValue extends string> extends ChipsBaseP
 }
 
 const OPTION =
-  'relative cursor-pointer font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-wine-600 has-disabled:cursor-not-allowed has-disabled:opacity-50';
-const CHOSEN = 'bg-wine-700 text-white shadow-card';
+  'relative cursor-pointer font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-not-allowed has-disabled:opacity-50';
+const CHOSEN = 'bg-accent-500 text-white shadow-card';
 const CHOSEN_DANGER = 'bg-danger text-white shadow-card';
 
 /*
  * Chips: capsules that wrap (reasons, weekdays, allergens).
  * Segments: Apple's segmented control, one rounded track with equal segments and a 13 px
- * label. The chosen segment is filled with Rotwein rather than iOS white, so the state keeps 3:1
+ * label. The chosen segment is filled with blue rather than iOS white, so the state keeps 3:1
  * contrast (WCAG 1.4.11). Long words break with a hyphen on narrow screens instead of being cut.
  */
 const LOOKS = {
   chips: {
     group: 'relative flex flex-wrap gap-2',
     option: `flex min-h-11 items-center justify-center gap-1.5 rounded-full border px-4 text-sm ${OPTION}`,
-    chosen: `border-wine-700 ${CHOSEN}`,
+    chosen: `border-accent-500 ${CHOSEN}`,
     chosenDanger: `border-danger ${CHOSEN_DANGER}`,
     idle: 'border-line-strong bg-surface text-ink hover:bg-surface-muted',
   },

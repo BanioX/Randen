@@ -327,7 +327,7 @@ function Functions({
       </Section>
       {off.length === 0 ? null : (
         <details className="group">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-wine-700 [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-accent-700 [&::-webkit-details-marker]:hidden">
             <ChevronRight
               size={18}
               aria-hidden="true"

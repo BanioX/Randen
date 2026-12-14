@@ -257,7 +257,7 @@ describe('ConfirmDialog', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Rezept löschen' }));
     const confirm = screen.getByRole('button', { name: 'Löschen' });
     expect(document.activeElement).toBe(confirm);
-    expect(confirm.className).toContain('bg-wine-700');
+    expect(confirm.className).toContain('bg-accent-500');
   });
 
   it('confirms', async () => {

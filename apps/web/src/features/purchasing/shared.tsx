@@ -117,7 +117,7 @@ export function ReasonChips({
 }
 
 const STEP =
-  'flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-wine-800 hover:bg-line disabled:opacity-40 touch-manipulation';
+  'flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-accent-700 hover:bg-line disabled:opacity-40 touch-manipulation';
 
 /**
  * Whole packs, one tap at a time: «− 2 Sack à 10 kg +». The figure in the middle is announced

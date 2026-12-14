@@ -36,7 +36,7 @@ import { asError, Fact, PortionStepper, unitName, useLast } from './shared';
 
 const t = recipesMessages.detail;
 const LINK =
-  '-my-2.5 inline-flex min-h-11 items-center rounded-lg font-semibold text-wine-800 underline-offset-2 hover:underline';
+  '-my-2.5 inline-flex min-h-11 items-center rounded-lg font-semibold text-accent-700 underline-offset-2 hover:underline';
 
 type Detail = OperationOutput<'recipes.get'>;
 
@@ -59,7 +59,7 @@ function FiguresCard({ detail, onTakeProposal }: { detail: Detail; onTakeProposa
     const gives = formatQuantity(component.outputQuantity, component.unit, { style: 'kitchen' });
     return (
       <Card variant="premium">
-        <p className="text-[0.8125rem] font-semibold text-cork">
+        <p className="text-[0.8125rem] font-semibold text-silver">
           {t.costPer(unitName(component.unit))}
         </p>
         <p className="mt-1 text-[1.75rem] leading-tight font-semibold tracking-tight tabular-nums">
@@ -100,7 +100,7 @@ function FiguresCard({ detail, onTakeProposal }: { detail: Detail; onTakeProposa
     (figures.status === 'over' || figures.status === 'watch' || price === undefined || price <= 0);
   return (
     <Card variant="premium">
-      <p className="text-[0.8125rem] font-semibold text-cork">{t.costPerPortion}</p>
+      <p className="text-[0.8125rem] font-semibold text-silver">{t.costPerPortion}</p>
       <p className="mt-1 text-[2rem] leading-tight font-semibold tracking-tight tabular-nums">
         {money.format(cost.perPortionRappen)}
       </p>
@@ -414,7 +414,7 @@ function RecipeDetail({ detail, onPortions, onLeaving }: RecipeDetailProps) {
                       <ul aria-label={t.labels} className="flex flex-wrap gap-1.5">
                         {recipe.labels.map((label) => (
                           <li key={label}>
-                            <StatusChip tone="wine" size="sm">
+                            <StatusChip tone="accent" size="sm">
                               {dishLabelText(label)}
                             </StatusChip>
                           </li>

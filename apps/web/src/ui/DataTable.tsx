@@ -188,7 +188,7 @@ export function DataTable<TRow>({
                         ) : (
                           <Link
                             to={href}
-                            className="-my-3 flex min-h-11 items-center rounded-lg py-1 text-wine-800"
+                            className="-my-3 flex min-h-11 items-center rounded-lg py-1 text-accent-700"
                           >
                             {column.render(row)}
                           </Link>
@@ -284,7 +284,7 @@ function FigureList<TRow>({
                   ) : (
                     <Link
                       to={href}
-                      className="-my-3 flex min-h-11 items-center rounded-lg py-1 text-wine-800"
+                      className="-my-3 flex min-h-11 items-center rounded-lg py-1 text-accent-700"
                     >
                       {first.render(row)}
                     </Link>

@@ -153,7 +153,7 @@ export function ArticlesPage() {
         subtitle={
           <Link
             to={paths.suppliers()}
-            className="-my-1 inline-flex min-h-11 items-center gap-0.5 rounded-lg font-semibold text-wine-800"
+            className="-my-1 inline-flex min-h-11 items-center gap-0.5 rounded-lg font-semibold text-accent-700"
           >
             {t.list.suppliers}
             <ChevronRight size={18} aria-hidden="true" className="shrink-0" />

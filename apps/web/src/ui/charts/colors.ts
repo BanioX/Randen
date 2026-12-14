@@ -1,6 +1,6 @@
 /**
  * Colours of the charts (docs/design.md): CSS variables, so dark mode follows by itself.
- * Six series in a fixed order; a single series is always Rotwein. A colour belongs to the series,
+ * Six series in a fixed order; a single series is always blue. A colour belongs to the series,
  * never to its rank: filtering must not repaint what stays.
  */
 export const SERIES_COLORS = [

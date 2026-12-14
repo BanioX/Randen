@@ -39,7 +39,7 @@ export function SearchField({
     <Field label={label} hideLabel={hideLabel} hint={hint} id={id} className={className}>
       {(control) => (
         <div
-          className={`flex min-h-12 min-w-0 items-center rounded-xl border border-line-strong has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-wine-600 ${
+          className={`flex min-h-12 min-w-0 items-center rounded-xl border border-line-strong has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring ${
             disabled ? 'bg-surface-muted' : 'bg-surface'
           }`}
         >

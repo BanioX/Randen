@@ -63,8 +63,8 @@ export function Switch({
         />
         <span
           aria-hidden="true"
-          className={`flex h-8 w-[3.25rem] items-center rounded-full p-0.5 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wine-600 peer-disabled:opacity-60 ${
-            checked ? 'bg-wine-700' : 'bg-line-strong'
+          className={`flex h-8 w-[3.25rem] items-center rounded-full p-0.5 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-disabled:opacity-60 ${
+            checked ? 'bg-accent-500' : 'bg-line-strong'
           }`}
         >
           <span
@@ -73,7 +73,7 @@ export function Switch({
             }`}
           >
             {/* Stroke, not text colour: on the white knob the mark stays dark in dark mode. */}
-            {checked ? <Check size={16} strokeWidth={3} className="stroke-wine-700" /> : null}
+            {checked ? <Check size={16} strokeWidth={3} className="stroke-accent-500" /> : null}
           </span>
         </span>
       </span>

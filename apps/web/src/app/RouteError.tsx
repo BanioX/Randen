@@ -38,7 +38,7 @@ export function RouteError() {
           </Button>
           <a
             href="/"
-            className="inline-flex min-h-12 items-center rounded-xl px-5 font-semibold text-wine-700 hover:bg-wine-50"
+            className="inline-flex min-h-12 items-center rounded-xl px-5 font-semibold text-accent-700 hover:bg-accent-50"
           >
             {t.home}
           </a>

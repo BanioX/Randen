@@ -18,7 +18,7 @@ interface NoticeProps {
 }
 
 const looks: Record<NoticeTone, { icon: LucideIcon; surface: string; mark: string }> = {
-  info: { icon: Info, surface: 'bg-wine-50', mark: 'text-wine-800' },
+  info: { icon: Info, surface: 'bg-accent-50', mark: 'text-accent-700' },
   ok: { icon: CircleCheck, surface: 'bg-ok-bg', mark: 'text-ok' },
   soon: { icon: Clock, surface: 'bg-soon-bg', mark: 'text-soon' },
   danger: { icon: TriangleAlert, surface: 'bg-danger-bg', mark: 'text-danger' },

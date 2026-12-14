@@ -69,11 +69,11 @@ describe('Button while busy', () => {
   it('drops the hover and press feedback while busy and keeps its colour', () => {
     const { rerender } = render(<Button>Sichern</Button>);
     expect(screen.getByRole('button', { name: 'Sichern' }).className).toContain(
-      'hover:bg-wine-800',
+      'hover:bg-accent-600',
     );
     rerender(<Button busy>Sichern</Button>);
     const busy = screen.getByRole('button', { name: 'Sichern' }).className;
-    expect(busy).toContain('bg-wine-700');
+    expect(busy).toContain('bg-accent-500');
     expect(busy).not.toContain('hover:');
     expect(busy).not.toContain('active:');
   });

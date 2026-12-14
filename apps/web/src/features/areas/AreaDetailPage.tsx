@@ -96,7 +96,7 @@ function SpotCard({ spot, areaName, onEdit, onAssign }: SpotCardProps) {
         >
           <DishPhoto alt="" ratio="wide" icon={MapPin} className="w-full md:aspect-4/3" />
           <span className="absolute inset-x-0 bottom-3 flex justify-center">
-            <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-3.5 text-[0.9375rem] font-semibold text-wine-800 shadow-card">
+            <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-3.5 text-[0.9375rem] font-semibold text-accent-700 shadow-card">
               <Camera size={18} aria-hidden="true" />
               {t.addPhoto}
               <span className="sr-only">, {spot.name}</span>

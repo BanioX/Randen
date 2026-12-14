@@ -56,7 +56,7 @@ function ProposalLine({ line, quantity, onChange }: LineProps) {
           {onChange === undefined ? (
             <Link
               to={paths.article(line.articleId)}
-              className="text-wine-800 underline-offset-2 hover:underline"
+              className="text-accent-700 underline-offset-2 hover:underline"
             >
               {line.name}
             </Link>

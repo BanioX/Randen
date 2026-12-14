@@ -72,7 +72,7 @@ export function firstError(...errors: (string | false | null | undefined)[]): st
 /**
  * The look of a bare control (input, select, textarea): at least 48 px high, 12 px radius, a
  * border that can be seen (3:1), vermilion when something is wrong. The focus ring is the
- * global one in Rotwein.
+ * global one in blue.
  */
 export function controlClass(invalid: boolean): string {
   return `min-h-12 w-full min-w-0 rounded-xl border bg-surface px-4 text-ink placeholder:text-ink-muted disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-muted ${
@@ -286,7 +286,7 @@ export function InputBox({
 }) {
   return (
     <div
-      className={`flex min-h-12 min-w-0 items-center rounded-xl border has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-wine-600 ${
+      className={`flex min-h-12 min-w-0 items-center rounded-xl border has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring ${
         invalid ? 'border-danger' : 'border-line-strong'
       } ${disabled ? 'bg-surface-muted' : 'bg-surface'} ${className}`}
     >

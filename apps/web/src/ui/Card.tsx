@@ -6,9 +6,9 @@ type CardVariant = 'default' | 'tip' | 'premium';
 // do not reliably override each other by order in the class attribute.
 const variantClasses: Record<CardVariant, string> = {
   default: 'border-transparent bg-surface shadow-card',
-  tip: 'border-transparent bg-wine-50 text-wine-900',
-  /* The one dark card per page (the key figure): Traube, like the cover of a wine list. */
-  premium: 'border-transparent bg-grape text-white shadow-float',
+  tip: 'border-transparent bg-accent-50 text-accent-900',
+  /* The one dark card per page (the key figure): black, as the mark. */
+  premium: 'border-transparent bg-night text-white shadow-float',
 };
 
 interface CardProps {

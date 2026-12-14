@@ -13,7 +13,7 @@ import { tourFileName } from './tour-handout';
 import { buildTourPdf, preparePhoto, type TourPdfInput } from './tour-pdf';
 
 const t = areasMessages.tour;
-/** A real JPEG of 8 × 6 pixels in Rotwein: jsPDF reads its size and embeds it. */
+/** A real JPEG of 8 × 6 pixels in blue: jsPDF reads its size and embeds it. */
 const JPEG =
   'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAAAAAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAGAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABAb/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCDAHWz/9k=';
 const DRAWING =

@@ -38,9 +38,9 @@ describe('SegmentedControl', () => {
     expect(group).toBeTruthy();
     expect(screen.getAllByRole('radio')).toHaveLength(3);
     expect(checked()).toEqual(['Woche']);
-    // The chosen segment is Rotwein with white text; the others are not.
-    expect(screen.getByRole('radio', { name: 'Woche' }).className).toContain('bg-wine-700');
-    expect(screen.getByRole('radio', { name: 'Monat' }).className).not.toContain('bg-wine-700');
+    // The chosen segment is blue with white text; the others are not.
+    expect(screen.getByRole('radio', { name: 'Woche' }).className).toContain('bg-accent-500');
+    expect(screen.getByRole('radio', { name: 'Monat' }).className).not.toContain('bg-accent-500');
   });
 
   it('chooses with a click', async () => {

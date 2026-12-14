@@ -9,7 +9,7 @@ import { cockpitMessages } from './messages';
 import { monthName } from './shared';
 
 const LINK =
-  'inline-flex min-h-11 items-center rounded-lg font-semibold text-wine-800 hover:underline';
+  'inline-flex min-h-11 items-center rounded-lg font-semibold text-accent-700 hover:underline';
 
 /** Half a month ahead of the calendar counts as «schnell»: amber before it turns red. */
 const AHEAD_BPS = 1000;
@@ -39,7 +39,7 @@ export function BudgetCard({ figures }: { figures: CockpitToday['figures'] }) {
   const spentBps = whole > 0 ? Math.round((budget.spentRappen * 10_000) / whole) : 0;
   const monthBps = Math.round((budget.day * 10_000) / budget.daysInMonth);
   const over = budget.spentRappen > whole;
-  const tone: ProgressTone = over ? 'danger' : spentBps > monthBps + AHEAD_BPS ? 'soon' : 'wine';
+  const tone: ProgressTone = over ? 'danger' : spentBps > monthBps + AHEAD_BPS ? 'soon' : 'accent';
   return (
     <Section title={t.title(month)} titleStyle="group">
       <Card>

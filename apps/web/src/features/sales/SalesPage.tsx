@@ -16,7 +16,7 @@ import { dayText, parseDay } from './shared';
 import type { SaleView } from '@randen/core';
 
 const ARROW =
-  'inline-flex size-11 items-center justify-center rounded-xl text-wine-800 hover:bg-wine-50 disabled:text-ink-muted disabled:hover:bg-transparent';
+  'inline-flex size-11 items-center justify-center rounded-xl text-accent-700 hover:bg-accent-50 disabled:text-ink-muted disabled:hover:bg-transparent';
 
 /**
  * «Verkäufe erfassen»: the sales of one day, newest day first in mind but one at a time. The day
@@ -92,7 +92,7 @@ export function SalesPage() {
             {day === today ? null : (
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center rounded-lg px-2 font-semibold text-wine-800"
+                className="inline-flex min-h-11 items-center rounded-lg px-2 font-semibold text-accent-700"
                 onClick={() => {
                   go(today);
                 }}

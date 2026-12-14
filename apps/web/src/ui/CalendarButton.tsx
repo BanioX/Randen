@@ -43,7 +43,7 @@ export function CalendarButton({
 }) {
   return (
     <div
-      className={`relative flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl border border-line-strong text-wine-700 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-wine-600 ${
+      className={`relative flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl border border-line-strong text-accent-700 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring ${
         disabled ? 'bg-surface-muted opacity-60' : 'bg-surface hover:bg-surface-muted'
       }`}
     >

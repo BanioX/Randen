@@ -47,7 +47,7 @@ export function BudgetProgress({ figures }: { figures: BudgetFigures }) {
   const spent = figures.spentRappen;
   const spentBps = Math.round((spent * 10_000) / budget);
   const tone: ProgressTone =
-    figures.status === 'over' ? 'danger' : figures.status === 'tight' ? 'soon' : 'wine';
+    figures.status === 'over' ? 'danger' : figures.status === 'tight' ? 'soon' : 'accent';
   return (
     <ProgressBar
       label={t.budget.label}
@@ -101,7 +101,7 @@ export function IncompleteNotices({ incomplete }: { incomplete: Incomplete }) {
         action={
           <Link
             to={paths.recipes()}
-            className="inline-flex min-h-11 items-center rounded-lg font-semibold text-wine-800 hover:underline"
+            className="inline-flex min-h-11 items-center rounded-lg font-semibold text-accent-700 hover:underline"
           >
             {t.notices.dishesAction}
           </Link>
@@ -127,7 +127,7 @@ export function MonthSwitch({
   onMonth: (month: YearMonth) => void;
 }) {
   const button =
-    'inline-flex size-11 items-center justify-center rounded-xl text-wine-800 hover:bg-wine-50';
+    'inline-flex size-11 items-center justify-center rounded-xl text-accent-700 hover:bg-accent-50';
   return (
     <div className="flex items-center justify-between gap-2">
       <button

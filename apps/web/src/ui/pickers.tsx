@@ -299,7 +299,7 @@ export function Combobox<TValue extends string>({
                       )}
                     </span>
                     {option.value === value ? (
-                      <span className="relative shrink-0 text-wine-700">
+                      <span className="relative shrink-0 text-accent-700">
                         <Check size={20} aria-hidden="true" />
                         <span className="sr-only">{t.chosen}</span>
                       </span>

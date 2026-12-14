@@ -62,7 +62,7 @@ interface ListRowProps {
   meta?: ReactNode | undefined;
   /** An icon in a tinted tile on the left. */
   icon?: LucideIcon | undefined;
-  /** Tone of the icon tile; default: neutral tile with a wine icon. */
+  /** Tone of the icon tile; default: neutral tile with a blue icon. */
   iconTone?: Tone | undefined;
   /** A picture on the left instead of the icon, e.g. `<DishPhoto className="size-10" …>`. */
   picture?: ReactNode | undefined;
@@ -101,7 +101,7 @@ export function ListRow({
     (Icon === undefined ? undefined : (
       <span
         className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${
-          iconTone === undefined ? 'bg-surface-muted text-wine-800' : toneClasses[iconTone].chip
+          iconTone === undefined ? 'bg-surface-muted text-accent-700' : toneClasses[iconTone].chip
         }`}
       >
         <Icon size={22} strokeWidth={1.75} aria-hidden="true" />

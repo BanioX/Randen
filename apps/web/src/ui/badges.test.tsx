@@ -62,7 +62,7 @@ describe('ExpiryChip', () => {
     expect(chip.className).toContain('text-today');
   });
 
-  it('today and expired never share a colour: heute is the wine accent, abgelaufen is vermilion', () => {
+  it('today and expired never share a colour: heute is calm slate, abgelaufen is vermilion', () => {
     const today = expiry(0, 'use_by');
     const expired = expiry(-3, 'use_by');
     expect(today.className).toContain('text-today');

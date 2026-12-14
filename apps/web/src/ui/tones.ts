@@ -3,8 +3,8 @@
  * carries a meaning alone: whatever wears a tone also says it in words or with an icon.
  *
  * `ok` in order · `soon` soon, watch · `today` due today · `danger` wrong, expired, written off ·
- * `cold` `frozen` `dry` `bar` the storage areas · `grape` the mark on Traube («Beste Marge») ·
- * `wine` chosen or tappable · `neutral` everything else.
+ * `cold` `frozen` `dry` `bar` the storage areas · `night` the mark on black («Beste Marge») ·
+ * `accent` chosen or tappable (blue) · `neutral` everything else.
  */
 export type Tone =
   | 'ok'
@@ -15,9 +15,9 @@ export type Tone =
   | 'frozen'
   | 'dry'
   | 'bar'
-  | 'grape'
+  | 'night'
   | 'neutral'
-  | 'wine';
+  | 'accent';
 
 export interface ToneClasses {
   /** Tinted background with its text: chips, badges, icon tiles. */
@@ -44,7 +44,7 @@ export const toneClasses: Record<Tone, ToneClasses> = {
     solid: 'bg-soon text-surface',
     text: 'text-soon',
   },
-  // Due today, not wrong yet: the wine accent, never an alarm colour and never a red edge.
+  // Due today, not wrong yet: calm slate, never an alarm colour and never a red edge.
   today: {
     chip: 'bg-today-bg text-today',
     dot: 'bg-today',
@@ -83,12 +83,12 @@ export const toneClasses: Record<Tone, ToneClasses> = {
     solid: 'bg-bar text-surface',
     text: 'text-bar',
   },
-  // Kork on Traube: the one mark that may look like the dark card.
-  grape: {
-    chip: 'bg-grape text-cork',
-    dot: 'bg-grape',
-    solid: 'bg-grape text-cork',
-    text: 'text-wine-900',
+  // Silver on night: the one mark that may look like the dark card.
+  night: {
+    chip: 'bg-night text-silver',
+    dot: 'bg-night',
+    solid: 'bg-night text-silver',
+    text: 'text-ink',
   },
   neutral: {
     chip: 'bg-surface-muted text-ink-muted',
@@ -96,10 +96,10 @@ export const toneClasses: Record<Tone, ToneClasses> = {
     solid: 'bg-ink-muted text-surface',
     text: 'text-ink-muted',
   },
-  wine: {
-    chip: 'bg-wine-100 text-wine-800',
-    dot: 'bg-wine-700',
-    solid: 'bg-wine-700 text-white',
-    text: 'text-wine-800',
+  accent: {
+    chip: 'bg-accent-100 text-accent-700',
+    dot: 'bg-accent-500',
+    solid: 'bg-accent-500 text-white',
+    text: 'text-accent-700',
   },
 };

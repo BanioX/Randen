@@ -22,7 +22,7 @@ interface StatTileProps {
   tone?: StatTone | undefined;
   /** Makes the whole tile a link to the page behind the figure. */
   to?: string | undefined;
-  /** `premium` is the one dark tile of a page: Traube with its label in Kork. */
+  /** `premium` is the one dark tile of a page: night with its label in silver. */
   variant?: 'default' | 'premium' | undefined;
   /** A small picture of the course, e.g. a `Sparkline`. */
   trend?: ReactNode | undefined;
@@ -45,7 +45,7 @@ export function StatTile({
   const dark = variant === 'premium';
   // The tone is said in words: the page's own hint, or a standard word for the tone.
   const line = hint ?? (tone === undefined ? undefined : displayMessages.tone[tone]);
-  const dot = tone === undefined ? undefined : dark ? 'bg-cork' : toneClasses[tone].dot;
+  const dot = tone === undefined ? undefined : dark ? 'bg-silver' : toneClasses[tone].dot;
   const lineColour = dark
     ? 'text-mist'
     : tone === undefined || tone === 'neutral'
@@ -62,7 +62,7 @@ export function StatTile({
       <span className="flex items-start justify-between gap-2">
         {/* Two lines reserved: the figures of one row start at the same height. */}
         <span
-          className={`block min-h-[2lh] text-[0.8125rem] leading-snug font-semibold break-words hyphens-calm ${dark ? 'text-cork' : 'text-ink-muted'}`}
+          className={`block min-h-[2lh] text-[0.8125rem] leading-snug font-semibold break-words hyphens-calm ${dark ? 'text-silver' : 'text-ink-muted'}`}
         >
           {label}
         </span>
@@ -111,7 +111,7 @@ export function StatTile({
     </>
   );
   const frame = `@container flex h-full min-w-0 flex-col rounded-2xl p-4 text-left ${
-    dark ? 'bg-grape text-white shadow-float' : 'bg-surface shadow-card'
+    dark ? 'bg-night text-white shadow-float' : 'bg-surface shadow-card'
   }`;
   if (to === undefined) {
     return <div className={frame}>{content}</div>;
@@ -119,7 +119,7 @@ export function StatTile({
   return (
     <Link
       to={to}
-      className={`${frame} transition-colors ${dark ? 'hover:bg-wine-800' : 'hover:bg-surface-muted'}`}
+      className={`${frame} transition-colors ${dark ? 'hover:bg-accent-950' : 'hover:bg-surface-muted'}`}
     >
       {content}
     </Link>

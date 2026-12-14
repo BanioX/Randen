@@ -72,7 +72,7 @@ describe('Button and ButtonLink', () => {
     expect(screen.getByRole('button', { name: 'Endgültig löschen' }).className).toContain(
       'text-white',
     );
-    expect(screen.getByRole('button', { name: 'Journal' }).className).toContain('text-wine-700');
+    expect(screen.getByRole('button', { name: 'Journal' }).className).toContain('text-accent-700');
   });
 });
 
@@ -99,7 +99,7 @@ describe('Button busy', () => {
 });
 
 describe('Card', () => {
-  it('is white with the soft shadow, and Traube as the one dark card', () => {
+  it('is white with the soft shadow, and night as the one dark card', () => {
     const { container } = render(
       <>
         <Card>Normal</Card>
@@ -112,9 +112,9 @@ describe('Card', () => {
     const [normal, premium, tip] = [...container.children];
     expect(normal?.className).toContain('bg-surface');
     expect(normal?.className).toContain('shadow-card');
-    expect(premium?.className).toContain('bg-grape');
+    expect(premium?.className).toContain('bg-night');
     expect(premium?.className).toContain('px-4 py-3');
-    expect(tip?.className).toContain('bg-wine-50');
+    expect(tip?.className).toContain('bg-accent-50');
   });
 });
 
@@ -383,15 +383,15 @@ describe('StatTile and KpiGrid', () => {
     expect(link.textContent).toBe('Läuft heute ab6Zuerst verarbeiten');
   });
 
-  it('is the one dark tile as «premium»: Traube with its label in Kork', () => {
+  it('is the one dark tile as «premium»: night with its label in silver', () => {
     const { container } = page(
       <StatTile variant="premium" label="Lagerwert" value="CHF 18’420.50" tone="ok" />,
     );
-    expect(container.firstElementChild?.className).toContain('bg-grape');
-    expect(screen.getByText('Lagerwert').className).toContain('text-cork');
+    expect(container.firstElementChild?.className).toContain('bg-night');
+    expect(screen.getByText('Lagerwert').className).toContain('text-silver');
     expect(screen.getByText('CHF 18’420.50').className).toContain('text-white');
-    // On Traube the dot is Kork and the words are quiet: the green would not be readable there.
-    expect(container.querySelector('.bg-cork')).not.toBeNull();
+    // On night the dot is silver and the words are quiet: the green would not be readable there.
+    expect(container.querySelector('.bg-silver')).not.toBeNull();
     expect(container.querySelector('.text-ok')).toBeNull();
   });
 
@@ -485,7 +485,7 @@ describe('Notice', () => {
       '6 Chargen laufen bald ab',
     ]);
     expect(statuses.map((status) => /bg-[a-z0-9-]+/.exec(status.className)?.[0])).toEqual([
-      'bg-wine-50',
+      'bg-accent-50',
       'bg-ok-bg',
       'bg-soon-bg',
     ]);
@@ -519,9 +519,9 @@ describe('StatusChip and tones', () => {
     'frozen',
     'dry',
     'bar',
-    'grape',
+    'night',
     'neutral',
-    'wine',
+    'accent',
   ];
 
   it('has chip, dot, solid and text classes for every tone, from tokens only', () => {
@@ -543,18 +543,18 @@ describe('StatusChip and tones', () => {
     expect(toneClasses.danger.chip).not.toMatch(/(^|\s)bg-danger(\s|$)/);
   });
 
-  it('gives «due today» the wine accent: no vermilion, no red edge', () => {
+  it('gives «due today» calm slate: no vermilion, no red edge', () => {
     expect(toneClasses.today.chip).toBe('bg-today-bg text-today');
     expect(toneClasses.today.text).toBe('text-today');
     expect(toneClasses.today.chip).not.toContain('danger');
     expect(toneClasses.today.chip).not.toContain('border');
   });
 
-  it('marks «Beste Marge» in Kork on Traube', () => {
-    render(<StatusChip tone="grape">Beste Marge</StatusChip>);
+  it('marks «Beste Marge» in silver on night', () => {
+    render(<StatusChip tone="night">Beste Marge</StatusChip>);
     const chip = screen.getByText('Beste Marge').parentElement;
-    expect(chip?.className).toContain('bg-grape');
-    expect(chip?.className).toContain('text-cork');
+    expect(chip?.className).toContain('bg-night');
+    expect(chip?.className).toContain('text-silver');
   });
 
   it('grows with its text instead of cutting it off, and has an outline form', () => {

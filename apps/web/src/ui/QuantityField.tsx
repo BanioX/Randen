@@ -227,8 +227,10 @@ export function QuantityField({
                   return (
                     <label
                       key={option.id}
-                      className={`relative flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[0.625rem] px-2 text-[0.9375rem] font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-wine-600 has-disabled:cursor-not-allowed has-disabled:opacity-60 ${
-                        checked ? 'bg-wine-700 text-white shadow-card' : 'text-ink hover:bg-surface'
+                      className={`relative flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[0.625rem] px-2 text-[0.9375rem] font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-not-allowed has-disabled:opacity-60 ${
+                        checked
+                          ? 'bg-accent-500 text-white shadow-card'
+                          : 'text-ink hover:bg-surface'
                       }`}
                     >
                       <input

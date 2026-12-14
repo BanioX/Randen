@@ -189,7 +189,7 @@ export function ExpiryList({ data, only, unfiltered }: ExpiryListProps) {
                       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                         <Link
                           to={paths.stockArticle(lot.articleId)}
-                          className="inline-flex min-h-11 items-center rounded-lg font-semibold text-wine-800"
+                          className="inline-flex min-h-11 items-center rounded-lg font-semibold text-accent-700"
                         >
                           {lot.articleName}
                         </Link>

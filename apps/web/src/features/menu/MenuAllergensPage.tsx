@@ -23,9 +23,9 @@ function Mark({ state, dish, allergen }: { state: AllergenState; dish: string; a
   return (
     <span className="relative inline-flex size-11 items-center justify-center">
       {state === 'contains' ? (
-        <span aria-hidden="true" className="size-4 rounded-full bg-wine-700" />
+        <span aria-hidden="true" className="size-4 rounded-full bg-accent-500" />
       ) : state === 'traces' ? (
-        <span aria-hidden="true" className="size-4 rounded-full border-2 border-wine-700" />
+        <span aria-hidden="true" className="size-4 rounded-full border-2 border-accent-500" />
       ) : (
         <span aria-hidden="true" className="text-ink-muted">
           –
@@ -171,11 +171,11 @@ export function MenuAllergensPage() {
 
       <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[0.875rem] text-ink-muted print:text-[8pt]">
         <li className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-3.5 rounded-full bg-wine-700" />
+          <span aria-hidden="true" className="size-3.5 rounded-full bg-accent-500" />
           {t.legendContains}
         </li>
         <li className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-3.5 rounded-full border-2 border-wine-700" />
+          <span aria-hidden="true" className="size-3.5 rounded-full border-2 border-accent-500" />
           {t.legendTraces}
         </li>
         <li className="flex items-center gap-2">

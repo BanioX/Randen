@@ -43,7 +43,7 @@ import { asError, Fact } from './shared';
 const t = articlesMessages.detail;
 /** A link inside a line of text or a fact: quiet, but a full target for the finger. */
 const LINK =
-  '-my-2.5 inline-flex min-h-11 items-center rounded-lg font-semibold text-wine-800 underline-offset-2 hover:underline';
+  '-my-2.5 inline-flex min-h-11 items-center rounded-lg font-semibold text-accent-700 underline-offset-2 hover:underline';
 
 /** How many purchases the history lists before «Alle anzeigen»; the chart always draws all. */
 const HISTORY_ROWS = 5;

@@ -13,12 +13,12 @@ import { cockpitMessages } from './messages';
 const t = cockpitMessages.dishes;
 
 const LINK =
-  'inline-flex min-h-11 items-center rounded-lg font-semibold text-wine-800 hover:underline';
+  'inline-flex min-h-11 items-center rounded-lg font-semibold text-accent-700 hover:underline';
 
 /**
  * «Gerichte nach Marge»: the dishes with the highest contribution margin and those with the
  * highest food cost share, in one small table sorted by margin. The best carries the mark in
- * Traube. Dishes that cannot be ranked are named below it, never shown with a pleasant number.
+ * black. Dishes that cannot be ranked are named below it, never shown with a pleasant number.
  * The margin of a dish is core (ADR-0015); «Alle anzeigen» leads to the margins of the sales
  * where the business records them, else to the recipes.
  */
@@ -40,7 +40,7 @@ export function DishesTable({ dishes }: { dishes: CockpitToday['dishes'] }) {
         <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
           <span>{row.name}</span>
           {row.recipeId === bestId ? (
-            <StatusChip tone="grape" size="sm">
+            <StatusChip tone="night" size="sm">
               {t.best}
             </StatusChip>
           ) : null}

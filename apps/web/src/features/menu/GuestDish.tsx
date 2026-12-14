@@ -54,7 +54,7 @@ export function GuestDishRow({ entry }: { entry: FilteredDish }) {
         onClick={() => {
           setOpen(true);
         }}
-        className="flex min-h-11 w-full gap-4 rounded-2xl py-4 text-left transition-colors hover:bg-surface-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wine-600"
+        className="flex min-h-11 w-full gap-4 rounded-2xl py-4 text-left transition-colors hover:bg-surface-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         {dish.photo === undefined ? null : (
           <DishPhoto

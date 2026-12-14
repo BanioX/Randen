@@ -23,7 +23,7 @@ interface SectionProps {
 }
 
 const ACTION =
-  '-my-2 inline-flex min-h-11 shrink-0 items-center rounded-lg px-1 text-[0.9375rem] font-semibold text-wine-800';
+  '-my-2 inline-flex min-h-11 shrink-0 items-center rounded-lg px-1 text-[0.9375rem] font-semibold text-accent-700';
 
 /** A titled block of a page. The heading names the region for screen readers. */
 export function Section({

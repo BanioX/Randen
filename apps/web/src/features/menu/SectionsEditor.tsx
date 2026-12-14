@@ -154,7 +154,7 @@ function IconButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid size-11 place-items-center rounded-xl text-ink-muted transition-colors hover:bg-surface-muted hover:text-wine-700 disabled:opacity-40"
+      className="grid size-11 place-items-center rounded-xl text-ink-muted transition-colors hover:bg-surface-muted hover:text-accent-700 disabled:opacity-40"
     >
       <Icon size={20} aria-hidden="true" />
     </button>

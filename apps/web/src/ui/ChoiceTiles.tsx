@@ -33,8 +33,8 @@ export interface MultiChoiceTilesProps<TValue extends string> extends TilesBaseP
 }
 
 const TILE =
-  'relative flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 text-left transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-wine-600';
-const CHOSEN = 'border-wine-700 bg-wine-50 ring-1 ring-wine-700';
+  'relative flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 text-left transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring';
+const CHOSEN = 'border-accent-500 bg-accent-50 ring-1 ring-accent-500';
 const IDLE = 'border-line bg-surface shadow-card hover:bg-surface-muted';
 
 function Mark({ checked, round }: { checked: boolean; round: boolean }) {
@@ -42,7 +42,7 @@ function Mark({ checked, round }: { checked: boolean; round: boolean }) {
     <span
       aria-hidden="true"
       className={`mt-0.5 flex size-6 shrink-0 items-center justify-center border-2 ${round ? 'rounded-full' : 'rounded-md'} ${
-        checked ? 'border-wine-700 bg-wine-700 text-white' : 'border-line-strong bg-surface'
+        checked ? 'border-accent-500 bg-accent-500 text-white' : 'border-line-strong bg-surface'
       }`}
     >
       {checked ? <Check size={14} strokeWidth={3} /> : null}

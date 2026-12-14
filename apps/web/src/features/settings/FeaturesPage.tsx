@@ -52,7 +52,7 @@ export function FeaturesPage() {
           subtitle={needsSetup(business) ? t.kindSetup : businessKindLabel(business.kind)}
           icon={Store}
           to={paths.setup()}
-          trailing={<span className="text-sm font-medium text-wine-700">{t.redo}</span>}
+          trailing={<span className="text-sm font-medium text-accent-700">{t.redo}</span>}
         />
       </GroupedList>
 

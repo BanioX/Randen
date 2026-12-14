@@ -6,7 +6,7 @@ interface SparklineProps {
   values: readonly number[];
   /** The course in words: the accessible name («Lagerwert seit Montag leicht gestiegen»). */
   summary: string;
-  /** On the dark card (Traube): the line in the quiet tone of that card, the point in Kork. */
+  /** On the dark card (night): the line in the quiet tone of that card, the point in silver. */
   onDark?: boolean | undefined;
   /** The size on screen; the picture keeps its proportions. Default `h-7 w-24`. */
   className?: string | undefined;
@@ -17,7 +17,7 @@ const HEIGHT = 28;
 const PAD = 5;
 
 /**
- * The course of one figure in the size of a word: a quiet line, with the latest point in Rotwein.
+ * The course of one figure in the size of a word: a quiet line, with the latest point in blue.
  * It shows the shape, not the values; those stand beside it.
  */
 export function Sparkline({
@@ -60,8 +60,8 @@ export function Sparkline({
           cx={px(x(points.length - 1))}
           cy={px(y(last))}
           r={3.5}
-          fill={onDark ? 'var(--color-cork)' : seriesColor(0)}
-          stroke={onDark ? 'var(--color-grape)' : 'var(--color-surface)'}
+          fill={onDark ? 'var(--color-silver)' : seriesColor(0)}
+          stroke={onDark ? 'var(--color-night)' : 'var(--color-surface)'}
           strokeWidth={1.5}
         />
       )}

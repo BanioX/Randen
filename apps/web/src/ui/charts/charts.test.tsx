@@ -450,7 +450,7 @@ describe('ProgressBar', () => {
     const [track, fill] = [...container.querySelectorAll('svg rect')];
     expect(track?.getAttribute('width')).toBe('100%');
     expect(fill?.getAttribute('width')).toBe('69.33%');
-    expect(fill?.getAttribute('fill')).toBe('var(--color-wine-700)');
+    expect(fill?.getAttribute('fill')).toBe('var(--color-accent-500)');
     const marker = container.querySelector('svg line[stroke="var(--color-ink)"]');
     expect(marker?.getAttribute('x1')).toBe('46.67%');
     expect(screen.getByText('heute').style.left).toBe('46.67%');
@@ -510,10 +510,10 @@ describe('Sparkline', () => {
     expect(Number(dot?.getAttribute('cy'))).toBeLessThan(10);
   });
 
-  it('uses the colours of the dark card on Traube', () => {
+  it('uses the colours of the dark card on night', () => {
     const { container } = render(<Sparkline onDark summary="s" values={[1, 2]} />);
     expect(container.querySelector('path')?.getAttribute('stroke')).toBe('var(--color-mist)');
-    expect(container.querySelector('circle')?.getAttribute('fill')).toBe('var(--color-cork)');
+    expect(container.querySelector('circle')?.getAttribute('fill')).toBe('var(--color-silver)');
   });
 });
 

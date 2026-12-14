@@ -52,7 +52,7 @@ function FilterChip({
       onClick={onClick}
       className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-[0.9375rem] font-semibold transition-colors ${
         pressed
-          ? 'border-wine-700 bg-wine-700 text-white'
+          ? 'border-accent-500 bg-accent-500 text-white'
           : 'border-line-strong bg-surface text-ink hover:bg-surface-muted'
       }`}
     >
@@ -129,7 +129,7 @@ export function GuestPage() {
         <p className="text-ink-muted">{t.notFoundText}</p>
         <Link
           to={paths.cockpit()}
-          className="inline-flex min-h-11 items-center font-semibold text-wine-800 underline-offset-2 hover:underline"
+          className="inline-flex min-h-11 items-center font-semibold text-accent-700 underline-offset-2 hover:underline"
         >
           {t.back}
         </Link>
@@ -140,7 +140,7 @@ export function GuestPage() {
     throw result.error instanceof Error ? result.error : new Error(errorText(result.error));
   }
   if (data === undefined) {
-    return shell(<div className="bg-grape px-5 py-10 text-white" aria-busy="true" />);
+    return shell(<div className="bg-night px-5 py-10 text-white" aria-busy="true" />);
   }
 
   const { card, businessName, sections, allergens, traces, diets } = data;
@@ -178,15 +178,15 @@ export function GuestPage() {
 
   return shell(
     <>
-      <header className="bg-grape px-5 pt-10 pb-8 text-white md:px-10 print:bg-white print:px-0 print:pt-0 print:pb-4 print:text-black">
+      <header className="bg-night px-5 pt-10 pb-8 text-white md:px-10 print:bg-white print:px-0 print:pt-0 print:pb-4 print:text-black">
         <div className="mx-auto max-w-2xl">
-          <p className="text-[0.8125rem] font-semibold tracking-[0.08em] text-cork uppercase print:text-black">
+          <p className="text-[0.8125rem] font-semibold tracking-[0.08em] text-silver uppercase print:text-black">
             {t.kicker}
           </p>
           <h1 className="mt-1.5 text-[2.125rem] leading-tight font-bold break-words">
             {businessName}
           </h1>
-          <p className="mt-1 text-[1.125rem] text-cork print:text-black">{card.name}</p>
+          <p className="mt-1 text-[1.125rem] text-silver print:text-black">{card.name}</p>
           {card.intro === undefined ? null : (
             <p className="mt-4 max-w-prose whitespace-pre-line text-[#EDE3D6] print:text-black">
               {card.intro}
@@ -254,7 +254,7 @@ export function GuestPage() {
             >
               <h2
                 id={`section-${section.id}`}
-                className="text-[0.8125rem] font-semibold tracking-[0.08em] text-wine-800 uppercase print:text-black"
+                className="text-[0.8125rem] font-semibold tracking-[0.08em] text-accent-700 uppercase print:text-black"
               >
                 {section.title}
               </h2>
@@ -279,7 +279,7 @@ export function GuestPage() {
               onClick={() => {
                 setAllergenSheet(false);
               }}
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-wine-700 font-semibold text-white"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent-500 font-semibold text-white"
             >
               {t.done}
             </button>
@@ -302,7 +302,7 @@ export function GuestPage() {
                 onClick={() => {
                   change({ ...filter, without: [] });
                 }}
-                className="min-h-11 font-semibold text-wine-800 underline-offset-2 hover:underline"
+                className="min-h-11 font-semibold text-accent-700 underline-offset-2 hover:underline"
               >
                 {t.clear}
               </button>
@@ -319,7 +319,7 @@ export function GuestPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <Link
             to={paths.cockpit()}
-            className="inline-flex min-h-11 items-center font-semibold text-wine-800 underline-offset-2 hover:underline"
+            className="inline-flex min-h-11 items-center font-semibold text-accent-700 underline-offset-2 hover:underline"
           >
             {t.back}
           </Link>

@@ -136,7 +136,7 @@ function WasteView({
       <p>
         <Link
           to={paths.journal()}
-          className="inline-flex min-h-11 items-center rounded-lg font-semibold text-wine-800 hover:underline"
+          className="inline-flex min-h-11 items-center rounded-lg font-semibold text-accent-700 hover:underline"
         >
           {t.wastePage.journal}
         </Link>

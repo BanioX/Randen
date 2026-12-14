@@ -30,7 +30,7 @@ const t = articlesMessages.suppliers;
 const d = t.detail;
 /** A contact line that calls or writes: the whole line is the target. */
 const CONTACT =
-  '-mx-2 flex min-h-11 items-center gap-3 rounded-xl px-2 font-semibold text-wine-800 hover:bg-surface-muted';
+  '-mx-2 flex min-h-11 items-center gap-3 rounded-xl px-2 font-semibold text-accent-700 hover:bg-surface-muted';
 
 type Detail = OperationOutput<'suppliers.get'>;
 

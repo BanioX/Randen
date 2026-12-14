@@ -205,9 +205,9 @@ function Progress() {
         role="progressbar"
         aria-label={t.progressLabel}
         aria-valuetext={t.loading}
-        className="h-2 overflow-hidden rounded-full bg-wine-100"
+        className="h-2 overflow-hidden rounded-full bg-accent-100"
       >
-        <div className="h-full w-full animate-pulse rounded-full bg-wine-700 motion-reduce:animate-none" />
+        <div className="h-full w-full animate-pulse rounded-full bg-accent-500 motion-reduce:animate-none" />
       </div>
       <p role="status" className="mt-3 text-ink-muted">
         {t.progressText}
@@ -247,7 +247,7 @@ function NotLoaded({ status }: { status: Status }) {
       <div className="space-y-6 lg:grid lg:grid-cols-3 lg:items-start lg:gap-6 lg:space-y-0">
         <div className="space-y-6 lg:col-span-2">
           <Card variant="premium">
-            <h2 className="text-[1.25rem] font-semibold text-cork">{t.introTitle}</h2>
+            <h2 className="text-[1.25rem] font-semibold text-silver">{t.introTitle}</h2>
             <div className="mt-3 space-y-2 text-mist">
               {t.intro.map((sentence) => (
                 <p key={sentence}>{sentence}</p>

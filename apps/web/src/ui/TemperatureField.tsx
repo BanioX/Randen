@@ -82,7 +82,7 @@ export function TemperatureField({
             onClick={toggleSign}
             className={`relative inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl border transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
               negative
-                ? 'border-wine-700 bg-wine-700 text-white'
+                ? 'border-accent-500 bg-accent-500 text-white'
                 : 'border-line-strong bg-surface text-ink hover:bg-surface-muted'
             }`}
           >

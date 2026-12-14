@@ -1,6 +1,6 @@
 import { px, safe } from './scale';
 
-export type ProgressTone = 'wine' | 'ok' | 'soon' | 'danger' | 'neutral';
+export type ProgressTone = 'accent' | 'ok' | 'soon' | 'danger' | 'neutral';
 
 interface ProgressBarProps {
   /** What is measured: «Einkaufsbudget November». */
@@ -15,7 +15,7 @@ interface ProgressBarProps {
    * Monat ist zu 47 % vorbei»).
    */
   summary: string;
-  /** `wine` is plain progress; a status tone only where the page judges the value. */
+  /** `accent` is plain progress; a status tone only where the page judges the value. */
   tone?: ProgressTone | undefined;
   /** A tick on the bar on the same scale as `value`, e.g. where the month stands today. */
   marker?: { value: number; label: string } | undefined;
@@ -26,7 +26,7 @@ interface ProgressBarProps {
 
 /** Fill and track: the track is the light tint of the same colour, so the state reads at once. */
 const looks: Record<ProgressTone, { fill: string; track: string }> = {
-  wine: { fill: 'var(--color-wine-700)', track: 'var(--color-wine-100)' },
+  accent: { fill: 'var(--color-accent-500)', track: 'var(--color-accent-100)' },
   ok: { fill: 'var(--color-ok)', track: 'var(--color-ok-bg)' },
   soon: { fill: 'var(--color-soon)', track: 'var(--color-soon-bg)' },
   danger: { fill: 'var(--color-danger)', track: 'var(--color-danger-bg)' },
@@ -43,7 +43,7 @@ export function ProgressBar({
   max,
   valueText,
   summary,
-  tone = 'wine',
+  tone = 'accent',
   marker,
   hint,
   className = '',

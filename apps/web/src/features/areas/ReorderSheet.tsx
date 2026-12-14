@@ -19,7 +19,7 @@ interface Row {
 }
 
 const MOVE =
-  'relative inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-wine-800 hover:bg-surface-muted disabled:text-ink-muted/40 disabled:hover:bg-transparent';
+  'relative inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-accent-700 hover:bg-surface-muted disabled:text-ink-muted/40 disabled:hover:bg-transparent';
 
 /**
  * «Reihenfolge ändern»: the areas with a button up and a button down each, so the order can be

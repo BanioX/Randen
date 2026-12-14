@@ -13,18 +13,18 @@ export type ButtonSize = 'md' | 'sm';
 
 /** The colour of each variant at rest. */
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-wine-700 text-white',
+  primary: 'bg-accent-500 text-white',
   secondary: 'border border-line bg-surface text-ink',
-  ghost: 'text-wine-700',
+  ghost: 'text-accent-700',
   danger: 'border border-danger/40 bg-surface text-danger',
   'danger-solid': 'bg-danger text-white',
 };
 
 /** The hover and press feedback of each variant. A busy button drops it and keeps its colour. */
 const variantFeedback: Record<ButtonVariant, string> = {
-  primary: 'hover:bg-wine-800 active:bg-wine-900',
+  primary: 'hover:bg-accent-600 active:bg-accent-800',
   secondary: 'hover:bg-surface-muted',
-  ghost: 'hover:bg-wine-50',
+  ghost: 'hover:bg-accent-50',
   danger: 'hover:bg-danger-bg active:bg-danger-bg',
   'danger-solid': 'hover:opacity-90 active:opacity-80',
 };

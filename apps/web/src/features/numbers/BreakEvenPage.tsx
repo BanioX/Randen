@@ -87,7 +87,7 @@ function Answer({ view }: { view: BreakEvenFigures }) {
     }
   }
   const unknown = t.breakEvenPage.figures.unknown;
-  const tone: ProgressTone = view.reached ? 'ok' : 'wine';
+  const tone: ProgressTone = view.reached ? 'ok' : 'accent';
   const reasons = view.reasons.map((reason) => t.breakEvenPage.reasons[reason]).join(' · ');
   return (
     <div className="space-y-8">

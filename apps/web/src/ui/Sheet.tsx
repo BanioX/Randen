@@ -134,7 +134,7 @@ export function Sheet({
       onKeyDown={onKeyDown}
       onMouseDown={onPress}
       onClick={onBackdropClick}
-      className="fixed inset-x-0 top-auto bottom-0 z-50 m-0 w-full max-w-none overflow-hidden rounded-t-3xl bg-surface p-0 text-ink shadow-float backdrop:bg-wine-950/50 open:starting:translate-y-8 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out md:inset-0 md:m-auto md:max-w-lg md:rounded-3xl"
+      className="fixed inset-x-0 top-auto bottom-0 z-50 m-0 w-full max-w-none overflow-hidden rounded-t-3xl bg-surface p-0 text-ink shadow-float backdrop:bg-night/50 open:starting:translate-y-8 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out md:inset-0 md:m-auto md:max-w-lg md:rounded-3xl"
     >
       {open ? (
         <div className="flex max-h-[85dvh] flex-col">

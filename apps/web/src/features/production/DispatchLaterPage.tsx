@@ -10,7 +10,7 @@ export function DispatchLaterPage() {
       <p className="text-ink-muted">{messages.dispatchLater.text}</p>
       <Link
         to={paths.cockpit()}
-        className="inline-flex min-h-12 items-center rounded-xl font-semibold text-wine-700"
+        className="inline-flex min-h-12 items-center rounded-xl font-semibold text-accent-700"
       >
         {messages.errors.home}
       </Link>

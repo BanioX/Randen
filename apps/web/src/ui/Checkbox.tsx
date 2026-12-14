@@ -69,9 +69,9 @@ export function Checkbox({
           />
           <span
             aria-hidden="true"
-            className={`flex size-6 items-center justify-center rounded-md border-2 text-white transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wine-600 peer-disabled:opacity-60 ${
+            className={`flex size-6 items-center justify-center rounded-md border-2 text-white transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-disabled:opacity-60 ${
               checked
-                ? 'border-wine-700 bg-wine-700'
+                ? 'border-accent-500 bg-accent-500'
                 : shown === undefined
                   ? 'border-line-strong bg-surface'
                   : 'border-danger bg-surface'

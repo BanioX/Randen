@@ -17,15 +17,15 @@ import { SettingsLink } from './SettingsLink';
 /**
  * One target of the side navigation. From 1024 px it is a row with icon and label; between 768
  * and 1024 px (iPad upright) the same link is a tile of the rail: icon above a small label.
- * «＋ Erfassen» (`primary`) is filled in Kork, as the filled middle tab on the phone.
+ * «＋ Erfassen» (`primary`) is filled in silver, as the filled middle tab on the phone.
  */
 function SideLink({ item, active }: { item: NavItem; active: boolean }) {
   const Icon = item.icon;
   const primary = item.primary === true;
   const tone = primary
-    ? `font-semibold text-grape ${active ? 'bg-white' : 'bg-cork hover:bg-white'}`
+    ? `font-semibold text-night ${active ? 'bg-white' : 'bg-silver hover:bg-white'}`
     : active
-      ? 'bg-wine-700 font-semibold text-white'
+      ? 'bg-accent-500 font-semibold text-white'
       : 'font-medium text-mist hover:bg-white/8 hover:text-white';
   return (
     <Link
@@ -52,7 +52,7 @@ const column =
  * The frame of the app on its three devices (ADR-0013, ADR-0036). Every frame shows the same five
  * targets: Heute, Lager, ＋ Erfassen, Rezepte, Mehr; every other area hangs off «Mehr».
  * - iPhone (below 768 px): the five as tabs at the bottom.
- * - iPad upright (768 to 1023 px): the five as a narrow rail in Traube, so the content keeps its
+ * - iPad upright (768 to 1023 px): the five as a narrow rail in black, so the content keeps its
  *   width for tables.
  * - iPad on its side and the web (from 1024 px): the five as a sidebar.
  * The gear «Einstellungen» sits at the top right of the content column: on the phone on «Heute»
@@ -82,7 +82,7 @@ export function AppShell() {
 
       <nav
         aria-label={messages.navLabel}
-        className="fixed inset-y-0 left-0 z-20 hidden w-24 flex-col bg-grape [view-transition-name:side-nav] px-2 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-[calc(0.5rem+env(safe-area-inset-bottom))] pl-[calc(0.5rem+env(safe-area-inset-left))] md:flex lg:w-64 lg:px-3 print:hidden"
+        className="fixed inset-y-0 left-0 z-20 hidden w-24 flex-col bg-night [view-transition-name:side-nav] px-2 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-[calc(0.5rem+env(safe-area-inset-bottom))] pl-[calc(0.5rem+env(safe-area-inset-left))] md:flex lg:w-64 lg:px-3 print:hidden"
       >
         {/* The brand keeps the business in sight; it is no link, «Heute» is the first target. */}
         <div className="mb-4 flex items-center justify-center gap-3 py-1 lg:justify-start lg:px-3">
@@ -93,7 +93,7 @@ export function AppShell() {
             <span className="block text-lg leading-tight font-semibold text-white">
               {messages.appName}
             </span>
-            <span className="block truncate text-xs text-cork">{business.name}</span>
+            <span className="block truncate text-xs text-silver">{business.name}</span>
           </span>
         </div>
 
@@ -146,14 +146,14 @@ export function AppShell() {
                   to={to}
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl text-xs transition-colors select-none [-webkit-touch-callout:none] ${
-                    isActive ? 'font-semibold text-wine-800' : 'font-medium text-ink-muted'
+                    isActive ? 'font-semibold text-accent-700' : 'font-medium text-ink-muted'
                   }`}
                 >
                   <span
                     className={`flex h-8 items-center justify-center rounded-full transition-colors ${
                       primary
-                        ? 'w-12 bg-wine-700 text-white'
-                        : `w-14 ${isActive ? 'bg-wine-100' : ''}`
+                        ? 'w-12 bg-accent-500 text-white'
+                        : `w-14 ${isActive ? 'bg-accent-100' : ''}`
                     }`}
                   >
                     <Icon

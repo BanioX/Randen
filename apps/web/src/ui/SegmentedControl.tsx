@@ -17,7 +17,7 @@ interface SegmentedControlProps<TValue extends string> {
 }
 
 /**
- * Two to four views of the same thing, as on iOS: a grey track, the chosen segment in Rotwein with
+ * Two to four views of the same thing, as on iOS: a grey track, the chosen segment in blue with
  * white text. A radio group: Tab reaches the chosen segment, the arrow keys move and choose.
  */
 export function SegmentedControl<TValue extends string>({
@@ -90,7 +90,7 @@ export function SegmentedControl<TValue extends string>({
               }}
               className={`min-h-11 min-w-0 rounded-[0.625rem] px-2 py-1.5 text-center text-[0.9375rem] leading-tight break-words hyphens-calm transition-colors ${
                 checked
-                  ? 'bg-wine-700 font-semibold text-white shadow-sm dark:ring-1 dark:ring-line-strong dark:ring-inset'
+                  ? 'bg-accent-500 font-semibold text-white shadow-sm dark:ring-1 dark:ring-line-strong dark:ring-inset'
                   : 'font-medium text-ink hover:bg-surface'
               }`}
             >

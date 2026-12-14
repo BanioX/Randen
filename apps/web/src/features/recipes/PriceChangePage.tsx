@@ -136,7 +136,7 @@ export function PriceChangePage() {
       {data === undefined ? null : (
         <div className="mt-6 space-y-6">
           <Card variant="premium">
-            <p className="text-[0.8125rem] font-semibold text-cork">
+            <p className="text-[0.8125rem] font-semibold text-silver">
               {t.newPrice(perUnit(data.article.newPricePer1000, data.article.unit))}
             </p>
             <p className="mt-1 text-sm text-mist">

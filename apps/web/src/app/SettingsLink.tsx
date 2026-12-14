@@ -15,7 +15,7 @@ export function SettingsLink({ current }: { current: boolean }) {
       title={messages.nav.settings}
       aria-current={current ? 'page' : undefined}
       className={`relative inline-flex size-11 items-center justify-center rounded-full transition-colors select-none [-webkit-touch-callout:none] ${
-        current ? 'bg-wine-100 text-wine-800' : 'text-wine-800 hover:bg-wine-50'
+        current ? 'bg-accent-100 text-accent-700' : 'text-accent-700 hover:bg-accent-50'
       }`}
     >
       <Settings size={22} strokeWidth={current ? 2 : 1.75} aria-hidden="true" />

@@ -24,7 +24,7 @@ import { periodRange } from './shared';
 const TONES: Record<MenuEngineeringItem['menuClass'], Tone> = {
   star: 'ok',
   plowhorse: 'soon',
-  puzzle: 'wine',
+  puzzle: 'accent',
   dog: 'neutral',
 };
 

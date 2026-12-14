@@ -98,8 +98,8 @@ function ShoppingRow({ item }: { item: ShoppingItem }) {
           />
           <span
             aria-hidden="true"
-            className={`flex size-6 items-center justify-center rounded-md border-2 text-white transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wine-600 ${
-              item.checked ? 'border-wine-700 bg-wine-700' : 'border-line-strong bg-surface'
+            className={`flex size-6 items-center justify-center rounded-md border-2 text-white transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring ${
+              item.checked ? 'border-accent-500 bg-accent-500' : 'border-line-strong bg-surface'
             }`}
           >
             {item.checked ? <Check size={16} strokeWidth={3} /> : null}

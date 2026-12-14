@@ -90,19 +90,19 @@ export function DemoCard() {
     <Card variant="premium">
       <span
         aria-hidden="true"
-        className="flex size-11 items-center justify-center rounded-xl bg-white/10 text-cork"
+        className="flex size-11 items-center justify-center rounded-xl bg-white/10 text-silver"
       >
         <FlaskConical size={22} strokeWidth={1.75} />
       </span>
-      <p className="mt-4 text-[0.8125rem] font-semibold tracking-wide text-cork uppercase">
+      <p className="mt-4 text-[0.8125rem] font-semibold tracking-wide text-silver uppercase">
         {t.eyebrow}
       </p>
       <h2 className="mt-1 text-2xl leading-tight font-semibold">{t.title}</h2>
       <p className="mt-2 text-mist">{t.text}</p>
-      {/* Schrift auf Kork in Traube, nie in Rotwein (L-08). */}
+      {/* Schrift in Schwarz auf Silber, nie in Blau (L-08). */}
       <Link
         to={paths.demo()}
-        className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-cork px-5 py-2 text-center font-semibold text-grape transition-colors hover:bg-white sm:w-auto"
+        className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-silver px-5 py-2 text-center font-semibold text-night transition-colors hover:bg-white sm:w-auto"
       >
         {t.action}
       </Link>

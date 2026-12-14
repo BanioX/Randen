@@ -37,7 +37,7 @@ export function tourStops(areas: readonly TourArea[]): TourStop[] {
 }
 
 const LINK =
-  '-my-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg font-semibold text-wine-800 hover:underline';
+  '-my-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg font-semibold text-accent-700 hover:underline';
 
 /** The names of what lies at a stop, and how many more there are. */
 function Contents({ names, count }: { names: readonly string[]; count: number }) {

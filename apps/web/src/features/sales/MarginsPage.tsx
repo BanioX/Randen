@@ -23,7 +23,7 @@ import { periodRange } from './shared';
 type Money = ReturnType<typeof useMoney>;
 
 const LINK =
-  'inline-flex min-h-11 items-center rounded-lg font-semibold text-wine-800 hover:underline';
+  'inline-flex min-h-11 items-center rounded-lg font-semibold text-accent-700 hover:underline';
 
 /**
  * «Margen»: the contribution margin («Deckungsbeitrag») per dish from the costing and the sales

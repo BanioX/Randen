@@ -38,7 +38,7 @@ const STICKY =
   'sticky bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-10 -mx-4 bg-ground/95 px-4 py-3 backdrop-blur md:bottom-0 md:-mx-6 md:px-6 md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none';
 
 /**
- * The actions at the end of a form: one main button in Rotwein (full width on the phone, in
+ * The actions at the end of a form: one main button in blue (full width on the phone, in
  * reach of the thumb) and at most one quiet button next to it. From 1024 px both sit at the end
  * of the form, the main button last.
  */
