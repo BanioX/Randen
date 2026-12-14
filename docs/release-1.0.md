@@ -117,7 +117,7 @@ Zusammen rund **68 Einheiten** (je ein Thema, unter 400 Zeilen, `pnpm check` gr�
 | Phase | Stand |
 | --- | --- |
 | 0 Umfang | erledigt (14.12.2026) |
-| 1 Stabil auf 1.0-RC | nicht begonnen |
+| 1 Stabil auf 1.0-RC | in Arbeit (ab 14.12.2026) |
 | 2 Onestrand Kitchen | nicht begonnen |
 | 3 Deutsch und Englisch | nicht begonnen |
 | 4 Doku | nicht begonnen |
@@ -128,7 +128,7 @@ Zusammen rund **68 Einheiten** (je ein Thema, unter 400 Zeilen, `pnpm check` gr�
 
 | # | Frage | Wann | Vorschlag |
 | --- | --- | --- | --- |
-| 1 | Production läuft auf `randen.onestrand.ch`. Bleibt das die endgültige Adresse (E-19), oder bekommt Onestrand Kitchen vor dem ersten Pilot eine eigene, etwa `kitchen.onestrand.ch`? | vor dem ersten Pilotbetrieb | Eine Adresse lässt sich nach dem Pilot nicht mehr ändern, ohne dass jede Küche mit ihrer Sicherung umzieht. Ohne Pilotküchen kostet ein Wechsel heute nichts |
+| 1 | Adresse (E-19): Production läuft auf `randen.onestrand.ch` | später | **Alban, 14.12.2026:** «Webadresse wird später aktualisiert (aktuell out of scope)». Nicht Teil von 1.0; die Adresse bleibt, bis Alban sie ändert |
 | 2 | Wareneinsatz pro Mahlzeit (E-21, TD-27) | jederzeit | bleibt in 1.0 ohne Ziel |
 | 3 | `docs/intern/` vor dem Wechsel der Lizenz aus dem Baum nehmen und nach `rettich-intern` verschieben (die Geschichte bleibt) | vor Phase 6 | ja |
 | 4 | Marke ONESTRAND prüfen und anmelden (E-30) | vor dem öffentlichen Auftritt | kostet Geld |
