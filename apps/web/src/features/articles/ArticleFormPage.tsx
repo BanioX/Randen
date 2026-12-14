@@ -146,7 +146,7 @@ interface ArticleFormProps {
   /** The article to change; without it the form creates one. */
   article?: ArticleView | undefined;
   /** Why the unit can no longer change. */
-  unitLock?: 'stock' | 'recipes' | undefined;
+  unitLock?: 'stock' | 'recipes' | 'orders' | undefined;
   /** For a component: the name of the recipe that owns name, price and allergens. */
   recipeName?: string | undefined;
 }
