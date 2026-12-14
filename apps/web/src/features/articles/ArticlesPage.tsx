@@ -191,30 +191,32 @@ export function ArticlesPage() {
         />
       ) : (
         <>
-          <div className="mb-3 space-y-3 lg:flex lg:items-end lg:gap-3 lg:space-y-0">
-            <SearchField
-              label={t.list.search}
-              hideLabel
-              placeholder={t.list.searchPlaceholder}
-              value={search}
-              onChange={(value) => {
-                setParam('q', value);
-              }}
-              className="lg:flex-1"
-            />
-            <SegmentedControl
-              label={t.list.view}
-              hideLabel
-              options={VIEWS.map((value) => ({
-                value,
-                label: t.list.viewWithCount(t.list.views[value], data.counts[value]),
-              }))}
-              value={filter}
-              onChange={(value) => {
-                setParam('filter', value === 'all' ? '' : value);
-              }}
-              className="lg:w-[34rem]"
-            />
+          <div className="@container mb-3">
+            <div className="space-y-3 @4xl:flex @4xl:items-end @4xl:gap-3 @4xl:space-y-0">
+              <SearchField
+                label={t.list.search}
+                hideLabel
+                placeholder={t.list.searchPlaceholder}
+                value={search}
+                onChange={(value) => {
+                  setParam('q', value);
+                }}
+                className="@4xl:flex-1"
+              />
+              <SegmentedControl
+                label={t.list.view}
+                hideLabel
+                options={VIEWS.map((value) => ({
+                  value,
+                  label: t.list.viewWithCount(t.list.views[value], data.counts[value]),
+                }))}
+                value={filter}
+                onChange={(value) => {
+                  setParam('filter', value === 'all' ? '' : value);
+                }}
+                className="@4xl:w-[34rem]"
+              />
+            </div>
           </div>
 
           {/* One line on the phone, chips where there is room for them. */}

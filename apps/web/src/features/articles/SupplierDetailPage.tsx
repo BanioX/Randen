@@ -317,7 +317,7 @@ function SupplierDetail({ detail, onLeaving }: SupplierDetailProps) {
             </div>
           )}
           <Button
-            variant="secondary"
+            variant="danger"
             onClick={() => {
               setDialog(blocked ? 'blocked' : 'confirm');
             }}

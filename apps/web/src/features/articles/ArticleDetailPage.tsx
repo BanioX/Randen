@@ -491,7 +491,7 @@ function ArticleDetail({ detail, onLeaving }: ArticleDetailProps) {
               {article.active ? t.deactivate : t.activate}
             </Button>
             <Button
-              variant="secondary"
+              variant="danger"
               onClick={() => {
                 setDialog(blocked ? 'blocked' : 'confirm');
               }}
