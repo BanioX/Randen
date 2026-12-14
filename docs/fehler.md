@@ -6,23 +6,16 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 
 **Risiko:** hoch = falsche Angaben zu Allergenen oder Selbstkontrolle, Datenverlust oder ein Hauptablauf, der nicht aufgeht · mittel = falsche Zahl oder irreführende Anzeige auf einem Nebenweg · tief = Schönheitsfehler.
 
-## Bestätigt (15)
+## Bestätigt (8)
 
 | Nr. | Bereich | Fehler | Risiko | Ort |
 | --- | --- | --- | --- | --- |
-| F-08 | Stammdaten | Die Einheit eines Artikels lässt sich ändern, während offene Bestellungen und die Einkaufsliste noch die alte Einheit tragen | mittel | `packages/core/src/modules/articles/use-cases.ts:680` |
 | F-09 | Stammdaten | Ein gelöschter Lagerbereich fällt mit seinen Temperaturen aus dem Bericht der Selbstkontrolle | mittel | `packages/core/src/modules/areas/use-cases.ts:588` |
-| F-10 | Stammdaten | Der Preisverlauf zählt jeden verschobenen Teil einer Charge als eigenen Einkauf | mittel | `packages/core/src/modules/articles/use-cases.ts:380` |
 | F-11 | Rezepte | Ein von Hand gesetztes Allergen verschwindet, wenn man einen anderen Allergen-Knopf antippt und eine Zutat dasselbe Allergen mitbringt | mittel | `apps/web/src/features/recipes/RecipeFormPage.tsx:913` |
 | F-12 | Rezepte | Allergene am Artikel einer Eigenproduktion gelangen in die Gerichte; wird ein Allergen an einem Einkaufsartikel entfernt, erreicht das die Gerichte nicht | mittel | `packages/core/src/domain/declaration.ts:74` |
 | F-13 | Rezepte | Marge und Wareneinsatz erscheinen als sichere Zahl, obwohl ein Preis fehlt (gegen ADR-0008) | mittel | `packages/core/src/domain/costing.ts:220` |
 | F-14 | Rezepte | Der Preisvorschlag verfehlt nach dem Runden das Ziel knapp; das Gericht bleibt gelb und bekommt denselben Vorschlag wieder | tief | `packages/core/src/domain/costing.ts:170` |
 | F-15 | Rezepte | Eine Komponente in Stück trägt die Überschrift «Kosten pro 1000 Stück», zeigt aber den Preis eines Stücks | tief | `apps/web/src/features/recipes/RecipeDetailPage.tsx:60` |
-| F-20 | Einkauf | Der Bestell-Entwurf rundet eine Menge, die keine ganzen Packungen ergibt, und zeigt eine andere Bestellung als die gespeicherte und verschickte | mittel | `apps/web/src/features/purchasing/OrderPage.tsx:161` |
-| F-21 | Einkauf | Die Preisbeobachtung zählt einen verschobenen Teil einer Aktionscharge als normalen Einkauf | mittel | `packages/core/src/modules/purchasing/rules.ts:353` |
-| F-22 | Einkauf | Einkauf im Markt: Jede Temperatur beim Abholen gilt als «in Ordnung», ohne dass jemand sie beurteilt | mittel | `packages/core/src/modules/purchasing/use-cases.ts:1094` |
-| F-23 | Einkauf | Eine Zeile der Einkaufsliste für einen gelöschten Markt lässt sich weder sehen noch abhaken noch entfernen | mittel | `packages/core/src/modules/purchasing/use-cases.ts:735` |
-| F-24 | Einkauf | Die Einkaufsliste zeigt Bestand 0 für eine Zeile, deren Artikel nicht im Vorschlag steht | tief | `packages/core/src/modules/purchasing/use-cases.ts:705` |
 | F-30 | Zahlen | Die Verweise auf das Modul Verkauf führen auf «Nicht gefunden – Diesen Eintrag gibt es nicht mehr»: «Verkäufe erfassen» und «Margen» in den Zahlen (mit «Erweitert» auch «Menu-Engineering»), «Verkäufe» oder «Umsatz» unter «＋ Erfassen» und «Alle» bei den Gerichten im Cockpit. Für `/numbers/sales`, `/numbers/margins` und `/numbers/menu-engineering` gibt es keine Route, seit die Zahlen den Platzhalter `numbers/*` ersetzt haben. Betrifft jeden Betrieb mit der Funktion Zahlen oder Verkäufe und den Demo-Betrieb | mittel | `apps/web/src/features/numbers/routes.tsx:9` |
 | F-31 | Demo | Die Packungen der Demo tragen ihre Grösse schon im Namen, die App hängt sie noch einmal an: «2 Sack à 10 kg à 10 kg» in Bestellung, Druck und PDF | tief | `packages/core/src/modules/demo/catalogue.ts:770`, `apps/web/src/features/purchasing/shared.tsx:52` |
 
@@ -55,6 +48,13 @@ Aus dem Auftrag vom 14.12.2026 ([`release-1.0.md`](release-1.0.md)). Jede Korrek
 | F-27 | «Heute» wechselte um Mitternacht nicht, solange die App offen und sichtbar blieb | `0dba2f2` und Folge-Commit: Ein Wecker auf die nächste Mitternacht in Zürich, auch an den Tagen der Zeitumstellung genau |
 | F-28 | Das leere Cockpit eines neuen Betriebs blendete die Zeilen der Selbstkontrolle aus | `29cb4dc`: Die fälligen Zeilen stehen über den ersten Schritten |
 | F-32 | Nach einem Wechsel zu einer anderen Produktion blieb der Hinweis «Tippe auf …» stehen | `9233a9e`: Hinweis und Druck gehören zur Produktion, die gerade offen ist |
+| F-08 | Die Einheit eines Artikels liess sich ändern, während offene Bestellungen und die Einkaufsliste noch die alte trugen | `b0cb680`, `ee5ac1f`: `articles.update` verweigert es, das Formular sperrt die Einheit und sagt warum |
+| F-10 | Der Preisverlauf zählte jeden verschobenen Teil einer Charge als eigenen Einkauf | `5c1662c`: Nur eine Charge mit eigenem Zugang ist ein Einkauf (`domain/purchases.ts`) |
+| F-20 | Der Bestell-Entwurf rundete eine Menge auf ganze Packungen und zeigte eine andere Bestellung als die gespeicherte | `926681e`, `3752b60`: Was keine ganzen Packungen ergibt, steht als Menge da; der Wechsel zu Packungen geschieht beim Verlassen des Feldes |
+| F-21 | Die Preisbeobachtung zählte einen verschobenen Teil einer Aktionscharge als normalen Einkauf | `5c1662c`: dieselbe Regel wie F-10 |
+| F-22 | Einkauf im Markt: Jede Temperatur beim Abholen galt als «in Ordnung» | `f7b94fe`, `7e39792`: Jede Zeile wird am Zielbereich gemessen: seine Grenzen, sonst der Richtwert (Kühlung höchstens 5 °C, Tiefkühlung höchstens minus 15 °C nach HyV Art. 25 Abs. 3); Trockenware wird nicht beurteilt. Die Person kann das Urteil übersteuern (Schnittstelle) |
+| F-23 | Eine Zeile der Einkaufsliste für einen gelöschten Markt liess sich weder sehen noch abhaken noch entfernen | `d17bb55`: Sie steht ohne Markt in jeder Ansicht |
+| F-24 | Die Einkaufsliste zeigte Bestand 0 für eine Zeile ausserhalb des Vorschlags | `ceef113`: Sie zeigt den Bestand der aktiven Chargen |
 
 ## Gefunden, Gegenprüfung offen (4)
 
