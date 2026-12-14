@@ -1,19 +1,20 @@
-import { Link } from 'react-router';
+import { House } from 'lucide-react';
+import { ButtonLink } from '../ui/Button';
+import { PageHeader } from '../ui/PageHeader';
 import { messages } from './messages';
 import { paths } from './paths';
 
-/** An address that leads nowhere, or a row that was deleted. */
+/**
+ * An address that leads nowhere, or a row that was deleted (docs/regeln.md H2): the page header
+ * names it, one sentence says what happened, and one action leads back to «Heute».
+ */
 export function NotFoundPage({ text = messages.errors.notFoundText }: { text?: string }) {
   return (
-    <div className="space-y-3">
-      <h1 className="large-title">{messages.errors.notFoundTitle}</h1>
-      <p className="text-ink-muted">{text}</p>
-      <Link
-        to={paths.cockpit()}
-        className="inline-flex min-h-12 items-center rounded-xl font-semibold text-accent-700"
-      >
+    <>
+      <PageHeader title={messages.errors.notFoundTitle} subtitle={text} />
+      <ButtonLink to={paths.cockpit()} icon={House}>
         {messages.errors.home}
-      </Link>
-    </div>
+      </ButtonLink>
+    </>
   );
 }
