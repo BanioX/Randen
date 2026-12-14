@@ -26,7 +26,7 @@ Derselbe Stack wie Rettich, ohne Abweichung, damit Wissen und Bausteine zwischen
 
 **Lieferkette:** `minimumReleaseAge: 4320` in `pnpm-workspace.yaml`: Es wird nur installiert, was mindestens drei Tage veröffentlicht ist. Dependabot wartet ebenso lang.
 
-**Lizenzen:** Im ausgelieferten Code nur permissive Lizenzen (MIT, Apache-2.0, ISC, BSD, OFL), nirgends GPL oder AGPL. `pnpm licenses:check` prüft das, auch in der CI. Randen selbst ist proprietär (`LICENSE`).
+**Lizenzen:** Im ausgelieferten Code nur permissive Lizenzen (MIT, Apache-2.0, ISC, BSD, OFL), nirgends GPL oder AGPL. `pnpm licenses:check` prüft das, auch in der CI. Randen selbst ist proprietär (`LICENSE`); seit 14.12.2026 steht Randen unter `AGPL-3.0-only` ([ADR-0040](0040-lizenz-agpl-3.md)). Die Regel für Dritt-Pakete bleibt.
 
 ## Konsequenzen
 

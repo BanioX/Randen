@@ -40,4 +40,8 @@ Karte für alle, die am Code arbeiten: [`AGENTS.md`](AGENTS.md). Regeln: [`CLAUD
 
 ## Lizenz
 
-Proprietär, alle Rechte bei Alban Hyseni ([`LICENSE`](LICENSE)). Abhängigkeiten behalten ihre eigenen Lizenzen; im ausgelieferten Code nur permissive (`pnpm licenses:check`).
+**GNU Affero General Public License v3.0 (`AGPL-3.0-only`)** ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE), [ADR-0040](docs/adr/0040-lizenz-agpl-3.md)), wie Rettich. Urheberrecht: Copyright (C) 2026 Alban Hyseni. Jede Kopie, Änderung und jeder Betrieb über ein Netzwerk muss Lizenz und Urheberhinweis beibehalten und den vollständigen Quelltext unter `AGPL-3.0-only` zugänglich machen.
+
+Ausgenommen sind die Dokumente unter `docs/intern/`: Sie sind hier lesbar, alle Rechte daran bleiben bei Alban Hyseni. Der Name «Onestrand Kitchen» und das Zeichen von ONESTRAND sind nicht mitlizenziert.
+
+Verwendete Dritt-Bibliotheken stehen unter permissiven Lizenzen (MIT, Apache-2.0, ISC, BSD, OFL); `pnpm licenses:check` und die CI verhindern fremde Copyleft-Abhängigkeiten im ausgelieferten Code.

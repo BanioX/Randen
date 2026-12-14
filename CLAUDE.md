@@ -36,7 +36,7 @@ Kurzfassung der Regeln. Karte des Codes: [`AGENTS.md`](AGENTS.md) · Stand: [`do
 - Keine echten Partner-Anbindungen (Kasse, Lieferanten, Bestellsysteme): nur von Hand oder als Export. Bestellungen verschickt die Person selbst.
 - Keine Secrets im Repo. Keine echten Personen- oder Firmennamen in Fixtures, Demo-Daten, Logs oder Commits.
 - TypeScript `strict`, kein `any`. Neue Dependencies nur kostenlos, gut gepflegt und schlank; im ausgelieferten Code nur permissive Lizenzen (`pnpm licenses:check`).
-- Lizenz: proprietär, alle Rechte bei Alban (`LICENSE`).
+- Lizenz: GNU AGPLv3 (`AGPL-3.0-only`, `LICENSE`, `NOTICE`, ADR-0040), wie Rettich; Urheberrecht bei Alban Hyseni. `docs/intern/` ist ausgenommen (alle Rechte bei Alban), Name und Zeichen sind nicht mitlizenziert. Keine fremden Code-Schnipsel mit unklarer Lizenz.
 - Die App nie in Suchmaschinen: `X-Robots-Tag` und `meta robots` stehen auf `noindex`.
 - Kamera nur nach Nutzeraktion, mit Fallback auf Datei-Upload.
 - Rechtliche Angaben (Allergene, Mehrwertsteuer, Temperaturen) nur aus `docs/fakten.md` mit Quelle; Richtwerte heissen in der App «Richtwert», und der Betrieb kann sie ändern.

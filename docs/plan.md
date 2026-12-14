@@ -177,7 +177,7 @@ Der Ausbau bringt 27 Entscheide (E-01 bis E-27), je mit (a), (b) und Empfehlung 
 | E-17 | AP-19, AP-9 | WebAssembly in der CSP (`'wasm-unsafe-eval'`); ändert den Wortlaut einer harten Regel | erlauben, weiter alles nur aus der eigenen Herkunft | [ADR-0032](adr/0032-erkennung-auf-dem-geraet.md) |
 | E-18 | AP-9 | Datei-Import ist keine Anbindung (Tagesabschluss einer Kasse, Waagenbericht, Listen) | bestätigen: Die Person bringt die Datei, sie wird auf dem Gerät gelesen | [ADR-0029](adr/0029-kasse-und-belege.md) |
 | E-20 | AP-9 | Spracheingabe | nur auf dem Gerät nach einer Messung; die Spracherkennung von Safari nicht, weil sie das Audio vom Gerät schickt | [ADR-0032](adr/0032-erkennung-auf-dem-geraet.md) |
-| E-22 | nach dem Pilot | Lizenz | bleibt proprietär (`LICENSE`), bis Alban nach dem Pilot entscheidet | – |
+| E-22 | entschieden | Lizenz | **Alban, 14.12.2026:** `AGPL-3.0-only` wie Rettich; `docs/intern/` ausgenommen | [ADR-0040](adr/0040-lizenz-agpl-3.md) |
 | E-23 | jederzeit | Ort von `docs/intern/` | bleibt im Repo und ist öffentlich lesbar (Alban, 23.11.2026); Umzug nach `rettich-intern` auf Albans Wort | – |
 | E-25 | nach dem Pilot | Mehrere Sprachen | nach dem ersten Pilot, in den Sprachen der Pilotbetriebe; bis dahin kurze, einfache Texte | – |
 

@@ -223,6 +223,6 @@ Zur Einordnung, gelesen im Repo der Suite am Commit `0b0aa28`; entscheiden tut A
 - **Ausgaben nach Arbeitsweise** (S-01, Vorschlag): Gastronomie (Randen), «Vor Ort» (Reinigung, Hauswartung, Maler, Dach, Umzug, Haustechnik, Garten), «Haus» (Hotels, Ferienwohnungen), «Studio» (Coiffeur, Kosmetik, Fitness, Kurse). Jede Ausgabe kann jede Branche einschalten, weil gemischte Betriebe häufig sind und ein Betrieb nur in einer App leben kann.
 - **Ein Repo für Plattform, Branchen und Ausgaben** (S-02, Vorschlag): Randen bleibt vorerst in seinem Repo und bekommt die Plattform als gestempelte Kopie.
 - **Wer die allgemeinen Teile baut** (S-03, Vorschlag): Randen für alles, was in seinem Masterplan steht; die Suite für Kundschaft, Objekte, Aufträge, Rapporte, Rechnungen, Verträge, Termine und Kurse.
-- **Lizenz** (S-13): proprietär wie Randen und Rettich.
+- **Lizenz** (S-13): Randen und Rettich stehen seit 14.12.2026 und 30.11.2026 unter `AGPL-3.0-only` (Randen ADR-0040); für die Suite offen.
 
 Was davon gilt, übernimmt Randen erst nach Albans Antwort, über die Entscheide im Masterplan.

@@ -43,3 +43,4 @@ Jeder Entscheid mit Folgen steht hier als eigene Datei `NNNN-titel.md` (ADR-0001
 | [0037](0037-umfang-von-1-0.md) | Umfang von 1.0: was gebaut ist, dazu ein schlanker Verkauf; Auslieferung ausgeblendet | angenommen | 2026-12-14 |
 | [0038](0038-sicherheit-und-budget-fuer-1-0.md) | Sicherheit und Budget für 1.0 | angenommen | 2026-12-14 |
 | [0039](0039-onestrand-kitchen.md) | Randen heisst sichtbar «Onestrand Kitchen»; Name, Zeichen und Farben aus einem Modul `brand` | angenommen | 2026-12-14 |
+| [0040](0040-lizenz-agpl-3.md) | Lizenz GNU AGPLv3 (`AGPL-3.0-only`) wie Rettich | angenommen | 2026-12-14 |

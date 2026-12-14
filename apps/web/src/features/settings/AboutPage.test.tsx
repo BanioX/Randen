@@ -14,7 +14,7 @@ describe('Über Onestrand Kitchen', () => {
     expect(screen.getByText('Noch keine Fotos.')).toBeTruthy();
     expect(screen.getByText(/Die Daten bleiben auf diesem Gerät/)).toBeTruthy();
     expect(screen.getByText(/Die App ist ein Hilfsmittel/)).toBeTruthy();
-    expect(screen.getByText('Lizenz: proprietär, alle Rechte bei Alban Hyseni.')).toBeTruthy();
+    expect(screen.getByText('Lizenz: GNU AGPLv3 (AGPL-3.0-only). Copyright (C) 2026 Alban Hyseni.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Styleguide ansehen' }).getAttribute('href')).toBe(
       '/styleguide',
     );

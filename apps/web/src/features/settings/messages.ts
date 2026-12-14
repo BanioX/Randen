@@ -340,7 +340,7 @@ export const settingsMessages = {
     photos: (count: number, size: string) =>
       count === 1 ? `1 Foto, ${size}` : `${String(count)} Fotos, ${size}`,
     noPhotos: 'Noch keine Fotos.',
-    licence: 'Lizenz: proprietär, alle Rechte bei Alban Hyseni.',
+    licence: 'Lizenz: GNU AGPLv3 (AGPL-3.0-only). Copyright (C) 2026 Alban Hyseni.',
     styleguide: 'Styleguide ansehen',
     loading: 'Die Zahlen werden gelesen …',
   },

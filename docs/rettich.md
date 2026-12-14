@@ -7,7 +7,7 @@
 - Jede Übernahme nennt im ADR oder Commit die Quelle (Rettich-ADR oder PR).
 - Übernommen wird, was einer Küche hilft; Haushalts-Begriffe werden zu Küchen-Begriffen ([`glossar.md`](glossar.md)).
 - Rettich ist öffentlich: Von Randen fliesst nichts zurück, weder Code noch Strategie noch Namen (CLAUDE.md, Arbeitsweise 5).
-- Rettich ist proprietär und gehört Alban, wie Randen. Fremder Code mit unklarer Lizenz wird auch über diesen Weg nicht übernommen.
+- Rettich und Randen stehen beide unter `AGPL-3.0-only`, das Urheberrecht liegt bei Alban (Rettich ADR-0102, Randen [ADR-0040](adr/0040-lizenz-agpl-3.md)). Code aus Rettich darf darum übernommen werden; fremder Code mit unklarer Lizenz wird auch über diesen Weg nicht übernommen.
 
 ## Stand
 

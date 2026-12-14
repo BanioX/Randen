@@ -124,7 +124,7 @@ Zusammen rund **68 Einheiten** (je ein Thema, unter 400 Zeilen, `pnpm check` gr�
 | 3 Deutsch und Englisch | nicht begonnen |
 | 4 Doku | nicht begonnen |
 | 5 Release 1.0.0 | nicht begonnen |
-| 6 Open Source | nicht begonnen |
+| 6 Open Source | Lizenz vorgezogen (14.12.2026, Auftrag von Alban «auf GPL 3, selbe wie Rettich»): `AGPL-3.0-only`, `NOTICE`, ADR-0040, `docs/intern/` von der Lizenz ausgenommen. Offen: Vorlagen für Mitmachen, Ort von `docs/intern/` (E-23) |
 
 ## 6. Entscheide von Alban
 

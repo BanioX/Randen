@@ -1,0 +1,24 @@
+Onestrand Kitchen (in the code: Randen)
+Copyright (C) 2026 Alban Hyseni
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, version 3 of the License (AGPL-3.0-only).
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License in LICENSE for more details.
+
+Attribution notice (GNU AGPL-3.0 Sections 4, 5, 7(b), and 13):
+All copies, modified versions, and network-accessible deployments of this
+software must retain this copyright and author attribution notice naming
+Alban Hyseni as the original creator and copyright holder.
+
+Exception: the documents under docs/intern/ are not covered by this licence.
+They are readable in this public repository, but all rights to them stay with
+Alban Hyseni.
+
+The name "Onestrand", "Onestrand Kitchen" and the ONESTRAND mark are not
+licensed under the AGPL; the licence covers the code, not the right to use
+these names or the mark for another product.

@@ -1278,7 +1278,7 @@ Markierungen: **[Abschnitt 0: Server]**, **[Abschnitt 0: Geld]**, **[Abschnitt 0
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E-20 | Spracheingabe in AP-9 | Spracheingabe | nur auf dem Gerät (Whisper) nach Messung | gar nicht | Web Speech von Safari (Audio geht an Apple) | (a) nach Messung, (c) nein. **[Abschnitt 0: KI]** | offen |
 | E-21 | AP-10 | Wareneinsatz pro Mahlzeit (TD-27) | ganzer Verbrauch des Monats | nur die Mittag-Linien | – | offen; ohne Entscheid bleibt die Demo ohne Ziel pro Mahlzeit | offen |
-| E-22 | nach dem Pilot | Lizenz und Modell | proprietär bleiben | offener Kern oder Fair Source, Server-Teile im Abo | ganz offen | (a) bis nach dem Pilot; vorher Marke und Name der Firma (E-27). Abschnitt 7. **[Lizenz]** **[Abschnitt 0: Geld]** | offen |
+| E-22 | nach dem Pilot | Lizenz und Modell | proprietär bleiben | offener Kern oder Fair Source, Server-Teile im Abo | ganz offen | (a) bis nach dem Pilot; vorher Marke und Name der Firma (E-27). Abschnitt 7. **[Lizenz]** **[Abschnitt 0: Geld]** | Lizenz entschieden (Alban, 14.12.2026): `AGPL-3.0-only` wie Rettich, ADR-0040; das Modell bleibt offen |
 | E-23 | jederzeit | Ort der Strategie | bleibt in `docs/intern/ausbau.md`, öffentlich lesbar (W12) | zieht nach `rettich-intern` | – | (a) wie entschieden, ruhig und ohne Preise; (b) auf dein Wort | offen |
 | E-24 | AP-20 | Server für Stufe 2 (ADR-0025) | ohne Server | Relais Ende-zu-Ende in der Schweiz | Relais im Gratis-Plan ohne Zusage zum Ort | (a) bis nach Pilot und Versuch AP-19, dann (b). **[Abschnitt 0: Server]** **[Abschnitt 0: Geld]** | offen |
 | E-25 | nach dem Pilot | Mehrere Sprachen | nach dem ersten Pilot, in den Sprachen der Pilotbetriebe | vor dem Pilot | – | (a), bis dahin kurze, einfache Texte | offen |
