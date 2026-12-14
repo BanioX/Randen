@@ -56,7 +56,7 @@ export function PlanEntryButton({
     <>
       <DishPhoto photo={entry.photo} alt="" className="size-11 shrink-0" radius="md" />
       {/* From 1280 px the week is seven narrow columns: the photo sits above the name, which gets the full width. */}
-      <span className="min-w-0 flex-1 xl:w-full">
+      <span className="min-w-0 flex-1 2xl:w-full">
         <span className="block leading-snug font-semibold break-words hyphens-calm">
           {entry.recipeName}
         </span>
@@ -87,7 +87,7 @@ export function PlanEntryButton({
   );
   if (onOpen === undefined) {
     return (
-      <div className="flex min-h-14 w-full items-center gap-2 rounded-xl bg-surface p-2 text-left shadow-card xl:flex-col xl:items-start">
+      <div className="flex min-h-14 w-full items-center gap-2 rounded-xl bg-surface p-2 text-left shadow-card 2xl:flex-col 2xl:items-start">
         {content}
       </div>
     );
@@ -98,7 +98,7 @@ export function PlanEntryButton({
       onClick={() => {
         onOpen(entry);
       }}
-      className="flex min-h-14 w-full items-center gap-2 rounded-xl bg-surface p-2 text-left shadow-card xl:flex-col xl:items-start transition-colors hover:bg-surface-muted"
+      className="flex min-h-14 w-full items-center gap-2 rounded-xl bg-surface p-2 text-left shadow-card 2xl:flex-col 2xl:items-start transition-colors hover:bg-surface-muted"
     >
       {content}
     </button>
