@@ -113,6 +113,27 @@ describe('OrderPage', { timeout: 20_000 }, () => {
     expect(stored.lines[0]?.quantity).toBe(15_000);
   });
 
+  it('goes back to the pack stepper after typing a whole number of packs, keeping focus while typing (F-20)', async () => {
+    const view = await openOrder(async (inner) => {
+      await flourInSacks(inner.t, inner.kitchen);
+      const created = await inner.t.useCases['orders.create']({
+        commandId: inner.t.cmd(),
+        businessId: inner.t.businessId,
+        supplierId: inner.kitchen.suppliers.wholesaler.id,
+        lines: [{ articleId: inner.kitchen.articles.flour.id, quantity: 15_000 }],
+      });
+      return created.orderId;
+    });
+    const field = await screen.findByLabelText<HTMLInputElement>(p.quantityOf('Weissmehl'));
+    await view.user.clear(field);
+    // 10 kg is one sack: the field must not turn into the stepper while the person types.
+    await view.user.type(field, '10');
+    expect(document.activeElement).toBe(field);
+    expect(screen.queryByRole('button', { name: p.moreOf('Weissmehl') })).toBeNull();
+    await view.user.tab();
+    expect(await screen.findByRole('button', { name: p.moreOf('Weissmehl') })).toBeTruthy();
+  });
+
   it('marks a sent order as sent once, twice is harmless, and offers the receipt', async () => {
     const { orderId, ...view } = await openOrder(draftOrder);
 

@@ -141,6 +141,12 @@ function wholePacks(quantity: number | null, packSize: number): boolean {
 function DraftRow({ line, onQuantity, onRemove }: DraftRowProps) {
   const money = useMoney();
   const value = lineValue(line.quantity ?? 0, line.pricePer1000);
+  // Field or stepper is decided when the row opens and when the field loses focus, never on a
+  // keystroke: typing «25» for a pack of 25 would swap the field away in the middle of typing.
+  const packSize = line.packSize;
+  const [asPacks, setAsPacks] = useState(
+    () => packSize !== undefined && wholePacks(line.quantity, packSize),
+  );
   return (
     <li className="py-3 first:pt-0 last:pb-0 md:flex md:items-center md:gap-4">
       <div className="min-w-0 flex-1">
@@ -155,25 +161,33 @@ function DraftRow({ line, onQuantity, onRemove }: DraftRowProps) {
         </p>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 md:mt-0 md:shrink-0">
-        {line.packSize === undefined || !wholePacks(line.quantity, line.packSize) ? (
-          <QuantityField
-            label={purchasingMessages.proposal.quantityOf(line.name)}
-            hideLabel
-            unit={line.unit}
-            value={line.quantity}
-            onChange={onQuantity}
-            positive
-            className="w-44"
-          />
+        {packSize === undefined || !asPacks ? (
+          <div
+            onBlur={() => {
+              if (packSize !== undefined && wholePacks(line.quantity, packSize)) {
+                setAsPacks(true);
+              }
+            }}
+          >
+            <QuantityField
+              label={purchasingMessages.proposal.quantityOf(line.name)}
+              hideLabel
+              unit={line.unit}
+              value={line.quantity}
+              onChange={onQuantity}
+              positive
+              className="w-44"
+            />
+          </div>
         ) : (
           <PackStepper
             name={line.name}
-            count={Math.round((line.quantity ?? 0) / line.packSize)}
+            count={Math.round((line.quantity ?? 0) / packSize)}
             label={line.packLabel}
-            size={line.packSize}
+            size={packSize}
             unit={line.unit}
             onChange={(count) => {
-              onQuantity(count * (line.packSize ?? 0));
+              onQuantity(count * packSize);
             }}
           />
         )}
