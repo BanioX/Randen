@@ -181,6 +181,7 @@ describe('components and hand-set allergens', () => {
     const declaration = recipe && declarationOf(recipe, book);
     expect(declaration?.incomplete).toBe(false);
     expect(declaration?.dietClaim).toBeUndefined();
+    expect(declaration?.diet).toBe('omnivore');
   });
 
   it('is incomplete when a component is empty or holds an unchecked article', async () => {

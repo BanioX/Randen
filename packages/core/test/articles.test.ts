@@ -1096,6 +1096,22 @@ describe('articles.get: declaration of a component (F-12)', () => {
     expect(row?.missing).not.toContain('allergens');
   });
 
+  it('is open and claims no diet for a component whose recipe holds no ingredients', async () => {
+    const { t, kitchen, run } = await setup();
+    await t.storage.recipes.put({
+      ...kitchen.recipes.jus,
+      ingredients: [],
+      extraAllergens: ['eggs'],
+    });
+    const { article: view } = await run['articles.get']({
+      businessId: t.businessId,
+      articleId: kitchen.articles.jus.id,
+    });
+    expect(view.allergens).toEqual(['eggs']);
+    expect(view.diet).toBe('omnivore');
+    expect(view.allergensUnchecked).toBe(true);
+  });
+
   it('is open and claims no vegan diet when the recipe of the component is gone', async () => {
     const { t, kitchen, run } = await setup();
     const jus = kitchen.articles.jus;

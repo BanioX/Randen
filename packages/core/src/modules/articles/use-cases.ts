@@ -227,11 +227,14 @@ export function createArticlesUseCases(ctx: AppContext) {
         };
       }
       const fromRecipe = declarationOf(recipe, book.declaration);
+      // Inside a dish, a component without ingredients makes the dish incomplete (F-12): the
+      // article view says the same.
+      const open = fromRecipe.incomplete || recipe.ingredients.length === 0;
       return {
         allergens: fromRecipe.allergens,
         traces: fromRecipe.traces,
-        diet: fromRecipe.diet,
-        open: fromRecipe.incomplete,
+        diet: open ? 'omnivore' : fromRecipe.diet,
+        open,
       };
     }
     return {

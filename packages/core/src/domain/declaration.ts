@@ -145,7 +145,8 @@ export function declarationOf(recipe: DeclaredRecipe, book: DeclarationBook): De
   return {
     allergens: contained,
     traces: sortAllergens(traces).filter((id) => !contained.includes(id)),
-    diet: incomplete ? 'omnivore' : combineDiets(diets),
+    // Nothing contributed a diet (hand-set allergens only): the app knows no diet, so no promise.
+    diet: incomplete || diets.length === 0 ? 'omnivore' : combineDiets(diets),
     dietClaim: incomplete || diets.length === 0 ? undefined : combineDiets(diets),
     origins: [...origins.values()].sort((a, b) => a.name.localeCompare(b.name, 'de-CH')),
     incomplete,

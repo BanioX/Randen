@@ -6,16 +6,11 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 
 **Risiko:** hoch = falsche Angaben zu Allergenen oder Selbstkontrolle, Datenverlust oder ein Hauptablauf, der nicht aufgeht · mittel = falsche Zahl oder irreführende Anzeige auf einem Nebenweg · tief = Schönheitsfehler.
 
-## Bestätigt (8)
+## Bestätigt (3)
 
 | Nr. | Bereich | Fehler | Risiko | Ort |
 | --- | --- | --- | --- | --- |
 | F-09 | Stammdaten | Ein gelöschter Lagerbereich fällt mit seinen Temperaturen aus dem Bericht der Selbstkontrolle | mittel | `packages/core/src/modules/areas/use-cases.ts:588` |
-| F-11 | Rezepte | Ein von Hand gesetztes Allergen verschwindet, wenn man einen anderen Allergen-Knopf antippt und eine Zutat dasselbe Allergen mitbringt | mittel | `apps/web/src/features/recipes/RecipeFormPage.tsx:913` |
-| F-12 | Rezepte | Allergene am Artikel einer Eigenproduktion gelangen in die Gerichte; wird ein Allergen an einem Einkaufsartikel entfernt, erreicht das die Gerichte nicht | mittel | `packages/core/src/domain/declaration.ts:74` |
-| F-13 | Rezepte | Marge und Wareneinsatz erscheinen als sichere Zahl, obwohl ein Preis fehlt (gegen ADR-0008) | mittel | `packages/core/src/domain/costing.ts:220` |
-| F-14 | Rezepte | Der Preisvorschlag verfehlt nach dem Runden das Ziel knapp; das Gericht bleibt gelb und bekommt denselben Vorschlag wieder | tief | `packages/core/src/domain/costing.ts:170` |
-| F-15 | Rezepte | Eine Komponente in Stück trägt die Überschrift «Kosten pro 1000 Stück», zeigt aber den Preis eines Stücks | tief | `apps/web/src/features/recipes/RecipeDetailPage.tsx:60` |
 | F-30 | Zahlen | Die Verweise auf das Modul Verkauf führen auf «Nicht gefunden – Diesen Eintrag gibt es nicht mehr»: «Verkäufe erfassen» und «Margen» in den Zahlen (mit «Erweitert» auch «Menu-Engineering»), «Verkäufe» oder «Umsatz» unter «＋ Erfassen» und «Alle» bei den Gerichten im Cockpit. Für `/numbers/sales`, `/numbers/margins` und `/numbers/menu-engineering` gibt es keine Route, seit die Zahlen den Platzhalter `numbers/*` ersetzt haben. Betrifft jeden Betrieb mit der Funktion Zahlen oder Verkäufe und den Demo-Betrieb | mittel | `apps/web/src/features/numbers/routes.tsx:9` |
 | F-31 | Demo | Die Packungen der Demo tragen ihre Grösse schon im Namen, die App hängt sie noch einmal an: «2 Sack à 10 kg à 10 kg» in Bestellung, Druck und PDF | tief | `packages/core/src/modules/demo/catalogue.ts:770`, `apps/web/src/features/purchasing/shared.tsx:52` |
 
@@ -55,6 +50,11 @@ Aus dem Auftrag vom 14.12.2026 ([`release-1.0.md`](release-1.0.md)). Jede Korrek
 | F-22 | Einkauf im Markt: Jede Temperatur beim Abholen galt als «in Ordnung» | `f7b94fe`, `7e39792`: Jede Zeile wird am Zielbereich gemessen: seine Grenzen, sonst der Richtwert (Kühlung höchstens 5 °C, Tiefkühlung höchstens minus 15 °C nach HyV Art. 25 Abs. 3); Trockenware wird nicht beurteilt. Die Person kann das Urteil übersteuern (Schnittstelle) |
 | F-23 | Eine Zeile der Einkaufsliste für einen gelöschten Markt liess sich weder sehen noch abhaken noch entfernen | `d17bb55`: Sie steht ohne Markt in jeder Ansicht |
 | F-24 | Die Einkaufsliste zeigte Bestand 0 für eine Zeile ausserhalb des Vorschlags | `ceef113`: Sie zeigt den Bestand der aktiven Chargen |
+| F-11 | Ein von Hand gesetztes Allergen verschwand, wenn man einen anderen Allergen-Knopf antippte und eine Zutat dasselbe Allergen mitbrachte | `3b028a9`: Von Hand gesetzte Allergene bleiben, unabhängig von den Zutaten |
+| F-12 | Allergene am Artikel einer Eigenproduktion gelangten in die Gerichte; ein entferntes Allergen an einem Einkaufsartikel erreichte die Gerichte nicht | `159fde0`, `323b41e`, `c8a5f9d` und Folge-Commit: Eine Komponente mit Rezept wird nur aus ihrem Rezept berechnet, nie aus der gespeicherten Kopie. Ist ihr Rezept gelöscht oder hat eine Komponente keine Zutaten, ist das Gericht «unvollständig» und nennt keine Diät. Die Artikelseite zeigt dasselbe |
+| F-13 | Marge und Wareneinsatz erschienen als sichere Zahl, obwohl ein Preis fehlte | `bda4ed3`, `4dd9769`: Ohne vollständige Kosten keine Marge, kein Anteil und kein Vorschlag; die App nennt, welcher Preis fehlt, auch in der Preiswirkung des Einkaufs |
+| F-14 | Der Preisvorschlag verfehlte nach dem Runden das Ziel knapp | `2e7868a`, `1f690c7`: Der Vorschlag steigt um einen Schritt, bis er das Ziel erreicht; gelingt das nicht, gibt es keinen Vorschlag |
+| F-15 | Eine Komponente in Stück trug die Überschrift «Kosten pro 1000 Stück», zeigte aber den Preis eines Stücks | `094da14`: Die Überschrift heisst «Kosten pro Stück» |
 
 ## Gefunden, Gegenprüfung offen (4)
 
