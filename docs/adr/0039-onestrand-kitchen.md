@@ -1,4 +1,4 @@
-# ADR-0038: Randen heisst sichtbar «Onestrand Kitchen»; Name, Zeichen und Farben aus einem Modul `brand`
+# ADR-0039: Randen heisst sichtbar «Onestrand Kitchen»; Name, Zeichen und Farben aus einem Modul `brand`
 
 - **Status:** angenommen
 - **Datum:** 2026-12-14

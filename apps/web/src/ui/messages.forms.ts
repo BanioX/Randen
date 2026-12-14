@@ -8,6 +8,8 @@ export const formMessages = {
   required: 'Hier fehlt eine Angabe.',
   number: {
     unreadable: 'Das ist keine ganze Zahl. Trag zum Beispiel 12 ein.',
+    /** «1.000»: thousands or a fraction? The field asks (U-09). */
+    thousands: (number: string) => `Meinst du ${number}? Schreib die Zahl ohne Punkt und Komma.`,
     min: (min: string) => `Trag mindestens ${min} ein.`,
     max: (max: string) => `Trag höchstens ${max} ein.`,
   },

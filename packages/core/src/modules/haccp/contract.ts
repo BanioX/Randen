@@ -182,6 +182,8 @@ export const haccpContract = {
           kind: AreaKindSchema,
           minDeciC: DeciCelsiusSchema.optional(),
           maxDeciC: DeciCelsiusSchema.optional(),
+          /** The area was removed; it stays for its readings in the period (F-09). */
+          removed: z.literal(true).optional(),
           days: z.array(ReportAreaDaySchema),
         }),
       ),
@@ -269,6 +271,8 @@ export const haccpContract = {
           name: z.string(),
           minDeciC: DeciCelsiusSchema.optional(),
           maxDeciC: DeciCelsiusSchema.optional(),
+          /** The area was removed; its readings of the period stay (F-09). */
+          removed: z.literal(true).optional(),
           points: z.array(
             z.object({
               on: LocalDateSchema,

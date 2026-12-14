@@ -149,12 +149,16 @@ export function QuantityField({
     required,
   });
 
-  // A unit typed into the field wins over the switch, and the switch shows it.
+  // A unit typed into the field wins over the switch and moves it: the switch stays where the
+  // person last saw it, so deleting the typed unit does not read the number in another unit (U-06).
   const typedUnit = options.find(
     (option) =>
       TYPED_UNIT.test(text) &&
       tidy(text).endsWith(` ${option.label.toLowerCase().replace(/\.$/, '')}`),
   );
+  if (typedUnit !== undefined && typedUnit.id !== chosen) {
+    setChosen(typedUnit.id);
+  }
   const shownEntry = typedUnit ?? entry;
 
   function switchTo(next: EntryOption) {

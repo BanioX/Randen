@@ -141,15 +141,22 @@ export function parseDateInput(input: string, today: LocalDate): LocalDate | nul
     const firstNumber = Number(first);
     const secondNumber = Number(second);
     if (second.length <= 2 && secondNumber >= 1 && secondNumber <= 12) {
-      // Day and month without a year: this year, or next year if long past.
+      // Day and month without a year: the one year that puts the date at most 60 days back and
+      // less than a year ahead. In January «28.12.» is last December, not the next (U-08), and
+      // «29.02.» finds the next leap year when it is near.
       const thisYear = Number(today.slice(0, 4));
-      const candidate = buildDate(thisYear, secondNumber, firstNumber);
-      if (candidate === null) {
-        return null;
+      for (const year of [thisYear, thisYear + 1, thisYear - 1]) {
+        const candidate = buildDate(year, secondNumber, firstNumber);
+        const days = candidate === null ? undefined : daysBetween(today, candidate);
+        if (
+          days !== undefined &&
+          days >= -PAST_TOLERANCE_DAYS &&
+          days < 366 - PAST_TOLERANCE_DAYS
+        ) {
+          return candidate;
+        }
       }
-      return daysBetween(today, candidate) < -PAST_TOLERANCE_DAYS
-        ? buildDate(thisYear + 1, secondNumber, firstNumber)
-        : candidate;
+      return null;
     }
     if ((second.length === 2 || second.length === 4) && firstNumber >= 1 && firstNumber <= 12) {
       // Month and year only (e.g. «MHD 11.2026»): the end of that month.

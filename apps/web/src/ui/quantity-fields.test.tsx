@@ -117,10 +117,24 @@ describe('QuantityField', () => {
     await user.type(input, '2500 g');
     expect(onValue).toHaveBeenLastCalledWith(2500);
     expect(screen.getByText('= 2.5 kg')).toBeTruthy();
+    await user.click(unitSwitch('kg'));
     await user.clear(input);
     await user.type(input, '0.75');
     expect(onValue).toHaveBeenLastCalledWith(750);
     expect(screen.getByText('= 750 g')).toBeTruthy();
+  });
+
+  it('keeps the unit that was typed when the person deletes it again (U-06)', async () => {
+    const user = userEvent.setup();
+    const onValue = vi.fn();
+    render(<Quantity onValue={onValue} />);
+    const input = screen.getByLabelText<HTMLInputElement>('Menge');
+    await user.type(input, '500 g');
+    expect(onValue).toHaveBeenLastCalledWith(500);
+    await user.type(input, '{Backspace}{Backspace}');
+    expect(input.value).toBe('500');
+    expect(unitSwitch('g').checked).toBe(true);
+    expect(onValue).toHaveBeenLastCalledWith(500);
   });
 
   it('gives the number a new meaning when the unit is switched', async () => {

@@ -4,7 +4,7 @@ import { LineChart } from '../../ui/charts';
 import { DataTable, type DataTableColumn } from '../../ui/DataTable';
 import { StatusChip } from '../../ui/StatusChip';
 import { haccpMessages as t } from './messages';
-import { clockText, dayText, degrees, kindText, rangeText, resultText } from './shared';
+import { areaName, clockText, dayText, degrees, kindText, rangeText, resultText } from './shared';
 import type { LogRow, ListView, SeriesRow } from './types';
 
 interface TemperatureHistoryProps {
@@ -27,7 +27,9 @@ export function TemperatureHistory({ list, hrefOf }: TemperatureHistoryProps) {
       {detailed
         ? list.series.map((series) => (
             <Card key={series.areaId}>
-              <h3 className="text-lg font-semibold">{t.temperatures.chart.title(series.name)}</h3>
+              <h3 className="text-lg font-semibold">
+                {t.temperatures.chart.title(areaName(series))}
+              </h3>
               <div className="mt-3">
                 <SeriesChart series={series} />
               </div>
@@ -106,7 +108,7 @@ function SeriesChart({ series }: { series: SeriesRow }) {
   const shown = (value: number) => degrees(value + base);
   return (
     <LineChart
-      summary={t.temperatures.chart.summary(series.name, range)}
+      summary={t.temperatures.chart.summary(areaName(series), range)}
       categoryLabel={t.temperatures.chart.day}
       valueLabel={t.temperatures.chart.warmest}
       secondLabel={t.temperatures.chart.coolest}

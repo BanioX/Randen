@@ -5,24 +5,23 @@
  */
 
 /**
- * The largest backup file the app reads: 200 MB. Photos are the bulk (under 700 KB each), so even a
- * very full kitchen stays far below; a file beyond this would freeze the tab or run out of memory
- * while parsing, so it is refused by its size, before a single byte is read.
+ * The largest backup file the app reads (ADR-0038). Photos are capped (`ui/photo.ts`), so a real
+ * backup stays far below; a video or a disk image picked by mistake would freeze the tab.
  */
-export const MAX_BACKUP_BYTES = 200 * 1024 * 1024;
+export const MAX_BACKUP_BYTES = 100 * 1024 * 1024;
 
-/** The file is larger than `MAX_BACKUP_BYTES`. */
+/** The file is larger than any backup of the app; it is not read. */
 export class FileTooLargeError extends Error {
   constructor() {
-    super('file too large');
+    super('file too large for a backup');
     this.name = 'FileTooLargeError';
   }
 }
 
-/** Reads a file the person picked, as text (SE-11). Refuses an oversized file unread. */
-export function readTextFile(file: Blob): Promise<string> {
+/** Reads a file the person picked, as text (SE-11); refuses one over `MAX_BACKUP_BYTES`. */
+export async function readTextFile(file: Blob): Promise<string> {
   if (file.size > MAX_BACKUP_BYTES) {
-    return Promise.reject(new FileTooLargeError());
+    throw new FileTooLargeError();
   }
   return file.text();
 }

@@ -14,6 +14,7 @@ import { StatusChip } from '../../ui/StatusChip';
 import { toneClasses } from '../../ui/tones';
 import { haccpMessages as t } from './messages';
 import {
+  areaName,
   cellText,
   clockText,
   dayText,
@@ -156,7 +157,7 @@ function ReportContent({ report }: { report: ReportView }) {
                     key={on}
                     title={dayText(on)}
                     subtitle={report.areas
-                      .map((area) => `${area.name}: ${storageText(area, on)}`)
+                      .map((area) => `${areaName(area)}: ${storageText(area, on)}`)
                       .join(' · ')}
                   />
                 ))}
@@ -284,7 +285,7 @@ function storageColumns(report: ReportView): DataTableColumn<StorageRow>[] {
     { key: 'day', header: t.report.storage.day, render: (row) => dayText(row.on) },
     ...report.areas.map<DataTableColumn<StorageRow>>((area) => ({
       key: area.areaId,
-      header: area.name,
+      header: areaName(area),
       align: 'right',
       render: (row) => storageText(area, row.on),
     })),

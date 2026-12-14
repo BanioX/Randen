@@ -7,10 +7,11 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), interest-cohort=()
-  Strict-Transport-Security: max-age=31536000
   Cross-Origin-Resource-Policy: same-origin
   X-Permitted-Cross-Domain-Policies: none
   Cross-Origin-Opener-Policy: same-origin
+  # Only HTTPS for a year; no includeSubDomains: other hosts of the domain decide for themselves.
+  Strict-Transport-Security: max-age=31536000
   # Never in search engines; also on preview links.
   X-Robots-Tag: noindex, nofollow
 

@@ -1,16 +1,14 @@
 # Bekannte Fehler
 
-Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste Abkürzungen stehen in [`schulden.md`](schulden.md), Lektionen im [`lernbuch.md`](lernbuch.md). Wer einen Fehler behebt, streicht ihn hier und nennt den Commit.
+Stand 14.12.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste Abkürzungen stehen in [`schulden.md`](schulden.md), Lektionen im [`lernbuch.md`](lernbuch.md). Wer einen Fehler behebt, streicht ihn hier und nennt den Commit.
 
 **Woher:** Ein Code-Review vom 16.11.2026 über die Module, die beim Review der Welle 3 nicht dabei waren (Lager, Stammdaten, Rezepte, Produktion, Einkauf, Cockpit und Demo, Betrieb und Sicherung, Rahmen und Eingabefelder). Jeder Befund wurde von einer zweiten Prüfung gegengelesen, meist mit einem Test oder Skript, das den Fehler zeigt. Ein Befund wurde dabei widerlegt. F-30 kam bei der Prüfung der Doku vom 17.11.2026 dazu.
 
 **Risiko:** hoch = falsche Angaben zu Allergenen oder Selbstkontrolle, Datenverlust oder ein Hauptablauf, der nicht aufgeht · mittel = falsche Zahl oder irreführende Anzeige auf einem Nebenweg · tief = Schönheitsfehler.
 
-## Bestätigt (1)
+## Bestätigt (0)
 
-| Nr. | Bereich | Fehler | Risiko | Ort |
-| --- | --- | --- | --- | --- |
-| F-09 | Stammdaten | Ein gelöschter Lagerbereich fällt mit seinen Temperaturen aus dem Bericht der Selbstkontrolle | mittel | `packages/core/src/modules/areas/use-cases.ts:588` |
+Keine bestätigten Fehler offen.
 
 ## Behoben auf dem Weg zu 1.0
 
@@ -55,19 +53,15 @@ Aus dem Auftrag vom 14.12.2026 ([`release-1.0.md`](release-1.0.md)). Jede Korrek
 | F-15 | Eine Komponente in Stück trug die Überschrift «Kosten pro 1000 Stück», zeigte aber den Preis eines Stücks | `094da14`: Die Überschrift heisst «Kosten pro Stück» |
 | F-31 | Die Packungen der Demo trugen ihre Grösse schon im Namen, die App hängte sie noch einmal an: «2 Sack à 10 kg à 10 kg» | `e50385b`, `312a670`: Die Demo nennt nur «Sack», «Karton» …; die App hängt die Grösse nie an einen Namen, der schon mit ihr endet (`packWithSize`, gross oder klein, mit jedem Leerzeichen), in Bestellung, Druck, PDF und auf der Artikelseite |
 | F-30 | Die Verweise auf das Modul Verkauf führten auf «Nicht gefunden» | `75ab7fd`, `d309cdc`, `af137ef`, `eadc04a` und Folge-Commit: Schlanker Verkauf nach ADR-0037: Verkäufe je Tag und Gericht von Hand erfassen, ändern und entfernen; «Margen» und «Menu-Engineering» (nur «Erweitert»). Margen, Zahlen und Break-even rechnen mit einer Regel (`domain/dish-margins.ts`); ohne Umsatz führt das Cockpit zu «Verkäufe erfassen» |
+| F-09 | Ein gelöschter Lagerbereich fiel mit seinen Temperaturen aus dem Bericht der Selbstkontrolle | `6f2c27a`: Bericht und Verlauf behalten einen entfernten Bereich, wenn er in der Periode Messungen hat; Seite, PDF und Diagramm nennen ihn «(entfernt)» |
+| U-06 | Eine getippte Einheit änderte nur die Anzeige; wurde sie wieder gelöscht, las der Schalter kg/l die Zahl 1000-fach falsch | `1954efb`: Die getippte Einheit stellt den Schalter um; er bleibt, wo die Person ihn zuletzt sah |
+| U-07 | Zurückwischen vom linken Rand verliess die Seite, auch wenn ein Sheet offen war: Das Sheet ist ein natives `<dialog>` ohne `aria-modal` | `71ae096`: `modalOpen` erkennt `dialog[open]` und `[aria-modal="true"]` |
+| U-08 | Ein Datum ohne Jahr landete Anfang Januar im nächsten Dezember; der 29.02. wurde auch vor einem nahen Schaltjahr verweigert | `ca1d62d`: Das Jahr, das den Tag höchstens 60 Tage zurück und weniger als ein Jahr voraus legt |
+| U-09 | Das Zahlenfeld las «1.000» oder «1,000» still als 1 | `f015787`: Das Feld fragt «Meinst du 1000?» und nimmt die Zahl nicht |
 
-## Gefunden, Gegenprüfung offen (4)
+## Gefunden, Gegenprüfung offen (0)
 
-Die zweite Prüfung dieser Befunde brach am Nutzungslimit ab. Sie gelten erst als Fehler, wenn sie nachgeprüft sind.
-
-| Nr. | Bereich | Befund | Risiko laut Fund | Ort |
-| --- | --- | --- | --- | --- |
-| U-06 | Eingabe | Eine getippte Einheit ändert nur die Anzeige; wird sie wieder gelöscht, liest der verborgene Schalter kg/l die Zahl 1000-fach falsch | mittel | `apps/web/src/ui/QuantityField.tsx:143` |
-| U-07 | Rahmen | Zurückwischen vom linken Rand verlässt die Seite, auch wenn ein Sheet offen ist | mittel | `apps/web/src/app/use-edge-swipe-back.ts:48` |
-| U-08 | Eingabe | Ein Datum ohne Jahr landet Anfang Januar im nächsten Dezember; der 29.02. wird in einem Jahr ohne Schalttag verweigert | tief | `packages/core/src/dates.ts:150` |
-| U-09 | Eingabe | Das Zahlenfeld liest «1.000» oder «1,000» still als 1, statt nachzufragen | tief | `apps/web/src/ui/NumberField.tsx:20` |
-
-Ein zehnter Fund (Mitternacht im Rahmen) ist derselbe Fehler wie F-27.
+Die Gegenprüfung vom 14.12.2026 bestätigte U-06 bis U-09; sie sind behoben (oben). Ein zehnter Fund (Mitternacht im Rahmen) ist derselbe Fehler wie F-27.
 
 ## Auf dem Gerät gefunden
 

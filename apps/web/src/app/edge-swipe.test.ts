@@ -4,6 +4,7 @@ import {
   COMMIT_DISTANCE,
   EDGE,
   historyIndex,
+  modalOpen,
   onRelease,
   whileMoving,
 } from './edge-swipe';
@@ -32,5 +33,26 @@ describe('edge swipe back', () => {
     expect(isTabRoot('/more/')).toBe(true);
     expect(isTabRoot('/settings')).toBe(true);
     expect(isTabRoot('/settings/features')).toBe(false);
+  });
+});
+
+describe('modalOpen (U-07)', () => {
+  function page(html: string): ParentNode {
+    const root = document.createElement('div');
+    root.innerHTML = html;
+    return root;
+  }
+
+  it('sees an open sheet: a native dialog without aria-modal, also as alert', () => {
+    expect(modalOpen(page('<dialog open role="dialog"></dialog>'))).toBe(true);
+    expect(modalOpen(page('<dialog open role="alertdialog"></dialog>'))).toBe(true);
+  });
+
+  it('sees the photo viewer, a layer with aria-modal', () => {
+    expect(modalOpen(page('<div role="dialog" aria-modal="true"></div>'))).toBe(true);
+  });
+
+  it('lets the page swipe when the sheet is closed', () => {
+    expect(modalOpen(page('<dialog role="dialog"></dialog><main></main>'))).toBe(false);
   });
 });

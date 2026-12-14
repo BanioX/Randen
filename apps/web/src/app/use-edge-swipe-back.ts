@@ -1,6 +1,13 @@
 import { useEffect, useLayoutEffect, type RefObject } from 'react';
 import { useLocation } from 'react-router';
-import { canStart, historyIndex, isStandalone, onRelease, whileMoving } from './edge-swipe';
+import {
+  canStart,
+  historyIndex,
+  isStandalone,
+  modalOpen,
+  onRelease,
+  whileMoving,
+} from './edge-swipe';
 import { isTabRoot, markSwipeBack, takeSwipeArrival } from './page-transition';
 
 const SETTLE_MS = 180;
@@ -58,8 +65,7 @@ export function useEdgeSwipeBack(page: RefObject<HTMLElement | null>): void {
 
     const onStart = (event: TouchEvent) => {
       const touch = event.touches[0];
-      const sheetOpen = document.querySelector('[role="dialog"][aria-modal="true"]') !== null;
-      if (event.touches.length !== 1 || touch === undefined || sheetOpen) {
+      if (event.touches.length !== 1 || touch === undefined || modalOpen()) {
         return;
       }
       if (!canStart(touch.clientX, true, historyIndex(window.history.state))) {

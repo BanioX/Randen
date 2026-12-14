@@ -19,6 +19,15 @@ export function canStart(x: number, standalone: boolean, historyIndex: number): 
   return standalone && historyIndex > 0 && x <= EDGE;
 }
 
+/**
+ * Whether a sheet or another modal layer lies over the page: then the swipe belongs to it, not to
+ * the page behind (U-07). A sheet is an open native `<dialog>` (`ui/Sheet.tsx`) without
+ * `aria-modal`; the photo viewer is a `div` with `aria-modal="true"`.
+ */
+export function modalOpen(root: ParentNode = document): boolean {
+  return root.querySelector('dialog[open], [aria-modal="true"]') !== null;
+}
+
 /** While the finger moves: keep following it, or give way to a vertical scroll. */
 export function whileMoving(dx: number, dy: number): 'track' | 'scroll' {
   return Math.abs(dy) > SLOP && Math.abs(dy) > Math.abs(dx) ? 'scroll' : 'track';

@@ -24,7 +24,7 @@
     "check": "node scripts/check.mjs",
     "contrast": "node scripts/check-contrast.mjs",
     "build:cf": "node scripts/build-cf.mjs",
-    "bundle:budget": "pnpm --filter @randen/web bundle:budget"
+    "bundle:check": "node scripts/check-bundle.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

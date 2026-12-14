@@ -75,7 +75,7 @@ describe('response headers (public/_headers)', () => {
     expect(csp.get('img-src')).toEqual(["'self'", 'data:', 'blob:']);
   });
 
-  it('runs workers and the manifest from its own origin: the backup worker and the PWA', () => {
+  it('runs workers and the manifest from its own origin: the service worker and the PWA', () => {
     expect(csp.get('worker-src')).toEqual(["'self'"]);
     expect(csp.get('manifest-src')).toEqual(["'self'"]);
   });
@@ -117,6 +117,12 @@ describe('response headers (public/_headers)', () => {
   it('cannot be framed by another site', () => {
     expect(csp.get('frame-ancestors')).toEqual(["'none'"]);
     expect(headersFor('/').get('x-frame-options')).toBe('DENY');
+  });
+
+  it('is reached over HTTPS only, for a year, without binding other hosts of the domain', () => {
+    const hsts = headersFor('/').get('strict-transport-security') ?? '';
+    expect(hsts).toBe('max-age=31536000');
+    expect(headersFor('/assets/index-abc.js').get('strict-transport-security')).toBe(hsts);
   });
 
   it('stays out of search engines', () => {

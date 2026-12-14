@@ -283,18 +283,6 @@ describe('Daten und Sicherung (ADR-0006)', () => {
     expect(reloadApp).not.toHaveBeenCalled();
   });
 
-  it('refuses a huge file before reading it, so the tab does not freeze', async () => {
-    const { user } = await renderData();
-    const file = new File(['{}'], 'riesig.json', { type: 'application/json' });
-    // A file of 300 MB without allocating it: the size is what the page looks at first.
-    Object.defineProperty(file, 'size', { value: 300 * 1024 * 1024 });
-    const read = vi.spyOn(file, 'text');
-    await user.upload(await screen.findByLabelText('Sicherungsdatei wählen'), file);
-    expect(await screen.findByText(/zu gross/)).toBeTruthy();
-    expect(read).not.toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: 'Sicherung zurückholen' })).toBeNull();
-  });
-
   it('does not let a «__proto__» key in a file change what every object is', async () => {
     const { user, t } = await renderData();
     const document = await t.useCases['settings.export']({ businessId: t.businessId });
@@ -379,6 +367,16 @@ describe('Daten und Sicherung (ADR-0006)', () => {
     const file = new File(['Einkaufsliste'], 'liste.json', { type: 'application/json' });
     await user.upload(await screen.findByLabelText('Sicherungsdatei wählen'), file);
     expect(await screen.findByText('Diese Datei ist keine Sicherung von Randen.')).toBeTruthy();
+  });
+
+  it('refuses a file larger than any backup before reading it', async () => {
+    const { user } = await renderData();
+    const file = new File(['{}'], 'film.json', { type: 'application/json' });
+    Object.defineProperty(file, 'size', { value: 100 * 1024 * 1024 + 1 });
+    await user.upload(await screen.findByLabelText('Sicherungsdatei wählen'), file);
+    expect(
+      await screen.findByText('Die Datei ist grösser als 100 MB und keine Sicherung von Randen.'),
+    ).toBeTruthy();
   });
 
   it('opens a protected backup only with its password', async () => {

@@ -21,6 +21,7 @@ import {
 } from '../../ui/pdf/kit';
 import { haccpMessages } from './messages';
 import {
+  areaName,
   cellText,
   clockText,
   dayText,
@@ -102,7 +103,7 @@ function storage(flow: Flow, report: ReportView): void {
     const columns: TableColumn<LocalDate>[] = [
       { header: r.storage.day, width: 1.1, bold: true, text: (on) => dayText(on) },
       ...group.map<TableColumn<LocalDate>>((area) => ({
-        header: area.name,
+        header: areaName(area),
         width: 2,
         align: 'right',
         text: (on) => storageText(area, on),

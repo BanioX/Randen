@@ -2,7 +2,7 @@
 // first failure. Each step prints `<step> exit=<code> (<seconds> s)`; the last line is
 // `ALL=GREEN` or `ALL=RED`, and the exit code is 1 on RED.
 //
-//   pnpm check            licences, format, lint, typecheck, contrast, unit tests, build
+//   pnpm check            licences, format, lint, typecheck, contrast, unit tests, build, budget
 //   pnpm check --e2e      the same plus Playwright (set PW_CHROMIUM_EXECUTABLE and E2E_PORT)
 //
 // Two lessons from Rettich are built in:
@@ -23,7 +23,7 @@ const STEPS = [
   'contrast',
   'test',
   'build',
-  'bundle:budget',
+  'bundle:check',
 ];
 const OPTIONAL = { '--e2e': 'e2e' };
 

@@ -224,6 +224,23 @@ describe('NumberField', () => {
     expect(onValue).toHaveBeenLastCalledWith(12);
   });
 
+  it('asks about «1.000» and «1,000» instead of reading 1 (U-09)', async () => {
+    const user = userEvent.setup();
+    const onValue = vi.fn();
+    render(<Numbers onValue={onValue} />);
+    const input = screen.getByLabelText('Portionen');
+    for (const typed of ['1.000', '1,000']) {
+      await user.clear(input);
+      await user.type(input, typed);
+      expect(onValue).toHaveBeenLastCalledWith(null);
+      await user.tab();
+      expect(screen.getByText(formMessages.number.thousands('1000'))).toBeTruthy();
+    }
+    await user.clear(input);
+    await user.type(input, '1000');
+    expect(onValue).toHaveBeenLastCalledWith(1000);
+  });
+
   it('answers garbage with null and a message once the field is left', async () => {
     const user = userEvent.setup();
     const onValue = vi.fn();

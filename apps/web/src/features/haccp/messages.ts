@@ -14,6 +14,8 @@ export const haccpMessages = {
   subtitle: 'Was heute zu messen und zu erledigen ist.',
   nothing: 'Nichts',
   unknownPerson: 'Unbekannt',
+  /** An area that was removed but has readings in the period (F-09). */
+  removedArea: (name: string) => `${name} (entfernt)`,
 
   weekdays: {
     mon: 'Montag',
