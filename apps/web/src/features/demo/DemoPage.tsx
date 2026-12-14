@@ -35,7 +35,7 @@ import { demoMessages as t } from './messages';
 
 type Status = OperationOutput<'demo.status'>;
 
-/** After the demo is gone the app starts over: a fresh, empty business is made on the next start. */
+/** After the demo is gone the app starts over, with what the person recorded and nothing of the demo. */
 function startOver() {
   window.location.assign(paths.cockpit());
 }

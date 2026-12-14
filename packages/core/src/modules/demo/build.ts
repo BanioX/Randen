@@ -926,6 +926,8 @@ async function writeOrders(
  * last month a little under the purchase budget and over the revenue target; this month
  * slightly over the pace of its purchase budget, with the break-even in reach.
  */
+const MIN_DAYS_FOR_PACE = 7;
+
 async function writeBudgets(
   ctx: AppContext,
   businessId: Id,
@@ -973,8 +975,10 @@ async function writeBudgets(
   };
   const elapsed = covered.get(thisMonth) ?? 0;
   const length = daysInMonth(today);
+  // One or two days say nothing about a month (F-29): until a week is booked, the month takes
+  // the budget of the month before.
   const running =
-    elapsed > 0
+    elapsed >= MIN_DAYS_FOR_PACE
       ? {
           month: thisMonth,
           purchaseBudgetRappen: roundToStep(monthly(thisMonth, purchases, length) / 1.06, 50_000),

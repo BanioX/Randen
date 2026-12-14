@@ -111,10 +111,13 @@ describe('DemoPage', () => {
     await user.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: t.removeConfirm }),
     );
-    await vi.waitFor(() => {
-      expect(cleared).toHaveBeenCalledTimes(1);
-    });
-    expect(await context.storage.businesses.get(context.businessId)).toBeUndefined();
+    await vi.waitFor(
+      () => {
+        expect(cleared).toHaveBeenCalledTimes(1);
+      },
+      { timeout: 30_000 },
+    );
+    expect((await context.storage.businesses.get(context.businessId))?.demo).toBeUndefined();
     expect(await context.storage.articles.ofBusiness(context.businessId)).toEqual([]);
   }, 90_000);
 

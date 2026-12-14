@@ -876,10 +876,14 @@ describe('demo.load, more cases', () => {
     expect((await snapshot(t)).shoppingLines.length).toBeGreaterThan(0);
     await t.useCases['demo.clear']({ commandId: t.cmd(), businessId: t.businessId, confirm: true });
     const after = await snapshot(t);
-    for (const name of TABLE_NAMES) {
+    // Every table is empty, new ones included; only the person of the setup stays.
+    for (const name of TABLE_NAMES.filter((table) => table !== 'staff')) {
       expect(after[name], name).toEqual([]);
     }
-    expect(await t.storage.businesses.get(t.businessId)).toBeUndefined();
+    expect(after.staff).toHaveLength(1);
+    expect(await t.useCases['demo.status']({ businessId: t.businessId })).toMatchObject({
+      empty: true,
+    });
   }, 30_000);
 
   it('builds the same kitchen for the same day', async () => {
@@ -1005,6 +1009,62 @@ describe('demo.load, more cases', () => {
     expect(alive(await t.storage.articles.ofBusiness(t.businessId))).toHaveLength(10);
   });
 
+  it.each([
+    ['a temperature record', 'temperatureLogs'],
+    ['a storage area of its own', 'areas'],
+    ['a second person of the team', 'staff'],
+    ['a supplier', 'suppliers'],
+    ['a menu card', 'menuCards'],
+    ['a sale', 'sales'],
+  ] as const)('does not load into a business with %s (F-25)', async (_label, table) => {
+    const t = await createTestContext({ today: TODAY });
+    const now = t.clock.now();
+    const [member] = await t.storage.staff.ofBusiness(t.businessId);
+    const base = { id: t.cmd(), businessId: t.businessId, createdAt: now, updatedAt: now };
+    const rows = {
+      temperatureLogs: {
+        ...base,
+        kind: 'storage',
+        label: 'Eigene Messung',
+        deciC: 40,
+        ok: true,
+        on: TODAY,
+        measuredAt: now,
+        measuredBy: member?.id,
+      },
+      areas: { ...base, name: 'Eigener Raum', kind: 'bar', sortOrder: 7 },
+      staff: { ...base, name: 'Zweite Person', role: 'cook', active: true },
+      suppliers: { ...base, name: 'Eigener Lieferant', orderDays: [], deliveryDays: [] },
+      menuCards: {
+        ...base,
+        name: 'Eigene Karte',
+        sections: [],
+        showPrices: true,
+        showPhotos: false,
+        published: false,
+      },
+      sales: {
+        ...base,
+        soldOn: TODAY,
+        recipeId: t.cmd(),
+        portions: 1,
+        grossRappen: 100,
+        vatBps: 810,
+        bookedStock: false,
+      },
+    };
+    const store = t.storage[table] as unknown as { add: (row: unknown) => Promise<void> };
+    await store.add(TABLE_SCHEMAS[table].parse(rows[table]));
+    expect(await t.useCases['demo.status']({ businessId: t.businessId })).toMatchObject({
+      empty: false,
+    });
+    await expect(
+      t.useCases['demo.load']({ commandId: t.cmd(), businessId: t.businessId, confirm: true }),
+    ).rejects.toMatchObject({ code: 'not_allowed' });
+    expect(await t.storage.articles.ofBusiness(t.businessId)).toEqual([]);
+    expect(await t.storage.events.ofBusiness(t.businessId)).toEqual([]);
+  });
+
   it('writes nothing when the business changes while the demo is being built', async () => {
     const t = await createTestContext({ today: TODAY });
     const commands = t.storage.commands;
@@ -1035,7 +1095,7 @@ describe('demo.load, more cases', () => {
     const useCases = createUseCases({ ...t.ctx, storage: t.storage });
     await expect(
       useCases['demo.load']({ commandId: t.cmd(), businessId: t.businessId, confirm: true }),
-    ).rejects.toMatchObject({ code: 'invalid' });
+    ).rejects.toMatchObject({ code: 'not_allowed' });
     expect(await t.storage.articles.ofBusiness(t.businessId)).toEqual([]);
     expect(await t.storage.movements.ofBusiness(t.businessId)).toEqual([]);
   });
@@ -1061,8 +1121,20 @@ describe('demo.load, more cases', () => {
   });
 });
 
+describe('the budgets of a month that has just begun', () => {
+  it('does not extrapolate the running month from one day (F-29)', async () => {
+    const { t } = await loaded({ today: '2026-12-02' });
+    const [last, running] = (await t.storage.budgets.ofBusiness(t.businessId)).sort((a, b) =>
+      a.month.localeCompare(b.month),
+    );
+    expect(running?.month).toBe('2026-12');
+    expect(running?.purchaseBudgetRappen).toBe(last?.purchaseBudgetRappen);
+    expect(running?.revenueTargetRappen).toBe(last?.revenueTargetRappen);
+  }, 30_000);
+});
+
 describe('demo.clear', () => {
-  it('removes a demo business for good and leaves the others alone', async () => {
+  it('removes the demo rows and leaves the others alone', async () => {
     const { t } = await loaded();
     const other = await createTestContext({ storage: t.storage, idStart: 900_000 });
     const commandId = t.cmd();
@@ -1071,12 +1143,22 @@ describe('demo.clear', () => {
     ).toEqual({
       cleared: true,
     });
-    expect(await t.storage.businesses.get(t.businessId)).toBeUndefined();
+    // What a new business has stays: the business itself and one person.
+    const business = await t.storage.businesses.get(t.businessId);
+    expect(business).toMatchObject({ name: 'Testküche', kind: 'restaurant' });
+    expect(business?.demo).toBeUndefined();
+    expect(business?.setupAt).toBeUndefined();
     for (const name of TABLE_NAMES) {
-      expect(await t.storage[name].ofBusiness(t.businessId), name).toEqual([]);
+      const left = (await t.storage[name].ofBusiness(t.businessId)).length;
+      expect(left, name).toBe(name === 'staff' ? 1 : 0);
     }
-    // The log keeps that the demo was removed.
+    expect(await t.useCases['demo.status']({ businessId: t.businessId })).toMatchObject({
+      empty: true,
+      demo: false,
+    });
+    // The log keeps that the demo was loaded and removed.
     expect((await t.storage.events.ofBusiness(t.businessId)).map((event) => event.type)).toEqual([
+      'demo.loaded',
       'demo.cleared',
     ]);
     // Repeating the command is harmless.
@@ -1086,6 +1168,72 @@ describe('demo.clear', () => {
       cleared: true,
     });
     expect(await other.storage.staff.ofBusiness(other.businessId)).toHaveLength(1);
+  }, 30_000);
+
+  it('keeps what the person recorded while the demo was loaded (F-25)', async () => {
+    const { t } = await loaded();
+    const now = t.clock.now();
+    const [member] = await t.storage.staff.ofBusiness(t.businessId);
+    const log = TABLE_SCHEMAS.temperatureLogs.parse({
+      id: t.cmd(),
+      businessId: t.businessId,
+      createdAt: now,
+      updatedAt: now,
+      kind: 'storage',
+      label: 'Eigene Messung',
+      deciC: 40,
+      ok: true,
+      on: t.clock.today(),
+      measuredAt: now,
+      measuredBy: member?.id,
+    });
+    await t.storage.temperatureLogs.add(log);
+    const before = await snapshot(t);
+    await t.useCases['demo.clear']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      confirm: true,
+    });
+    const after = await snapshot(t);
+    expect(after.temperatureLogs).toEqual([log]);
+    expect(after.articles).toEqual([]);
+    expect(after.hygieneChecks).toEqual([]);
+    expect(after.staff.length).toBeLessThan(before.staff.length);
+    expect((await t.storage.businesses.get(t.businessId))?.demo).toBeUndefined();
+  }, 30_000);
+
+  it('keeps a demo row that something of the person points at', async () => {
+    const { t } = await loaded();
+    const [lot] = alive(await t.storage.lots.ofBusiness(t.businessId));
+    const [member] = await t.storage.staff.ofBusiness(t.businessId);
+    if (lot === undefined || member === undefined) {
+      throw new Error('The demo has no lot');
+    }
+    const now = t.clock.now();
+    const movement = TABLE_SCHEMAS.movements.parse({
+      id: t.cmd(),
+      businessId: t.businessId,
+      createdAt: now,
+      updatedAt: now,
+      lotId: lot.id,
+      articleId: lot.articleId,
+      type: 'consumption',
+      quantity: -1,
+      valueRappen: 0,
+      on: t.clock.today(),
+      at: now,
+      actor: member.id,
+    });
+    await t.storage.movements.add(movement);
+    await t.useCases['demo.clear']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      confirm: true,
+    });
+    const after = await snapshot(t);
+    expect(after.movements).toEqual([movement]);
+    expect(after.lots.map((row) => row.id)).toEqual([lot.id]);
+    expect(after.articles.map((row) => row.id)).toEqual([lot.articleId]);
   }, 30_000);
 
   it('refuses a business with its own data', async () => {

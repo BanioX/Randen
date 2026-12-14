@@ -100,23 +100,22 @@ export const demoMessages = {
 
   goodToKnowTitle: 'Gut zu wissen',
   goodToKnow: [
-    'Der Demo-Betrieb lädt nur in einen leeren Betrieb, damit sich nichts mit deinen Daten vermischt.',
+    'Der Demo-Betrieb lädt nur in einen Betrieb ohne eigene Daten, damit sich nichts mit deinen Daten vermischt.',
     'Alles bleibt auf diesem Gerät, wie jeder Betrieb in Randen.',
-    'Was du im Demo-Betrieb erfasst, verschwindet mit ihm.',
+    'Beim Entfernen verschwinden nur die Beispieldaten. Was du selbst erfasst hast, bleibt.',
   ],
 
-  ownTitle: 'Der Demo-Betrieb lädt nur in einen leeren Betrieb',
+  ownTitle: 'Der Demo-Betrieb lädt nur in einen Betrieb ohne eigene Daten',
   ownText:
-    'Dein Betrieb hat schon Artikel, Rezepte oder Lager. Damit nichts vermischt wird, bleibt er, wie er ist. Sichere ihn, bevor du etwas löschst.',
+    'Dein Betrieb hat schon eigene Daten, zum Beispiel Artikel, Lager, Temperaturen, Reinigungen, Lieferanten oder Team. Damit nichts vermischt wird, bleibt er, wie er ist. Sichere ihn, bevor du etwas löschst.',
   toData: 'Zu Sichern und Löschen',
 
   removeTitle: 'Demo-Daten entfernen',
-  removeText:
-    'Entfernt den ganzen Demo-Betrieb von diesem Gerät. Danach beginnt Randen mit einem leeren Betrieb.',
+  removeText: 'Entfernt die Beispieldaten von diesem Gerät. Was du selbst erfasst hast, bleibt.',
   remove: 'Demo-Daten entfernen',
   removeConfirmTitle: 'Demo-Daten entfernen?',
   removeConfirmText:
-    'Der ganze Demo-Betrieb wird von diesem Gerät gelöscht: Artikel, Rezepte, Lager, Zahlen und alles, was du darin erfasst hast. Danach beginnt Randen mit einem leeren Betrieb.',
+    'Die Beispieldaten werden von diesem Gerät gelöscht: Artikel, Rezepte, Lager und Zahlen des Demo-Betriebs. Was du selbst erfasst hast, bleibt. Verweist etwas davon auf Beispieldaten, bleiben diese dafür stehen.',
   removeConfirm: 'Entfernen',
   removing: 'Wird entfernt …',
 } as const;

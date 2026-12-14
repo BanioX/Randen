@@ -74,7 +74,7 @@ export type DemoContents = z.infer<typeof DemoContentsSchema>;
 
 export const DemoStatusSchema = z.object({
   businessName: z.string(),
-  /** No articles, no recipes and no lots yet: the demo may be loaded. */
+  /** No data of its own in any table (only what a new business has): the demo may be loaded. */
   empty: z.boolean(),
   /** The business holds the demo data and can be cleared. */
   demo: z.boolean(),
@@ -105,8 +105,8 @@ export const demoContract = {
   'demo.load': command({
     name: 'demo.load',
     summary: {
-      de: 'Den Demo-Betrieb in einen leeren Betrieb laden: acht Wochen Küche mit erfundenen Namen und Preisen.',
-      en: 'Load the demo business into an empty business: eight weeks of kitchen with invented names and prices.',
+      de: 'Den Demo-Betrieb in einen Betrieb ohne eigene Daten laden: acht Wochen Küche mit erfundenen Namen und Preisen.',
+      en: 'Load the demo business into a business without data of its own: eight weeks of kitchen with invented names and prices.',
     },
     scopes: ['business:write'],
     input: z.object({ ...commandBase, confirm: z.literal(true) }),
@@ -121,8 +121,8 @@ export const demoContract = {
   'demo.clear': command({
     name: 'demo.clear',
     summary: {
-      de: 'Die Demo-Daten mit dem ganzen Betrieb entfernen; beim nächsten Start beginnt ein leerer Betrieb.',
-      en: 'Remove the demo data with the whole business; the next start begins with an empty business.',
+      de: 'Nur die Beispieldaten entfernen; was die Person selbst erfasst hat, bleibt.',
+      en: 'Remove the demo rows only; whatever the person recorded stays.',
     },
     scopes: ['business:write'],
     input: z.object({ ...commandBase, confirm: z.literal(true) }),
