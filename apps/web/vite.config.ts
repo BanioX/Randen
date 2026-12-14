@@ -48,6 +48,9 @@ export default defineConfig({
       // The app registers the worker itself (`app/service-worker-update.ts`, ADR-0041).
       injectRegister: false,
       workbox: {
+        // The very first worker takes the open page at once, so the app works offline without a
+        // reload. An update still waits for the tap (no `skipWaiting`, ADR-0041).
+        clientsClaim: true,
         // Everything the app needs is precached, so it works in a cellar without reception.
         globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2,webmanifest}'],
       },
