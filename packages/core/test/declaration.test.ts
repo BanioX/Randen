@@ -94,6 +94,74 @@ describe('declarationOf', () => {
     ]);
   });
 
+  it('is incomplete and claims no diet when the recipe of a component is gone (F-12)', async () => {
+    const { kitchen, book } = await kitchenBook();
+    const sauce = { ...kitchen.articles.jus, allergens: [], traces: [], diet: 'vegan' as const };
+    const dish = { ...kitchen.recipes.entrecoteDish, ingredients: [{ articleId: sauce.id }] };
+    const recipes = new Map(book.recipes);
+    recipes.delete(kitchen.recipes.jus.id);
+    const gone: DeclarationBook = {
+      articles: new Map([...book.articles, [sauce.id, sauce]]),
+      recipes,
+    };
+    const declaration = declarationOf({ ...dish, extraAllergens: [], extraTraces: [] }, gone);
+    expect(declaration.incomplete).toBe(true);
+    expect(declaration.dietClaim).toBeUndefined();
+    expect(declaration.diet).toBe('omnivore');
+    // The stored copy may still add allergens, never a diet.
+    const stored = { ...sauce, allergens: ['milk' as const] };
+    const withStored = declarationOf(
+      { ...dish, extraAllergens: [], extraTraces: [] },
+      { ...gone, articles: new Map([...gone.articles, [sauce.id, stored]]) },
+    );
+    expect(withStored.allergens).toEqual(['milk']);
+    expect(withStored.dietClaim).toBeUndefined();
+  });
+
+  it('is incomplete when a nested component has no ingredients, even with extras (F-12)', async () => {
+    const { kitchen, book } = await kitchenBook();
+    const jus = kitchen.recipes.jus;
+    const emptyJus = { ...jus, ingredients: [], extraAllergens: ['celery' as const] };
+    const onion = kitchen.articles.onions;
+    const dish = {
+      ...kitchen.recipes.entrecoteDish,
+      ingredients: [{ articleId: onion.id }, { articleId: kitchen.articles.jus.id }],
+      extraAllergens: [],
+      extraTraces: [],
+    };
+    const nested = declarationOf(dish, {
+      ...book,
+      recipes: new Map([...book.recipes, [jus.id, emptyJus]]),
+    });
+    expect(nested.allergens).toContain('celery');
+    expect(nested.incomplete).toBe(true);
+    expect(nested.dietClaim).toBeUndefined();
+    // The top level keeps its rule: typed by hand, not incomplete, but no diet claim.
+    const byHand = declarationOf({ ...dish, ingredients: [], extraAllergens: ['celery'] }, book);
+    expect(byHand.incomplete).toBe(false);
+    expect(byHand.dietClaim).toBeUndefined();
+  });
+
+  it('ignores allergensUnchecked on a component with a live recipe (F-12)', async () => {
+    const { kitchen, book } = await kitchenBook();
+    const marked = { ...kitchen.articles.jus, allergensUnchecked: true as const };
+    const declaration = declarationOf(kitchen.recipes.entrecoteDish, {
+      ...book,
+      articles: new Map([...book.articles, [marked.id, marked]]),
+    });
+    // The ingredients of the jus decide: milk and sulphites, complete, with a diet.
+    expect(declaration.incomplete).toBe(false);
+    expect(declaration.allergens).toEqual(['milk', 'sulphites']);
+    expect(declaration.dietClaim).toBe('omnivore');
+    // An unchecked ingredient inside the recipe still makes it incomplete.
+    const butter = { ...kitchen.articles.butter, allergensUnchecked: true as const };
+    const inner = declarationOf(kitchen.recipes.entrecoteDish, {
+      ...book,
+      articles: new Map([...book.articles, [butter.id, butter]]),
+    });
+    expect(inner.incomplete).toBe(true);
+  });
+
   it('lists meat and fish with their origin', async () => {
     const { kitchen, book } = await kitchenBook();
     expect(declarationOf(kitchen.recipes.entrecoteDish, book).origins).toEqual([

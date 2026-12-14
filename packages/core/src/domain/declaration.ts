@@ -96,31 +96,36 @@ export function declarationOf(recipe: DeclaredRecipe, book: DeclarationBook): De
         article.kind === 'prepared' && article.recipeId !== undefined
           ? book.recipes.get(article.recipeId)
           : undefined;
-      // A component made in house is computed from its recipe (its purchased articles and
-      // what the recipe declares). Allergens stored on its article are a stale copy: ignore.
-      if (sub === undefined) {
-        if (article.allergensUnchecked === true) {
-          incomplete = true;
-        }
-        article.allergens.forEach((id) => allergens.add(id));
-        article.traces.forEach((id) => traces.add(id));
-      }
       if (sub !== undefined) {
+        // A component made in house is computed from its recipe (its purchased articles and
+        // what the recipe declares). What is stored on its article is a stale copy: ignore it.
         if (seen.has(sub.id)) {
           incomplete = true;
         } else {
           sub.extraAllergens.forEach((id) => allergens.add(id));
           sub.extraTraces.forEach((id) => traces.add(id));
-          if (declaresNothing(sub)) {
+          if (sub.ingredients.length === 0) {
+            // Whatever is typed by hand, what the component holds is unknown.
             incomplete = true;
           }
           visit(sub, new Set([...seen, sub.id]));
         }
         continue;
       }
+      if (article.allergensUnchecked === true) {
+        incomplete = true;
+      }
+      article.allergens.forEach((id) => allergens.add(id));
+      article.traces.forEach((id) => traces.add(id));
       if (article.kind === 'prepared') {
-        // A component without a recipe: trust what is stored on the article.
-        diets.push(article.diet);
+        if (article.recipeId !== undefined) {
+          // The recipe is gone: the stored copy may add allergens (safe side) but is no basis
+          // for a diet, and the declaration is not complete.
+          incomplete = true;
+        } else {
+          // A component without a recipe: trust what is stored on the article.
+          diets.push(article.diet);
+        }
         continue;
       }
       diets.push(article.diet);
