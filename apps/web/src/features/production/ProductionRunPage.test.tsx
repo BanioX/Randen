@@ -92,6 +92,36 @@ describe('ProductionRunPage', () => {
     }
   }, 20_000);
 
+  it('forgets the tap hint of one run when the page shows another run', async () => {
+    const share = vi.fn((_data: ShareData) => Promise.resolve());
+    const undo = pretendInstalledIphone({ share, canShare: () => true });
+    try {
+      const view = await renderApp(<ProductionRunPage />, {
+        route: '/',
+        path: '/production/:productionId',
+      });
+      const run = () =>
+        view.t.useCases['production.record']({
+          commandId: view.t.cmd(),
+          businessId: view.t.businessId,
+          recipeId: view.kitchen.recipes.jus.id,
+          portions: 1,
+        });
+      const first = await run();
+      const second = await run();
+      await view.router.navigate(`${paths.productionRun(first.productionId)}?print=1`);
+      expect(await screen.findByText(t.runPage.tapToPrint)).toBeTruthy();
+      await view.router.navigate(paths.productionRun(second.productionId));
+      await screen.findByRole('heading', { level: 1, name: 'Rotweinjus' });
+      await waitFor(() => {
+        expect(screen.queryByText(t.runPage.tapToPrint)).toBeNull();
+      });
+      expect(screen.getAllByRole('button', { name: t.runPage.labelAction })).toHaveLength(1);
+    } finally {
+      undo();
+    }
+  }, 20_000);
+
   it('says so when the run does not exist', async () => {
     await renderApp(<ProductionRunPage />, {
       route: paths.productionRun('01900000-0000-7000-8000-00000000dead'),

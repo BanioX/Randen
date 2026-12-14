@@ -58,7 +58,8 @@ export function ProductionRunPage() {
   const [params, setParams] = useSearchParams();
   const printRequested = params.get('print') === '1';
   const labelReady = label !== undefined && detail.data?.output !== undefined;
-  const printed = useRef(false);
+  // The run whose label was printed from the address: the page stays mounted when the run changes.
+  const printed = useRef<string | undefined>(undefined);
   const businessName = useBusiness().name;
   // The PDF of the label (ADR-0019), from the same query as the card. Only the app installed on
   // an iPhone or iPad builds it; a browser prints the page itself.
@@ -78,19 +79,23 @@ export function ProductionRunPage() {
   const { printFromAddress } = printing;
   // In the installed iOS app the share sheet needs a tap: a print the address asked for waits
   // for it, and the page says so (the address forgets the request below).
-  const [tapToPrint, setTapToPrint] = useState(false);
-  if (printRequested && printing.mode === 'share' && !tapToPrint) {
-    setTapToPrint(true);
+  const [tapToPrint, setTapToPrint] = useState<string | undefined>(undefined);
+  if (tapToPrint !== undefined && tapToPrint !== id) {
+    // Another run: its page starts without the hint of the last one.
+    setTapToPrint(undefined);
+  }
+  if (printRequested && printing.mode === 'share' && tapToPrint !== id) {
+    setTapToPrint(id);
   }
 
   // «Etikett drucken» on the result of a production: the label prints as soon as it is on the
   // page, once (StrictMode runs effects twice). The address forgets the request, so a reload
   // does not print again.
   useEffect(() => {
-    if (!printRequested || !labelReady || printed.current) {
+    if (!printRequested || !labelReady || printed.current === id) {
       return;
     }
-    printed.current = true;
+    printed.current = id;
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
@@ -100,7 +105,7 @@ export function ProductionRunPage() {
       { replace: true },
     );
     printFromAddress();
-  }, [printRequested, labelReady, setParams, printFromAddress]);
+  }, [printRequested, labelReady, id, setParams, printFromAddress]);
 
   if (!enabled || (detail.status === 'error' && isNotFound(detail.error))) {
     return <NotFoundPage text={t.runPage.notFoundText} />;
@@ -166,7 +171,7 @@ export function ProductionRunPage() {
           back={{ to: paths.production(), label: t.runPage.back }}
           actions={labelReady ? printButton : undefined}
         />
-        {tapToPrint && labelReady ? (
+        {tapToPrint === id && labelReady ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3">
             <p role="status" className="min-w-0 flex-1 text-ink">
               {t.runPage.tapToPrint}
