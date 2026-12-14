@@ -109,6 +109,35 @@ describe('prices and margins', () => {
     expect(roundUpTo(rappen(2950), 50)).toBe(2950);
   });
 
+  it('proposes a price that really meets the target after rounding (F-14)', () => {
+    // CHF 0.34 goods, target 35 %, VAT 2.6 %: the net of CHF 1.00 is 97 Rappen, 35.05 %.
+    const price = suggestedPrice(rappen(34), 3500, 260);
+    expect(price).toBe(150);
+    const figures = dishFigures({
+      costPerPortion: rappen(34),
+      priceRappen: price,
+      vatBps: 260,
+      targetFoodCostBps: 3500,
+    });
+    expect(figures.status).toBe('good');
+    // Taking the proposal never leaves a dish short of the target and never gets a new one.
+    for (const cost of [34, 191, 307, 641, 1371]) {
+      for (const [target, vat] of [
+        [3500, 260],
+        [2800, 260],
+        [3300, 810],
+        [3000, 810],
+      ] as const) {
+        for (const step of [1, 50]) {
+          const proposal = suggestedPrice(rappen(cost), target, vat, step);
+          expect(proposal).toBeDefined();
+          const share = foodCostBps(rappen(cost), netOfVat(proposal as number, vat));
+          expect(share).toBeLessThanOrEqual(target);
+        }
+      }
+    }
+  });
+
   it('judges a dish against the target', () => {
     const over = dishFigures({
       costPerPortion: rappen(1371),

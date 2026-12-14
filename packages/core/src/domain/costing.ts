@@ -154,7 +154,8 @@ export function roundUpTo(amount: Rappen, step: number): Rappen {
 
 /**
  * The menu price (VAT included) at which the goods cost exactly the target share of the net
- * price, rounded up to `step` (default 50 Rappen). Undefined without a cost or a target.
+ * price, rounded up to `step` (default 50 Rappen) and checked against the rounded net price,
+ * so the dish is «good» at the proposal. Undefined without a cost or a target.
  */
 export function suggestedPrice(
   costPerPortion: Rappen,
@@ -167,7 +168,18 @@ export function suggestedPrice(
   }
   const net = (costPerPortion * 10_000) / targetFoodCostBps;
   const gross = (net * (10_000 + vatBps)) / 10_000;
-  return roundUpTo(rappen(Math.ceil(gross)), step);
+  const increment = Math.max(1, step);
+  let price = roundUpTo(rappen(Math.ceil(gross)), step);
+  // The net price is rounded to whole Rappen, so the first rounded price can still sit a hair
+  // over the target. Take the next step until the share of goods really meets it.
+  for (let guard = 0; guard < 1000; guard += 1) {
+    const share = foodCostBps(costPerPortion, netOfVat(price, vatBps));
+    if (share === undefined || share <= targetFoodCostBps) {
+      break;
+    }
+    price = rappen(price + increment);
+  }
+  return price;
 }
 
 /** How a dish stands against the target: fine, a little over (up to five points), clearly over. */
