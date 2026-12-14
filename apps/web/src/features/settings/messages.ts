@@ -340,6 +340,15 @@ export const settingsMessages = {
     photos: (count: number, size: string) =>
       count === 1 ? `1 Foto, ${size}` : `${String(count)} Fotos, ${size}`,
     noPhotos: 'Noch keine Fotos.',
+    install: {
+      title: 'Auf den Home-Bildschirm legen',
+      detail: 'So öffnest du die App wie jede andere, auch ohne Netz.',
+      ios: 'iPhone und iPad (Safari): Tippe auf «Teilen» und dann auf «Zum Home-Bildschirm».',
+      android:
+        'Android (Chrome): Tippe auf das Menü mit den drei Punkten und dann auf «App installieren» oder «Zum Startbildschirm hinzufügen».',
+      desktop:
+        'Computer (Chrome oder Edge): Klicke rechts in der Adressleiste auf das Symbol zum Installieren.',
+    },
     licence: 'Lizenz: GNU AGPLv3 (AGPL-3.0-only). Copyright (C) 2026 Alban Hyseni.',
     styleguide: 'Styleguide ansehen',
     loading: 'Die Zahlen werden gelesen …',

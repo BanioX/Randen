@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../../app/test-helpers';
 import { AboutPage } from './AboutPage';
 
@@ -20,6 +20,26 @@ describe('Über Onestrand Kitchen', () => {
     expect(screen.getByRole('link', { name: 'Styleguide ansehen' }).getAttribute('href')).toBe(
       '/styleguide',
     );
+  });
+
+  it('explains how to put the app on the Home Screen, while it runs in a browser tab', async () => {
+    await renderApp(<AboutPage />, { route: '/settings/about', path: '/settings/about' });
+    expect(await screen.findByText('Auf den Home-Bildschirm legen')).toBeTruthy();
+    expect(screen.getByText(/Zum Home-Bildschirm/)).toBeTruthy();
+    expect(screen.getByText(/Android \(Chrome\)/)).toBeTruthy();
+    expect(screen.getByText(/Chrome oder Edge/)).toBeTruthy();
+  });
+
+  it('hides the guide once the app runs from the Home Screen', async () => {
+    const matchMedia = vi.fn(() => ({ matches: true }));
+    vi.stubGlobal('matchMedia', matchMedia);
+    try {
+      await renderApp(<AboutPage />, { route: '/settings/about', path: '/settings/about' });
+      await screen.findByText('Artikel');
+      expect(screen.queryByText('Auf den Home-Bildschirm legen')).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('counts the photos and tells their size', async () => {

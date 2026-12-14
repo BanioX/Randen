@@ -1,5 +1,6 @@
 import { formatDecimal, formatSwissDate } from '@randen/core';
-import { ExternalLink } from 'lucide-react';
+import { ChevronRight, ExternalLink } from 'lucide-react';
+import { useState } from 'react';
 import { useQuery } from '../../app/hooks';
 import { paths } from '../../app/paths';
 import { ButtonLink } from '../../ui/Button';
@@ -8,6 +9,7 @@ import { PageHeader } from '../../ui/PageHeader';
 import { Section } from '../../ui/Section';
 import { KpiGrid, StatTile } from '../../ui/StatTile';
 import { formatBytes } from './format';
+import { isInstalledApp } from './install';
 import { settingsMessages } from './messages';
 
 const t = settingsMessages.about;
@@ -28,6 +30,7 @@ const COUNTED = [
  */
 export function AboutPage() {
   const about = useQuery('settings.about', {});
+  const [installed] = useState(() => isInstalledApp());
 
   return (
     <div className="max-w-2xl space-y-8">
@@ -42,6 +45,29 @@ export function AboutPage() {
           <p className="text-ink-muted">{t.help}</p>
         </div>
       </Card>
+
+      {installed ? null : (
+        <Card>
+          <details className="group">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+              <ChevronRight
+                size={18}
+                aria-hidden="true"
+                className="shrink-0 text-ink-muted transition-transform group-open:rotate-90"
+              />
+              <span>
+                <span className="block font-semibold">{t.install.title}</span>
+                <span className="block text-ink-muted">{t.install.detail}</span>
+              </span>
+            </summary>
+            <ul className="mt-3 space-y-2 pl-7 text-ink">
+              <li>{t.install.ios}</li>
+              <li>{t.install.android}</li>
+              <li>{t.install.desktop}</li>
+            </ul>
+          </details>
+        </Card>
+      )}
 
       <Section title={t.figures} titleStyle="group">
         {about === undefined ? (
