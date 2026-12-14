@@ -54,8 +54,8 @@ export function PlanEntryButton({
   const detailed = useDetailed();
   const content = (
     <>
-      <DishPhoto photo={entry.photo} alt="" className="size-11 shrink-0" radius="md" />
-      {/* From 1536 px the week is seven narrow columns: the photo sits above the name, which gets the full width. */}
+      <DishPhoto photo={entry.photo} alt="" className="size-11 shrink-0 print:hidden" radius="md" />
+      {/* From 1536 px the week is seven narrow columns: the photo sits above the name, which gets the full width. In print the photo stays home. */}
       <span className="min-w-0 flex-1 2xl:w-full">
         <span className="block leading-snug font-semibold break-words hyphens-calm">
           {entry.recipeName}
@@ -87,7 +87,7 @@ export function PlanEntryButton({
   );
   if (onOpen === undefined) {
     return (
-      <div className="flex min-h-14 w-full items-center gap-2 rounded-xl bg-surface p-2 text-left shadow-card 2xl:flex-col 2xl:items-start">
+      <div className="flex min-h-14 w-full items-center gap-2 rounded-xl bg-surface p-2 text-left shadow-card print:break-inside-avoid 2xl:flex-col 2xl:items-start">
         {content}
       </div>
     );
@@ -98,7 +98,7 @@ export function PlanEntryButton({
       onClick={() => {
         onOpen(entry);
       }}
-      className="flex min-h-14 w-full items-center gap-2 rounded-xl bg-surface p-2 text-left shadow-card 2xl:flex-col 2xl:items-start transition-colors hover:bg-surface-muted"
+      className="flex min-h-14 w-full items-center gap-2 rounded-xl bg-surface p-2 text-left shadow-card print:break-inside-avoid 2xl:flex-col 2xl:items-start transition-colors hover:bg-surface-muted"
     >
       {content}
     </button>
@@ -133,7 +133,7 @@ export function PlanDayColumn({
   return (
     <article
       aria-labelledby={`day-${day.date}`}
-      className="flex min-w-0 flex-col gap-3 rounded-2xl bg-surface-muted/60 p-3 print:break-inside-avoid print:border print:border-black print:bg-white"
+      className="flex min-w-0 flex-col gap-3 rounded-2xl bg-surface-muted/60 p-3 print:border print:border-black print:bg-white"
     >
       <header className="flex items-center justify-between gap-2">
         <h3 id={`day-${day.date}`} className="text-[1.0625rem] font-bold">

@@ -59,9 +59,9 @@ export function PageHeader({
           <div
             className={
               countActions(actions) >= 2
-                ? // Two or more: equal-width cells on the phone, as on the tablet they sit in a row.
-                  'mt-4 grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2 md:mt-0 md:flex md:shrink-0 md:flex-wrap md:justify-end [&>*]:w-full md:[&>*]:w-auto'
-                : 'mt-4 flex flex-wrap gap-2 md:mt-0 md:shrink-0 md:justify-end'
+                ? // Buttons never print. Two or more: equal-width cells on the phone, as on the tablet they sit in a row.
+                  'mt-4 grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2 print:hidden md:mt-0 md:flex md:shrink-0 md:flex-wrap md:justify-end [&>*]:w-full md:[&>*]:w-auto'
+                : 'mt-4 flex flex-wrap gap-2 print:hidden md:mt-0 md:shrink-0 md:justify-end'
             }
           >
             {actions}
