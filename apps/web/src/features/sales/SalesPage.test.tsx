@@ -38,7 +38,18 @@ describe('SalesPage', () => {
   it('says so when nothing was sold on the day, and offers to record', async () => {
     await renderApp(<SalesPage />, { route: '/numbers/sales' });
     expect(await screen.findByText(t.day.empty.title)).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: t.day.add }).length).toBeGreaterThan(0);
+    // One place per action: the empty day carries it, the header does not repeat it.
+    expect(screen.getAllByRole('button', { name: t.day.add })).toHaveLength(1);
+    expect(within(screen.getByRole('banner')).queryByRole('button')).toBeNull();
+  });
+
+  it('moves the add action into the header once the day has a sale', async () => {
+    const view = await renderApp(<SalesPage />, { route: '/numbers/sales' });
+    await sell(view);
+    await screen.findByRole('list', { name: t.day.list });
+    const buttons = screen.getAllByRole('button', { name: t.day.add });
+    expect(buttons).toHaveLength(1);
+    expect(screen.queryByText(t.day.empty.title)).toBeNull();
   });
 
   it('records the sale of a dish with its menu price and lists it with the total', async () => {
