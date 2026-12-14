@@ -82,6 +82,10 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         run: pnpm build
 
+      - name: Bundle budget
+        if: steps.changes.outputs.code == 'true'
+        run: pnpm bundle:check
+
       - name: Upload coverage
         if: always()
         uses: actions/upload-artifact@v7

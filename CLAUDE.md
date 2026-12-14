@@ -53,6 +53,7 @@ pnpm typecheck      # inkl. Reinheits-Check von packages/core
 pnpm test           # pnpm test:coverage für Abdeckung
 pnpm build
 pnpm e2e            # Playwright; lokal PW_CHROMIUM_EXECUTABLE setzen, Port über E2E_PORT
+pnpm bundle:check   # Budget des Pakets nach dem Build (ADR-0038), auch in pnpm check
 ```
 
 ## Definition of Done

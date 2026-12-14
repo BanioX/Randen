@@ -82,6 +82,12 @@ describe('response headers (public/_headers)', () => {
     expect(headersFor('/').get('x-frame-options')).toBe('DENY');
   });
 
+  it('is reached over HTTPS only, for a year, without binding other hosts of the domain', () => {
+    const hsts = headersFor('/').get('strict-transport-security') ?? '';
+    expect(hsts).toBe('max-age=31536000');
+    expect(headersFor('/assets/index-abc.js').get('strict-transport-security')).toBe(hsts);
+  });
+
   it('stays out of search engines', () => {
     expect(headersFor('/').get('x-robots-tag')).toMatch(/\bnoindex\b/);
     expect(headersFor('/').get('x-robots-tag')).toMatch(/\bnofollow\b/);
