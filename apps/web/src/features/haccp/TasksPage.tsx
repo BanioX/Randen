@@ -35,19 +35,23 @@ export function TasksPage() {
   const toast = useToast();
   const [editing, setEditing] = useState<HygieneTaskRow | 'new' | null>(null);
   const [busy, setBusy] = useState(false);
+  const hasTasks = data !== undefined && data.tasks.length > 0;
+  // One place per action: while the plan is empty the empty state carries «add», then the header.
   const header = (
     <PageHeader
       title={t.plan.title}
       back={{ to: paths.haccp(), label: t.back }}
       actions={
-        <Button
-          icon={Plus}
-          onClick={() => {
-            setEditing('new');
-          }}
-        >
-          {t.plan.add}
-        </Button>
+        hasTasks ? (
+          <Button
+            icon={Plus}
+            onClick={() => {
+              setEditing('new');
+            }}
+          >
+            {t.plan.add}
+          </Button>
+        ) : undefined
       }
     />
   );
@@ -74,24 +78,35 @@ export function TasksPage() {
           title={t.plan.empty.title}
           text={t.plan.empty.text}
           action={
-            <Button
-              busy={busy}
-              onClick={() => {
-                setBusy(true);
-                run('hygiene.standardPlan', {})
-                  .then((result) => {
-                    toast({ text: t.today.offer.done(result.created), tone: 'ok' });
-                  })
-                  .catch((failure: unknown) => {
-                    toast({ text: errorText(failure), tone: 'danger' });
-                  })
-                  .finally(() => {
-                    setBusy(false);
-                  });
-              }}
-            >
-              {t.plan.empty.standard}
-            </Button>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button
+                busy={busy}
+                onClick={() => {
+                  setBusy(true);
+                  run('hygiene.standardPlan', {})
+                    .then((result) => {
+                      toast({ text: t.today.offer.done(result.created), tone: 'ok' });
+                    })
+                    .catch((failure: unknown) => {
+                      toast({ text: errorText(failure), tone: 'danger' });
+                    })
+                    .finally(() => {
+                      setBusy(false);
+                    });
+                }}
+              >
+                {t.plan.empty.standard}
+              </Button>
+              <Button
+                variant="secondary"
+                icon={Plus}
+                onClick={() => {
+                  setEditing('new');
+                }}
+              >
+                {t.plan.add}
+              </Button>
+            </div>
           }
         />
         {sheet}

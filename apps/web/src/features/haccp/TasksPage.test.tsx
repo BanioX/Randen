@@ -20,6 +20,16 @@ async function renderPlan() {
 }
 
 describe('TasksPage', () => {
+  it('has one add action: in the empty state until there is a task, then in the header', async () => {
+    const view = await renderPlan();
+    await screen.findByRole('button', { name: t.plan.empty.standard });
+    expect(screen.getAllByRole('button', { name: t.plan.add })).toHaveLength(1);
+    await view.user.click(screen.getByRole('button', { name: t.plan.empty.standard }));
+    await screen.findByRole('heading', { level: 2, name: t.frequencies.daily });
+    expect(screen.queryByRole('button', { name: t.plan.empty.standard })).toBeNull();
+    expect(screen.getAllByRole('button', { name: t.plan.add })).toHaveLength(1);
+  });
+
   it('offers the starter plan to a business without tasks, and groups it by rhythm', async () => {
     const view = await renderPlan();
     await view.user.click(await screen.findByRole('button', { name: t.plan.empty.standard }));
