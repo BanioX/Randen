@@ -29,6 +29,10 @@ export const BRAND_COLORS = {
   blueOnDark: '#5aa2ff',
   /** Blue text on light. */
   blueOnLight: '#0647b8',
+  /** The ground of the app in light mode (`--color-ground`): the theme colour and the splash. */
+  groundLight: '#f5f6f8',
+  /** The ground of the app in dark mode. */
+  groundDark: '#08090b',
 } as const;
 
 /** The name of a new file: `onestrand-kitchen-<kind>-<tag>.<extension>`, lower case. */

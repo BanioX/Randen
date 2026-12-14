@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { staticHeaders } from './scripts/static-headers.ts';
-import { BRAND, brandHtml } from './src/brand/index.ts';
+import { BRAND, BRAND_COLORS, brandHtml } from './src/brand/index.ts';
 
 /** Optional parts of jsPDF that the app never calls (ADR-0019): an empty module instead. */
 const unusedPdfPart = fileURLToPath(new URL('src/ui/pdf/unused-part.ts', import.meta.url));
@@ -67,8 +67,8 @@ export default defineConfig({
         ],
         start_url: '/',
         scope: '/',
-        theme_color: '#f9f5f0',
-        background_color: '#f9f5f0',
+        theme_color: BRAND_COLORS.groundLight,
+        background_color: BRAND_COLORS.groundLight,
         icons: [
           { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { BRAND, BRAND_COLORS, brandFileName, brandHtml } from './index';
 
 describe('brand', () => {
@@ -17,6 +19,20 @@ describe('brand', () => {
     expect(BRAND_COLORS.blueAction).toBe('#0a6cff');
     expect(BRAND_COLORS.blueOnDark).toBe('#5aa2ff');
     expect(BRAND_COLORS.blueOnLight).toBe('#0647b8');
+  });
+
+  it('keeps the theme colour and the ground tokens on the brand grounds', () => {
+    const here = import.meta.dirname;
+    const html = readFileSync(resolve(here, '../../index.html'), 'utf8');
+    const css = readFileSync(resolve(here, '../index.css'), 'utf8');
+    expect(html).toContain(
+      `content="${BRAND_COLORS.groundLight}" media="(prefers-color-scheme: light)"`,
+    );
+    expect(html).toContain(
+      `content="${BRAND_COLORS.groundDark}" media="(prefers-color-scheme: dark)"`,
+    );
+    expect(css).toContain(`--color-ground: ${BRAND_COLORS.groundLight};`);
+    expect(css).toContain(`--color-ground: ${BRAND_COLORS.groundDark};`);
   });
 
   it('builds the name of a new file from the brand', () => {
