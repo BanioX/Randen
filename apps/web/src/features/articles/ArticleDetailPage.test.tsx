@@ -39,6 +39,14 @@ const tile = (label: string) => {
   return element;
 };
 
+describe('pack of an article (F-31)', () => {
+  it('adds the size once', () => {
+    expect(t.packWithLabel('Sack', '10 kg')).toBe('Sack à 10 kg');
+    expect(t.packWithLabel('Sack à 10 kg', '10 kg')).toBe('Sack à 10 kg');
+    expect(t.packWithLabel('Sack 10 KG', '10 kg')).toBe('Sack 10 KG');
+  });
+});
+
 describe('ArticleDetailPage', () => {
   it('shows stock, value, price, the next date and where the article is used', async () => {
     const { kitchen, articleId } = await renderDetail((view) => view.kitchen.articles.entrecote.id);

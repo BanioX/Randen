@@ -495,6 +495,14 @@ describe('rules of purchasing', () => {
     expect(quantityText(20_000, 'g', { count: 2, size: 10_000, label: 'Sack 10 kg' })).toBe(
       '2 × Sack 10 kg',
     );
+    for (const label of ['Sack 10 KG', 'Sack 10\u00a0kg', 'Sack  à 10  kg', 'Sack 10 kg ']) {
+      expect(quantityText(20_000, 'g', { count: 2, size: 10_000, label }).includes('kg à')).toBe(
+        false,
+      );
+    }
+    expect(quantityText(20_000, 'g', { count: 2, size: 10_000, label: 'Sack 110 kg' })).toBe(
+      '2 × Sack 110 kg à 10 kg',
+    );
     expect(quantityText(3300, 'g', undefined)).toBe('3.3 kg');
     expect(changeBps(3800, 4275)).toBe(1250);
     expect(changeBps(1000, 900)).toBe(-1000);

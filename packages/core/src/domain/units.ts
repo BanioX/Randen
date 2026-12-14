@@ -53,8 +53,11 @@ export function formatQuantity(
  */
 export function packWithSize(label: string, size: string): string {
   const name = label.trim();
-  const at = name.length - size.length;
-  const carries = at > 0 && name.endsWith(size) && !/[\d.,]/.test(name.charAt(at - 1));
+  const flat = (text: string) => text.replace(/\s+/g, ' ').toLocaleLowerCase('de-CH');
+  const tail = flat(size);
+  const head = flat(name);
+  const at = head.length - tail.length;
+  const carries = at > 0 && head.endsWith(tail) && !/[\d.,]/.test(head.charAt(at - 1));
   return carries ? name : `${name} à ${size}`;
 }
 

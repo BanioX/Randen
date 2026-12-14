@@ -1,3 +1,5 @@
+import { packWithSize } from '@randen/core';
+
 /**
  * Texts of «Artikel» and «Lieferanten» (de-CH, «ss», one person addressed with «du»): calm and
  * exact, the words of the glossary. Functions take values that are already formatted.
@@ -141,7 +143,7 @@ export const articlesMessages = {
       note: 'Notiz',
     },
     notSet: 'nicht festgelegt',
-    packWithLabel: (label: string, size: string) => `${label} à ${size}`,
+    packWithLabel: (label: string, size: string) => packWithSize(label, size),
     days: (days: number) => (days === 1 ? '1 Tag' : `${String(days)} Tage`),
     dateKindNames: {
       best_before: 'Mindestens haltbar bis',

@@ -194,4 +194,45 @@ describe('hidden functions (ADR-0037, point 3)', () => {
     expect(hasModule({ modules: ['dispatch'] }, 'dispatch')).toBe(false);
     expect(hasModule({}, 'dispatch')).toBe(false);
   });
+
+  it('keeps a stored hidden function when a screen saves its visible list', async () => {
+    const t = await createTestContext();
+    await t.useCases['business.update']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      modules: ['production', 'dispatch', 'market'],
+    });
+    // A screen only sees the visible functions, as `useModules` does.
+    const switched = await t.useCases['business.update']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      modules: switchModule(['production'], 'market', false),
+    });
+    expect(switched.business.modules).toEqual(['production', 'dispatch']);
+    // Without its base the hidden function goes with it (MODULE_REQUIRES).
+    const without = await t.useCases['business.update']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      modules: ['market'],
+    });
+    expect(without.business.modules).toEqual(['market']);
+  });
+
+  it('keeps a stored hidden function through the setup', async () => {
+    const t = await createTestContext();
+    await t.useCases['business.update']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      modules: ['production', 'dispatch'],
+    });
+    const { business } = await t.useCases['business.setup']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      kind: 'central_kitchen',
+      name: 'Produktionsküche Nord',
+      sources: suggestedSources('central_kitchen'),
+      team: 'large',
+    });
+    expect(business.modules).toContain('dispatch');
+  });
 });

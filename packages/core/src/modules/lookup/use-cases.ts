@@ -7,7 +7,7 @@ import {
 import { CONTRACT_V1 } from '../../contract';
 import { roundQuantity } from '../../domain/units';
 import type { Id } from '../../ids';
-import { proposeSetup, withRequirements } from '../../domain/business-profiles';
+import { proposeSetup, withHiddenModules, withRequirements } from '../../domain/business-profiles';
 import { BusinessSchema, type ModuleId } from '../../model/business';
 import { alive } from '../../ports/storage';
 
@@ -38,7 +38,10 @@ export function createLookupUseCases(ctx: AppContext) {
     const input = CONTRACT_V1['business.update'].input.parse(raw);
     return runCommand('business.update', input.commandId, async () => {
       const row = await business(input.businessId);
-      const modules = input.modules === undefined ? undefined : withRequirements(input.modules);
+      const modules =
+        input.modules === undefined
+          ? undefined
+          : withHiddenModules(row.modules, withRequirements(input.modules));
       const fields = [
         ...(['name', 'kind', 'targetFoodCostBps', 'defaultVatBps'] as const).filter(
           (field) => input[field] !== undefined && input[field] !== row[field],
@@ -80,7 +83,10 @@ export function createLookupUseCases(ctx: AppContext) {
         ...row,
         name: input.name,
         kind: input.kind,
-        modules: input.modules === undefined ? proposal.modules : withRequirements(input.modules),
+        modules: withHiddenModules(
+          row.modules,
+          input.modules === undefined ? proposal.modules : withRequirements(input.modules),
+        ),
         ...(proposal.defaultVatBps === undefined ? {} : { defaultVatBps: proposal.defaultVatBps }),
         setupAt: now,
         updatedAt: now,

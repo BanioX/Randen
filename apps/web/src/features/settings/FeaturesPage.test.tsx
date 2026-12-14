@@ -60,6 +60,25 @@ describe('Funktionen (ADR-0015)', () => {
     expect(screen.queryByRole('switch', { name: /Auslieferung/ })).toBeNull();
   });
 
+  it('keeps a hidden «Auslieferung» in the stored list when another function is switched', async () => {
+    const { user, t } = await renderApp(<FeaturesPage />, { route: '/settings/features' });
+    await t.useCases['business.update']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      modules: ['production', 'dispatch', 'market'],
+    });
+    await screen.findByRole('switch', { name: /Einkauf im Markt/ });
+    await waitFor(() => {
+      expect(
+        screen.getByRole<HTMLInputElement>('switch', { name: /Einkauf im Markt/ }).checked,
+      ).toBe(true);
+    });
+    await user.click(screen.getByRole('switch', { name: /Einkauf im Markt/ }));
+    await expect
+      .poll(async () => (await t.storage.businesses.get(t.businessId))?.modules)
+      .toEqual(['production', 'dispatch']);
+  });
+
   it('shows a new business only the essentials on «Mehr» until its setup', async () => {
     writeDetailed(false);
     await renderApp(<MorePage />, { route: '/more' });

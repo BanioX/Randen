@@ -242,6 +242,24 @@ export function withRequirements(modules: Iterable<ModuleId>): ModuleId[] {
 }
 
 /**
+ * What a screen saves: the chosen functions plus the hidden ones the business already has, so
+ * hiding a function never deletes it (ADR-0037). A hidden function whose base is no longer
+ * chosen (MODULE_REQUIRES) goes with it.
+ */
+export function withHiddenModules(
+  stored: readonly ModuleId[] | undefined,
+  next: Iterable<ModuleId>,
+): ModuleId[] {
+  const set = new Set(next);
+  for (const id of stored ?? []) {
+    if (HIDDEN_MODULES.has(id) && (MODULE_REQUIRES[id] ?? []).every((base) => set.has(base))) {
+      set.add(id);
+    }
+  }
+  return orderModules(set);
+}
+
+/**
  * One switch on «Betrieb › Funktionen»: on brings what the function needs, off also switches
  * off what needs it, so the list never holds a function without its base.
  */
