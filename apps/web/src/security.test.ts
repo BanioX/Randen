@@ -56,6 +56,43 @@ describe('response headers (public/_headers)', () => {
     expect(csp.get('form-action')).toEqual(["'self'"]);
   });
 
+  it('allows no media, no frames and no plug-ins: the app uses none', () => {
+    expect(csp.get('media-src')).toEqual(["'none'"]);
+    expect(csp.get('frame-src')).toEqual(["'none'"]);
+    expect(csp.get('object-src')).toEqual(["'none'"]);
+  });
+
+  it('runs scripts and styles from its own files only, never inline or eval', () => {
+    // `index.html` has no inline script or style (tested below), so none has to be allowed.
+    expect(csp.get('style-src')).toEqual(["'self'"]);
+    expect(csp.get('script-src')).toEqual(["'self'"]);
+    expect(policy).not.toMatch(
+      /unsafe-(inline|eval)|wasm-unsafe-eval|strict-dynamic|nonce-|sha\d+-/,
+    );
+  });
+
+  it('lets only photos and files made on the device in as images', () => {
+    expect(csp.get('img-src')).toEqual(["'self'", 'data:', 'blob:']);
+  });
+
+  it('runs workers and the manifest from its own origin: the backup worker and the PWA', () => {
+    expect(csp.get('worker-src')).toEqual(["'self'"]);
+    expect(csp.get('manifest-src')).toEqual(["'self'"]);
+  });
+
+  it('refuses other sites\u2019 requests: HSTS, resource policy, opener and sniffing', () => {
+    const headers = headersFor('/');
+    expect(headers.get('strict-transport-security')).toMatch(/max-age=\d{7,}/);
+    expect(headers.get('cross-origin-resource-policy')).toBe('same-origin');
+    expect(headers.get('cross-origin-opener-policy')).toBe('same-origin');
+    expect(headers.get('x-content-type-options')).toBe('nosniff');
+    expect(headers.get('x-permitted-cross-domain-policies')).toBe('none');
+  });
+
+  it('sends no referrer to other sites', () => {
+    expect(headersFor('/').get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+  });
+
   it("talks to no server but its own: connect-src is 'self' and nothing else", () => {
     expect(csp.get('connect-src')).toEqual(["'self'"]);
   });
@@ -92,6 +129,14 @@ describe('response headers (public/_headers)', () => {
     expect(permissions).toContain('camera=(self)');
     expect(permissions).toContain('microphone=()');
     expect(permissions).toContain('geolocation=()');
+    expect(permissions).toContain('payment=()');
+    expect(permissions).toContain('usb=()');
+    // Chrome warns about names it does not know (e.g. bluetooth), which shows in the console.
+    expect(permissions).not.toContain('bluetooth');
+    // Only the camera is ever granted, and only to the app itself.
+    expect([...permissions.matchAll(/([a-z-]+)=\(([^)]*)\)/g)].filter((m) => m[2] !== '')).toEqual([
+      expect.arrayContaining(['camera=(self)', 'camera', 'self']),
+    ]);
   });
 });
 
