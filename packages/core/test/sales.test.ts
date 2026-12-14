@@ -238,6 +238,80 @@ describe('sales.update and sales.remove', () => {
   });
 });
 
+describe('a sale of another business and exact lines', () => {
+  it('is not found when another business changes or removes it', async () => {
+    const { t, kitchen, run, businessId } = await setup();
+    const { sale } = await run['sales.record']({
+      commandId: t.cmd(),
+      businessId,
+      soldOn: localDate('2026-11-14'),
+      recipeId: kitchen.recipes.salmonDish.id,
+      portions: 1,
+      unitPriceRappen: 3400,
+    });
+    const other = await createTestContext({
+      storage: t.storage,
+      today: '2026-11-14',
+      idStart: 50_000,
+    });
+    await expect(
+      other.useCases['sales.remove']({
+        commandId: other.cmd(),
+        businessId: other.businessId,
+        saleId: sale.id,
+      }),
+    ).rejects.toMatchObject({ code: 'not_found' });
+    await expect(
+      other.useCases['sales.update']({
+        commandId: other.cmd(),
+        businessId: other.businessId,
+        saleId: sale.id,
+        soldOn: localDate('2026-11-14'),
+        label: 'Fremd',
+        portions: 1,
+        unitPriceRappen: 100,
+      }),
+    ).rejects.toMatchObject({ code: 'not_found' });
+    expect((await t.storage.sales.get(sale.id))?.deletedAt).toBeUndefined();
+  });
+
+  it('keeps a line that does not divide evenly when it is sent back as it is', async () => {
+    const { t, kitchen, run, businessId } = await setup();
+    const { sale } = await run['sales.record']({
+      commandId: t.cmd(),
+      businessId,
+      soldOn: localDate('2026-11-14'),
+      recipeId: kitchen.recipes.salmonDish.id,
+      portions: 3,
+      grossRappen: 10_001,
+    });
+    expect(sale.grossRappen).toBe(10_001);
+    const again = await run['sales.update']({
+      commandId: t.cmd(),
+      businessId,
+      saleId: sale.id,
+      soldOn: sale.soldOn,
+      recipeId: kitchen.recipes.salmonDish.id,
+      portions: 3,
+      grossRappen: sale.grossRappen,
+    });
+    expect(again.sale.grossRappen).toBe(10_001);
+  });
+
+  it('asks for a price when neither a price per portion nor the line is given', async () => {
+    const { t, kitchen, run, businessId } = await setup();
+    await expect(
+      run['sales.record']({
+        commandId: t.cmd(),
+        businessId,
+        soldOn: localDate('2026-11-14'),
+        recipeId: kitchen.recipes.salmonDish.id,
+        portions: 1,
+      }),
+    ).rejects.toMatchObject({ code: 'invalid' });
+  });
+});
+
 describe('sales.day and sales.list', () => {
   it('lists the sales of one day with totals, and of a period', async () => {
     const { t, kitchen, run, businessId } = await setup();

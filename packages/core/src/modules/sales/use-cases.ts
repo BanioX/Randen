@@ -116,6 +116,21 @@ export function createSalesUseCases(ctx: AppContext) {
     return new Map((await storage.recipes.ofBusiness(businessId)).map((row) => [row.id, row]));
   }
 
+  /** The line with VAT: given exactly, or the price of a portion times the portions. */
+  function grossOf(input: {
+    portions: number;
+    unitPriceRappen?: number | undefined;
+    grossRappen?: number | undefined;
+  }): number {
+    if (input.grossRappen !== undefined) {
+      return input.grossRappen;
+    }
+    if (input.unitPriceRappen === undefined) {
+      throw new CommandError('invalid', 'A sale needs a price per portion or the whole line');
+    }
+    return Math.round(input.unitPriceRappen * input.portions);
+  }
+
   const record: UseCase<'sales.record'> = async (raw) => {
     const input = CONTRACT_V1['sales.record'].input.parse(raw);
     return runCommand('sales.record', input.commandId, async () => {
@@ -130,7 +145,7 @@ export function createSalesUseCases(ctx: AppContext) {
         soldOn: input.soldOn,
         ...fields,
         portions: input.portions,
-        grossRappen: Math.round(input.unitPriceRappen * input.portions),
+        grossRappen: grossOf(input),
         // A sale is revenue, not a consumption: the stock stays as it is (ADR-0037).
         bookedStock: false,
       });
@@ -165,7 +180,7 @@ export function createSalesUseCases(ctx: AppContext) {
         soldOn: input.soldOn,
         ...fields,
         portions: input.portions,
-        grossRappen: Math.round(input.unitPriceRappen * input.portions),
+        grossRappen: grossOf(input),
       });
       await storage.sales.put(sale);
       await emit(businessId, 'sale.updated', {

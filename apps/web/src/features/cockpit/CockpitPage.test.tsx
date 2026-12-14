@@ -126,7 +126,10 @@ describe('CockpitPage', () => {
     expect(within(value).getByText('9 Artikel in 2 Lagerbereichen')).toBeTruthy();
     const foodCost = screen.getByRole('link', { name: /Wareneinsatz November/ });
     expect(within(foodCost).getByText('offen')).toBeTruthy();
-    expect(within(foodCost).getByText('Noch kein Umsatz im November erfasst')).toBeTruthy();
+    expect(
+      within(foodCost).getByText('Noch kein Umsatz im November erfasst. Verkäufe erfassen'),
+    ).toBeTruthy();
+    expect(foodCost.getAttribute('href')).toBe('/numbers/sales');
     expect(screen.getByRole('link', { name: /Abschreiber diese Woche/ })).toBeTruthy();
     expect(screen.getByText('Diese und letzte Woche nichts abgeschrieben')).toBeTruthy();
     const due = screen.getByRole('link', { name: /Läuft heute ab/ });

@@ -1,12 +1,13 @@
 import { rappen, type LocalDate, type Rappen, type SaleView } from '@randen/core';
 import { useState } from 'react';
-import { errorText, useCommand, useMoney } from '../../app/hooks';
+import { errorText, useCommand, useMoney, useQuery, useToday } from '../../app/hooks';
 import { Button } from '../../ui/Button';
 import { ChoiceChips } from '../../ui/ChoiceChips';
 import { DateField } from '../../ui/DateField';
 import { FormActions } from '../../ui/FormActions';
 import { MoneyField } from '../../ui/MoneyField';
-import { NumberField } from '../../ui/NumberField';
+import { Notice } from '../../ui/Notice';
+import { QuantityField } from '../../ui/QuantityField';
 import { ConfirmDialog, Sheet } from '../../ui/Sheet';
 import { TextField } from '../../ui/TextField';
 import { RecipePicker } from '../../ui/pickers';
@@ -36,14 +37,19 @@ export function SaleSheet({ sale, day, onClose }: SaleSheetProps) {
   const [recipeId, setRecipeId] = useState(sale?.recipeId ?? null);
   const [label, setLabel] = useState(sale?.recipeId === undefined ? (sale?.label ?? '') : '');
   const [soldOn, setSoldOn] = useState<LocalDate | null>(sale?.soldOn ?? day);
-  const [portions, setPortions] = useState<number | null>(
-    sale === undefined ? 1 : Math.round(sale.portions),
-  );
+  const today = useToday();
+  const [portions, setPortions] = useState<number | null>(sale?.portions ?? 1);
   const [price, setPrice] = useState<Rappen | null>(sale?.unitPriceRappen ?? null);
   const [menuPrice, setMenuPrice] = useState<{ name: string; price: Rappen } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
+  // A dish that was deleted since: the sale stays as it is and can only be removed.
+  const recipes = useQuery('lookup.recipes', { includeInactive: true });
+  const dishGone =
+    sale?.recipeId !== undefined &&
+    recipes !== undefined &&
+    !recipes.recipes.some((recipe) => recipe.id === sale.recipeId);
 
   async function save() {
     const problem =
@@ -69,6 +75,10 @@ export function SaleSheet({ sale, day, onClose }: SaleSheetProps) {
       portions,
       unitPriceRappen: price,
       ...(kind === 'dish' && recipeId !== null ? { recipeId } : { label: label.trim() }),
+      // Price and portions as they were: send the stored line back, so rounding cannot move it.
+      ...(sale?.portions === portions && sale.unitPriceRappen === price
+        ? { grossRappen: sale.grossRappen }
+        : {}),
       // A change keeps the rate the sale already has; a new one takes the rate of its dish.
       ...(sale === undefined ? {} : { vatBps: sale.vatBps }),
     };
@@ -107,79 +117,83 @@ export function SaleSheet({ sale, day, onClose }: SaleSheetProps) {
         onClose={onClose}
         title={sale === undefined ? t.sheet.createTitle : t.sheet.editTitle}
       >
-        <form
-          className="space-y-5"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!busy) {
-              void save();
-            }
-          }}
-        >
-          <ChoiceChips<Kind>
-            legend={t.sheet.kind}
-            options={[
-              { value: 'dish', label: t.sheet.dish },
-              { value: 'label', label: t.sheet.noDish },
-            ]}
-            value={kind}
-            onChange={setKind}
-            segmented
-          />
-          {kind === 'dish' ? (
-            <RecipePicker
-              label={t.sheet.recipe}
-              kind="dish"
-              value={recipeId}
-              onChange={(next, recipe) => {
-                setRecipeId(next);
-                // The menu price is the proposal; what the person typed stays.
-                if (recipe?.priceRappen !== undefined && recipe.priceRappen > 0) {
-                  setMenuPrice({ name: recipe.name, price: rappen(recipe.priceRappen) });
-                  if (price === null) {
-                    setPrice(rappen(recipe.priceRappen));
+        {dishGone ? (
+          <Notice tone="info">{t.sheet.dishGone}</Notice>
+        ) : (
+          <form
+            className="space-y-5"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!busy) {
+                void save();
+              }
+            }}
+          >
+            <ChoiceChips<Kind>
+              legend={t.sheet.kind}
+              options={[
+                { value: 'dish', label: t.sheet.dish },
+                { value: 'label', label: t.sheet.noDish },
+              ]}
+              value={kind}
+              onChange={setKind}
+              segmented
+            />
+            {kind === 'dish' ? (
+              <RecipePicker
+                label={t.sheet.recipe}
+                kind="dish"
+                value={recipeId}
+                onChange={(next, recipe) => {
+                  setRecipeId(next);
+                  // The menu price is the proposal; what the person typed stays.
+                  if (recipe?.priceRappen !== undefined && recipe.priceRappen > 0) {
+                    setMenuPrice({ name: recipe.name, price: rappen(recipe.priceRappen) });
+                    if (price === null) {
+                      setPrice(rappen(recipe.priceRappen));
+                    }
+                  } else {
+                    setMenuPrice(null);
                   }
-                } else {
-                  setMenuPrice(null);
-                }
-              }}
+                }}
+              />
+            ) : (
+              <TextField
+                label={t.sheet.label}
+                hint={t.sheet.labelHint}
+                value={label}
+                onChange={setLabel}
+                maxLength={80}
+              />
+            )}
+            <DateField label={t.sheet.day} value={soldOn} onChange={setSoldOn} max={today} />
+            <QuantityField
+              label={t.sheet.portions}
+              unit="pcs"
+              positive
+              value={portions}
+              onChange={setPortions}
             />
-          ) : (
-            <TextField
-              label={t.sheet.label}
-              hint={t.sheet.labelHint}
-              value={label}
-              onChange={setLabel}
-              maxLength={80}
+            <MoneyField
+              label={t.sheet.price}
+              hint={
+                menuPrice === null
+                  ? t.sheet.priceHint
+                  : `${t.sheet.priceHint} ${t.sheet.priceFor(menuPrice.name, money.format(menuPrice.price))}`
+              }
+              value={price}
+              onChange={setPrice}
             />
-          )}
-          <DateField label={t.sheet.day} value={soldOn} onChange={setSoldOn} />
-          <NumberField
-            label={t.sheet.portions}
-            value={portions}
-            onChange={setPortions}
-            min={1}
-            max={100_000}
-          />
-          <MoneyField
-            label={t.sheet.price}
-            hint={
-              menuPrice === null
-                ? t.sheet.priceHint
-                : `${t.sheet.priceHint} ${t.sheet.priceFor(menuPrice.name, money.format(menuPrice.price))}`
-            }
-            value={price}
-            onChange={setPrice}
-          />
-          <FormActions
-            primaryLabel={t.sheet.save}
-            primaryBusy={busy}
-            secondaryLabel={t.sheet.cancel}
-            onSecondary={onClose}
-            error={error}
-            placement="inline"
-          />
-        </form>
+            <FormActions
+              primaryLabel={t.sheet.save}
+              primaryBusy={busy}
+              secondaryLabel={t.sheet.cancel}
+              onSecondary={onClose}
+              error={error}
+              placement="inline"
+            />
+          </form>
+        )}
         {sale === undefined ? null : (
           <div className="mt-6 border-t border-line pt-5">
             <Button

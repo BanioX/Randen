@@ -54,6 +54,8 @@ export const salesMessages = {
     saved: (name: string) => `«${name}» erfasst`,
     changed: (name: string) => `«${name}» geändert`,
     removed: (name: string) => `«${name}» entfernt`,
+    dishGone:
+      'Das Gericht dieses Verkaufs gibt es nicht mehr. Der Verkauf bleibt, wie er ist. Du kannst ihn nur noch entfernen.',
     dishMissing: 'Wähle ein Gericht aus.',
     labelMissing: 'Gib eine Bezeichnung ein.',
     priceMissing: 'Gib den Preis pro Portion ein.',
@@ -84,7 +86,7 @@ export const salesMessages = {
     incomplete: (n: number) =>
       n === 1
         ? 'Bei einem Gericht fehlt der Wareneinsatz. Sein Deckungsbeitrag steht nicht in der Summe.'
-        : `Bei ${String(n)} Gerichten fehlt der Wareneinsatz. Ihr Deckungsbeitrag steht nicht in der Summe.`,
+        : `Bei ${String(n)} Gerichten fehlt der Wareneinsatz. Der Deckungsbeitrag dieser Gerichte steht nicht in der Summe.`,
     incompleteAction: 'Preise in den Artikeln ergänzen',
     withoutDish: (count: number, amount: string) =>
       `${count === 1 ? '1 Eintrag' : `${String(count)} Einträge`} ohne Gericht: ${amount} Umsatz netto. Ohne Rezept gibt es dazu keinen Deckungsbeitrag.`,

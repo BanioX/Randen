@@ -1,10 +1,11 @@
 import { addDays, localDate, LocalDateSchema, type LocalDate } from '@randen/core';
 import { salesMessages as t } from './messages';
 
-/** The day in the address, or today when it is missing or no real day. */
+/** The day in the address, or today when it is missing, no real day or still to come. */
 export function parseDay(raw: string | null, today: LocalDate): LocalDate {
   const parsed = LocalDateSchema.safeParse(raw ?? '');
-  return parsed.success ? parsed.data : today;
+  // A day to come has no sales yet: the address never leads there.
+  return parsed.success && parsed.data <= today ? parsed.data : today;
 }
 
 /** `Sa, 14.11.2026` for a day. */

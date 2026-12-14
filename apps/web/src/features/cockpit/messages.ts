@@ -132,6 +132,7 @@ export const cockpitMessages = {
     foodCost: (month: string) => `Wareneinsatz ${month}`,
     open: 'offen',
     noRevenue: (month: string) => `Noch kein Umsatz im ${month} erfasst`,
+    noRevenueAction: 'Verkäufe erfassen',
     target: {
       good: (target: string) => `Ziel ${target}, im Ziel`,
       watch: (target: string) => `Ziel ${target}, knapp darüber`,

@@ -66,7 +66,13 @@ const saleFields = {
   recipeId: IdSchema.optional(),
   label: nameSchema(80).optional(),
   portions: PositiveQuantitySchema,
-  unitPriceRappen: RappenSchema.min(0),
+  /** The price of one portion with VAT; the line is this times the portions, rounded. */
+  unitPriceRappen: RappenSchema.min(0).optional(),
+  /**
+   * The whole line with VAT, exactly as stored. It wins over the unit price; a form that left
+   * price and portions as they were sends it back so the amount cannot drift (rounding).
+   */
+  grossRappen: RappenSchema.min(0).optional(),
   vatBps: BpsSchema.optional(),
 };
 

@@ -118,4 +118,46 @@ describe('SalesPage', () => {
     await view.user.click(screen.getByRole('button', { name: t.day.today }));
     expect(await screen.findByText('Sa, 14.11.2026')).toBeTruthy();
   });
+
+  it('saves a sale of 2.5 portions that was not touched with the same portions and amount', async () => {
+    const view = await renderApp(<SalesPage />, { route: '/numbers/sales' });
+    await screen.findByText(t.day.empty.title);
+    // CHF 85.01 for 2.5 portions: the price of one portion (34.004) does not divide evenly.
+    await view.t.useCases['sales.record']({
+      commandId: view.t.cmd(),
+      businessId: view.t.businessId,
+      soldOn: localDate('2026-11-14'),
+      recipeId: view.kitchen.recipes.salmonDish.id,
+      portions: 2.5,
+      grossRappen: 8501,
+    });
+    await view.user.click(await screen.findByRole('button', { name: /Lachs mit Rahmsauce/ }));
+    await screen.findByRole('button', { name: t.sheet.save });
+    await view.user.click(screen.getByRole('button', { name: t.sheet.save }));
+    await waitFor(async () => {
+      const rows = await view.t.storage.sales.ofBusiness(view.t.businessId);
+      expect(rows.map((row) => [row.portions, row.grossRappen])).toEqual([[2.5, 8501]]);
+    });
+  }, 20_000);
+
+  it('leads back to today from a day to come in the address', async () => {
+    await renderApp(<SalesPage />, { route: '/numbers/sales?day=2026-12-24' });
+    expect(await screen.findByText('Sa, 14.11.2026')).toBeTruthy();
+  });
+
+  it('says calmly that the dish is gone and offers only to remove the sale', async () => {
+    const view = await renderApp(<SalesPage />, { route: '/numbers/sales' });
+    await screen.findByText(t.day.empty.title);
+    await sell(view);
+    const dish = view.kitchen.recipes.salmonDish;
+    await view.t.storage.recipes.put({
+      ...dish,
+      deletedAt: view.t.clock.now(),
+      updatedAt: view.t.clock.now(),
+    });
+    await view.user.click(await screen.findByRole('button', { name: /Lachs mit Rahmsauce/ }));
+    expect(await screen.findByText(t.sheet.dishGone)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.sheet.save })).toBeNull();
+    expect(screen.getByRole('button', { name: t.sheet.remove })).toBeTruthy();
+  }, 20_000);
 });
