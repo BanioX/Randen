@@ -15,7 +15,9 @@ import { addDays, daysBetween } from '../../dates';
 import { combineDiets, sortAllergens, type Diet } from '../../domain/allergens';
 import { netOfVat, type DishFigures, type RecipeCost } from '../../domain/costing';
 import type { Declaration } from '../../domain/declaration';
-import { sumRequirements, type Requirement } from '../../domain/requirements';
+import { mustNotUse } from '../../domain/expiry';
+import { usableQuantity } from '../../domain/fefo';
+import { allocateAcrossDays, type DayNeed } from '../../domain/plan-stock';
 import { roundQuantity } from '../../domain/units';
 import type { Id } from '../../ids';
 import { rappen, type Rappen } from '../../money';
@@ -28,8 +30,10 @@ import {
 } from '../../model/menu';
 import type { LocalDate } from '../../model/primitives';
 import type { Recipe } from '../../model/recipe';
+import type { StockLot } from '../../model/stock';
 import { alive } from '../../ports/storage';
 import {
+  activeLots,
   costOf,
   declarationFor,
   figuresOf,
@@ -40,7 +44,6 @@ import {
   recipeRowOf,
   requirementsOf,
   usableMap,
-  usableOf,
   weekDays,
   type Book,
 } from './book';
@@ -176,39 +179,59 @@ function linesOfDay(
     .map((group) => lineDayOf(book, group.lineId, group.items));
 }
 
-/** The demand of the open entries: what they need in gross, what may be used, what is missing. */
-function demandOf(book: Book, open: PlanEntry[]): PlanDemand[] {
-  const lists: Requirement[][] = [];
-  const entriesPerArticle = new Map<Id, number>();
+/**
+ * The open entries against the stock: per article what they need, what the lots can cover on
+ * the day of each entry (FEFO, a lot past its Verbrauchsdatum on that day is out, a lot goes to
+ * one day only), and what is left in every lot afterwards.
+ */
+function allocatePlan(
+  book: Book,
+  open: readonly PlanEntry[],
+): { demand: PlanDemand[]; remaining: Map<Id, number> } {
+  const needsPerArticle = new Map<Id, DayNeed[]>();
   for (const entry of open) {
     const recipe = book.recipes.get(entry.recipeId);
     if (recipe === undefined) {
       continue;
     }
-    const requirements = requirementsOf(book, recipe, entry.portions);
-    lists.push(requirements);
-    for (const requirement of requirements) {
-      entriesPerArticle.set(
-        requirement.articleId,
-        (entriesPerArticle.get(requirement.articleId) ?? 0) + 1,
-      );
+    for (const requirement of requirementsOf(book, recipe, entry.portions)) {
+      const needs = needsPerArticle.get(requirement.articleId) ?? [];
+      needs.push({ day: entry.date, quantity: requirement.quantity });
+      needsPerArticle.set(requirement.articleId, needs);
     }
   }
-  return sumRequirements(lists)
-    .map((requirement): PlanDemand => {
-      const usable = usableOf(book, requirement.articleId);
-      const article = book.articles.get(requirement.articleId);
-      return {
-        articleId: requirement.articleId,
-        name: nameOf(book, requirement.articleId),
-        unit: article?.unit ?? 'g',
-        needed: requirement.quantity,
-        usable,
-        missing: roundQuantity(Math.max(0, requirement.quantity - usable)),
-        entries: entriesPerArticle.get(requirement.articleId) ?? 1,
-      };
-    })
-    .sort((a, b) => b.missing - a.missing || a.name.localeCompare(b.name, 'de-CH'));
+  const remaining = new Map<Id, number>();
+  const demand: PlanDemand[] = [];
+  for (const [articleId, needs] of needsPerArticle) {
+    const lots = activeLots(book, articleId);
+    const allocation = allocateAcrossDays(lots, needs, book.today);
+    for (const [lotId, left] of allocation.remaining) {
+      remaining.set(lotId, left);
+    }
+    // «usable»: the stock that can serve the article on its first planned day at all.
+    const firstDay = needs.reduce(
+      (first, need) => (need.day < first ? need.day : first),
+      needs[0]?.day ?? book.today,
+    );
+    const usable = usableQuantity(lots, firstDay < book.today ? book.today : firstDay);
+    const article = book.articles.get(articleId);
+    demand.push({
+      articleId,
+      name: nameOf(book, articleId),
+      unit: article?.unit ?? 'g',
+      needed: roundQuantity(needs.reduce((sum, need) => sum + need.quantity, 0)),
+      usable,
+      missing: roundQuantity(allocation.perNeed.reduce((sum, cover) => sum + cover.missing, 0)),
+      entries: needs.length,
+    });
+  }
+  demand.sort((a, b) => b.missing - a.missing || a.name.localeCompare(b.name, 'de-CH'));
+  return { demand, remaining };
+}
+
+/** The demand of the open entries: what they need in gross, what may be used, what is missing. */
+function demandOf(book: Book, open: PlanEntry[]): PlanDemand[] {
+  return allocatePlan(book, open).demand;
 }
 
 /** The active dishes as the suggestion rules see them: what one portion needs, per article. */
@@ -230,20 +253,43 @@ function dishesForSuggest(book: Book): SuggestDish[] {
   return dishes;
 }
 
-/** Suggestions of every active dish, for «Reste verwerten» and the auto fill. */
+/** Usable stock per article (lots past their Verbrauchsdatum out), less what `remaining` took. */
+function usableAfter(book: Book, remaining?: ReadonlyMap<Id, number>): Map<Id, number> {
+  if (remaining === undefined) {
+    return usableMap(book);
+  }
+  return new Map(
+    [...book.lotsByArticle].map(([articleId, lots]) => [
+      articleId,
+      roundQuantity(
+        lots
+          .filter((lot) => !mustNotUse(lot.expiresOn, lot.dateKind, book.today))
+          .reduce((sum, lot) => sum + (remaining.get(lot.id) ?? lot.quantity), 0),
+      ),
+    ]),
+  );
+}
+
+/**
+ * Suggestions of every active dish, for «Reste verwerten» and the auto fill. `remaining` is what
+ * is left per lot after the entries already planned took their share; without it the lots count
+ * in full.
+ */
 function suggestDishesOf(
   book: Book,
   from: LocalDate,
   days: number,
   dishes: SuggestDish[] = dishesForSuggest(book),
+  remaining?: ReadonlyMap<Id, number>,
 ): PlanSuggestion[] {
+  const quantityOf = (lot: StockLot) => remaining?.get(lot.id) ?? lot.quantity;
   const lots: SuggestLot[] = [];
   for (const lot of book.lots.values()) {
-    if (lot.status === 'active' && lot.quantity > 0 && lot.expiresOn !== undefined) {
+    if (lot.status === 'active' && quantityOf(lot) > 0 && lot.expiresOn !== undefined) {
       lots.push({
         id: lot.id,
         articleId: lot.articleId,
-        quantity: lot.quantity,
+        quantity: quantityOf(lot),
         pricePer1000: lot.pricePer1000,
         expiresOn: lot.expiresOn,
         dateKind: lot.dateKind,
@@ -256,9 +302,7 @@ function suggestDishesOf(
       { name: article.name, unit: article.unit },
     ]),
   );
-  const usable = new Map(
-    [...book.lotsByArticle.keys()].map((articleId) => [articleId, usableOf(book, articleId)]),
-  );
+  const usable = usableAfter(book, remaining);
   return suggestDishes({ today: from, days, lots, dishes, articles, usable });
 }
 
@@ -593,11 +637,17 @@ export function createPlanUseCases(ctx: AppContext) {
       const weekRows = rows.filter((row) => row.date >= monday && row.date <= weekEnd);
       const occupied = new Set(weekRows.map((row) => `${row.date}|${row.slot}`));
       const usedRecipes = new Set(weekRows.map((row) => row.recipeId));
+      // What the entries already on the week need is not up for grabs: the fill only gets the rest.
+      const { remaining } = allocatePlan(
+        book,
+        weekRows.filter((row) => row.productionId === undefined),
+      );
       const suggestions = suggestDishesOf(
         book,
         book.today,
         Math.max(0, daysBetween(book.today, weekEnd)),
         dishes,
+        remaining,
       );
       const sold = soldLast28Of(alive(await storage.sales.ofBusiness(businessId)), book.today);
       const ranking: RankDish[] = rankDishes(
@@ -623,7 +673,7 @@ export function createPlanUseCases(ctx: AppContext) {
         dishesPerSlot: input.dishesPerSlot,
         suggestions,
         ranking,
-        stock: { dishes, usable: usableMap(book) },
+        stock: { dishes, usable: usableAfter(book, remaining) },
       });
       const now = clock.now();
       const planned: AutoFillEntry[] = [];
