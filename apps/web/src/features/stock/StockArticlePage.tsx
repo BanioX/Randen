@@ -143,44 +143,48 @@ export function StockArticlePage() {
         </KpiGrid>
 
         <div className="space-y-6 lg:grid lg:grid-cols-3 lg:items-start lg:gap-6 lg:space-y-0">
-          <div className="space-y-6 lg:col-span-2">
-            <Section title={t.lots.title} hint={lots.length > 1 ? t.lots.hint : undefined}>
-              {lots.length === 0 ? (
-                <EmptyState
-                  icon={PackageOpen}
-                  title={t.lots.emptyTitle}
-                  text={t.lots.emptyText}
-                  action={
-                    <ButtonLink to={paths.receive()} icon={Plus}>
-                      {t.lots.emptyAction}
-                    </ButtonLink>
-                  }
-                />
-              ) : (
-                <GroupedList>
-                  {lots.map((lot, index) => {
-                    const detail = lotDetail(lot);
-                    const act = (
-                      kind: LotAction,
-                      label: string,
-                      primary: boolean,
-                      className?: string,
-                    ) => (
-                      <Button
-                        size="sm"
-                        variant={primary ? 'primary' : 'secondary'}
-                        className={className}
-                        aria-label={t.lots.actionOf(label, detail)}
-                        onClick={() => {
-                          setSheet({ kind, lotId: lot.lotId });
-                        }}
-                      >
-                        {label}
-                      </Button>
-                    );
-                    return (
-                      <GroupedListItem key={lot.lotId} inset="text">
-                        <div className="px-4 py-3.5 md:flex md:items-center md:justify-between md:gap-4">
+          <Section
+            title={t.lots.title}
+            hint={lots.length > 1 ? t.lots.hint : undefined}
+            className="lg:col-span-2"
+          >
+            {lots.length === 0 ? (
+              <EmptyState
+                icon={PackageOpen}
+                title={t.lots.emptyTitle}
+                text={t.lots.emptyText}
+                action={
+                  <ButtonLink to={paths.receive()} icon={Plus}>
+                    {t.lots.emptyAction}
+                  </ButtonLink>
+                }
+              />
+            ) : (
+              <GroupedList>
+                {lots.map((lot, index) => {
+                  const detail = lotDetail(lot);
+                  const act = (
+                    kind: LotAction,
+                    label: string,
+                    primary: boolean,
+                    className?: string,
+                  ) => (
+                    <Button
+                      size="sm"
+                      variant={primary ? 'primary' : 'secondary'}
+                      className={className}
+                      aria-label={t.lots.actionOf(label, detail)}
+                      onClick={() => {
+                        setSheet({ kind, lotId: lot.lotId });
+                      }}
+                    >
+                      {label}
+                    </Button>
+                  );
+                  return (
+                    <GroupedListItem key={lot.lotId} inset="text">
+                      <div className="@container px-4 py-3.5">
+                        <div className="@2xl:flex @2xl:items-center @2xl:justify-between @2xl:gap-4">
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
                               <span className="text-lg font-semibold tabular-nums">
@@ -230,7 +234,7 @@ export function StockArticlePage() {
                           </div>
                           {/* Phone: the first action over the full width, the others share a
                               row. From tablet width all stand side by side. */}
-                          <div className="mt-3 grid grid-cols-2 gap-2 md:mt-0 md:flex md:shrink-0">
+                          <div className="mt-3 grid grid-cols-2 gap-2 @md:flex @md:flex-wrap @2xl:mt-0 @2xl:shrink-0 @2xl:flex-nowrap">
                             {lot.mustNotUse
                               ? null
                               : act('withdraw', t.lots.withdraw, index === 0, 'col-span-2')}
@@ -238,32 +242,33 @@ export function StockArticlePage() {
                             {act('move', t.lots.move, false)}
                           </div>
                         </div>
-                      </GroupedListItem>
-                    );
-                  })}
-                </GroupedList>
-              )}
-            </Section>
+                      </div>
+                    </GroupedListItem>
+                  );
+                })}
+              </GroupedList>
+            )}
+          </Section>
 
-            <Section
-              title={t.movements.title}
-              action={{ label: t.movements.all, to: paths.journal() }}
-            >
-              {data.movements.length === 0 ? (
-                <p className="rounded-2xl bg-surface px-4 py-8 text-center text-ink-muted shadow-card">
-                  {t.movements.empty}
-                </p>
-              ) : (
-                <MovementList
-                  movements={data.movements}
-                  showArticle={false}
-                  caption={t.movements.title}
-                />
-              )}
-            </Section>
-          </div>
+          <Section
+            title={t.movements.title}
+            action={{ label: t.movements.all, to: paths.journal() }}
+            className="lg:col-span-3"
+          >
+            {data.movements.length === 0 ? (
+              <p className="rounded-2xl bg-surface px-4 py-8 text-center text-ink-muted shadow-card">
+                {t.movements.empty}
+              </p>
+            ) : (
+              <MovementList
+                movements={data.movements}
+                showArticle={false}
+                caption={t.movements.title}
+              />
+            )}
+          </Section>
 
-          <Section title={t.facts.title}>
+          <Section title={t.facts.title} className="lg:col-start-3 lg:row-start-1">
             <Card>
               <dl>
                 <Fact label={t.facts.unit}>{priceUnitLabel(article.unit)}</Fact>

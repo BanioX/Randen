@@ -35,7 +35,12 @@ export function MovementList({
     ...(showArticle
       ? [{ key: 'article', header: t.article, render: (row: MovementView) => row.articleName }]
       : []),
-    { key: 'day', header: t.day, render: (row) => formatSwissDate(row.on), width: '7.5rem' },
+    {
+      key: 'day',
+      header: t.day,
+      render: (row) => <span className="whitespace-nowrap">{formatSwissDate(row.on)}</span>,
+      width: '7.5rem',
+    },
     { key: 'type', header: t.type, render: (row) => movementText(row) },
     {
       key: 'quantity',
