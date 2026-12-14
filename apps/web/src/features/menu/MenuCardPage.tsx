@@ -328,7 +328,7 @@ export function MenuCardPage() {
             {t.actions.duplicate}
           </Button>
           <Button
-            variant="ghost"
+            variant="danger"
             icon={Trash2}
             onClick={() => {
               setRemoving(true);

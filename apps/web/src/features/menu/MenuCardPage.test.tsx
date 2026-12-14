@@ -227,6 +227,15 @@ describe('MenuCardPage', () => {
     expect(cards.map((card) => card.name).sort()).toEqual(['Abendkarte', 'Abendkarte (Kopie)']);
   });
 
+  it('shows the delete action last, as the danger outline of the kit', async () => {
+    await renderEditor(dinnerCard);
+    const button = await screen.findByRole('button', { name: t.removeCard.confirm });
+    expect(button.className).toContain('text-danger');
+    expect(button.className).not.toContain('bg-danger ');
+    const actions = button.closest('section');
+    expect(actions?.lastElementChild).toBe(button);
+  });
+
   it('deletes the card after a question, and goes back to the list', async () => {
     const { user, cardId, t: context, router } = await renderEditor(dinnerCard);
     await user.click(screen.getByRole('button', { name: t.removeCard.confirm }));
