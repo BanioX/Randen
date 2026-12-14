@@ -6,15 +6,10 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 
 **Risiko:** hoch = falsche Angaben zu Allergenen oder Selbstkontrolle, Datenverlust oder ein Hauptablauf, der nicht aufgeht · mittel = falsche Zahl oder irreführende Anzeige auf einem Nebenweg · tief = Schönheitsfehler.
 
-## Bestätigt (26)
+## Bestätigt (21)
 
 | Nr. | Bereich | Fehler | Risiko | Ort |
 | --- | --- | --- | --- | --- |
-| F-01 | Lager | Inventur: Zählungen, die in einem anderen Lagerbereich getippt wurden, gehen beim Abschliessen ohne Hinweis verloren | mittel | `apps/web/src/features/stock/CountPage.tsx:234` |
-| F-02 | Lager | Inventur: Gefundene Ware zählt in Zahlen und Cockpit nicht als Inventurdifferenz (Monatsbericht CHF 0.80 statt CHF 140.80) | mittel | `packages/core/src/modules/stock/use-cases.ts:847` |
-| F-03 | Lager | Eine Inventur mit früherem Datum setzt den heutigen Bestand auf den alten Zählwert zurück und macht spätere Entnahmen rückgängig | mittel | `packages/core/src/modules/stock/use-cases.ts:821` |
-| F-04 | Lager | Wareneingang «als Betrag»: Gebucht wird ein gerundeter Betrag, nicht der Betrag des Lieferscheins (drei Zeilen: CHF 1.35 Abweichung); ein Test hält CHF 9.99 statt CHF 10.00 fest | mittel | `packages/core/src/modules/stock/use-cases.ts:472` |
-| F-05 | Lager | Verschieben eines Teils einer Charge, die eine Inventur erhöht hat, scheitert mit «Das hat nicht geklappt» | mittel | `packages/core/src/application/stock-ledger.ts:377` |
 | F-08 | Stammdaten | Die Einheit eines Artikels lässt sich ändern, während offene Bestellungen und die Einkaufsliste noch die alte Einheit tragen | mittel | `packages/core/src/modules/articles/use-cases.ts:680` |
 | F-09 | Stammdaten | Ein gelöschter Lagerbereich fällt mit seinen Temperaturen aus dem Bericht der Selbstkontrolle | mittel | `packages/core/src/modules/areas/use-cases.ts:588` |
 | F-10 | Stammdaten | Der Preisverlauf zählt jeden verschobenen Teil einer Charge als eigenen Einkauf | mittel | `packages/core/src/modules/articles/use-cases.ts:380` |
@@ -55,6 +50,11 @@ Aus dem Auftrag vom 14.12.2026 ([`release-1.0.md`](release-1.0.md)). Jede Korrek
 | F-06 | Der Import «Mehrere auf einmal» legte Artikel als allergenfrei an; ein Gericht aus Crevetten und Rahm hiess «vegetarisch» und ohne Allergene | `62d9f81`, `abd3e5c`: Importierte Artikel tragen `allergensUnchecked`; erst «Allergene geprüft» im Formular des Artikels hebt die Marke auf, eine Änderung des Preises nicht. Ein Gericht mit einem ungeprüften Artikel, ohne Zutaten oder mit einer leeren Komponente ist «unvollständig», nennt keine Diät, und der Filter für Gäste blendet es aus, sobald ein Allergen ausgeschlossen ist. Die Artikelseite zeigt «Nicht geprüft». Etiketten, Produktionsplan und ihre PDF sagen «Allergene nicht geprüft» statt «keine» und nennen keine Diät; eine Linie, die eine Diät oder «ohne» verspricht, warnt, wenn die App es nicht belegen kann (`77a4340`, `f703a3b`). Revision der Sicherung 2 |
 | F-25 | Die Demo hielt einen Betrieb mit eigenen Aufzeichnungen der Selbstkontrolle für leer, und «Demo-Daten entfernen» löschte sie mit | `424ef3a`, `112c7fa`: Die Demo lädt nur in einen Betrieb ohne eigene Daten (jede eigene Zeile zählt, ausser der Einrichtung). «Demo-Daten entfernen» entfernt nur Zeilen der Demo; eine Demo-Zeile, auf die eigene Daten zeigen, bleibt stehen. Name, Betriebsart, Ziel, MWST, Funktionen und Einrichtung kommen so zurück, wie sie vor der Demo waren, ausser die Person hat sie während der Demo geändert (`preDemo`, Revision der Sicherung 3) |
 | F-29 | Das Einkaufsbudget des laufenden Monats in der Demo wurde aus einem einzigen Tag hochgerechnet | `424ef3a`: Unter sieben Tagen nimmt die Demo die Werte des Vormonats |
+| F-01 | Inventur: Zählungen aus einem anderen Lagerbereich gingen beim Abschliessen ohne Hinweis verloren | `6b593c9`, `059541c`: Die Seite merkt sich jede gezählte Charge mit ihrem Bereich; Übersicht, Bestätigung und Abschluss nehmen alle mit |
+| F-02 | Inventur: Gefundene Ware zählte in Zahlen und Cockpit nicht als Inventurdifferenz | `b521ddf`: Der Zugang einer gefundenen Charge trägt die Inventur und zählt als Gewinn der Inventur, nicht als Einkauf |
+| F-03 | Eine Inventur mit früherem Datum setzte den heutigen Bestand auf den alten Zählwert und machte spätere Entnahmen rückgängig | `e893a7e`, `059541c`: Erwartet ist der Bestand am Zähltag (heute minus die späteren Bewegungen); die Differenz wirkt auf heute. Wurde danach mehr entnommen als gezählt, steht die Charge auf 0 und die App sagt es |
+| F-04 | Wareneingang «als Betrag»: Gebucht wurde ein gerundeter Betrag, nicht der Betrag des Lieferscheins | `d16d18a`, `059541c`: Lieferschein, Zugang im Ledger und Einkäufe in Zahlen, Cockpit und Budget tragen genau den eingegebenen Betrag; die Rundung des Preises pro 1000 Einheiten landet in der letzten Entnahme einer Charge, eine leere Charge geht auf 0 auf |
+| F-05 | Verschieben eines Teils einer Charge, die eine Inventur erhöht hatte, scheiterte | `3494364`: Die Restcharge behält eine gültige Ausgangsmenge |
 
 ## Gefunden, Gegenprüfung offen (4)
 
