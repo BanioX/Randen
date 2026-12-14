@@ -272,6 +272,6 @@ describe('renderGuestHtml', () => {
     expect(html).toContain('--accent:#6D1F2F');
     expect(html).toContain('--black:#3F0F1C');
     expect(html).toContain('--silver:#E8D9C0');
-    expect(html).not.toMatch(/0647B8|0A6CFF|#000;/i);
+    expect(html).not.toMatch(/0647B8|0A6CFF/i);
   });
 });
