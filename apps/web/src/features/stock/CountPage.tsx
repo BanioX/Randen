@@ -71,6 +71,12 @@ interface FoundEntry {
   expiresOn: LocalDate | null;
 }
 
+/** A lot that was counted, as the sheet showed it. */
+interface SeenLot {
+  lot: CountSheetLot;
+  areaId: Id;
+}
+
 interface Difference {
   key: string;
   text: string;
@@ -101,6 +107,9 @@ export function CountPage() {
   const [round, setRound] = useState(0);
   const [countedOn, setCountedOn] = useState<LocalDate | null>(today);
   const [counted, setCounted] = useState<Readonly<Record<string, number | null>>>({});
+  // The lots counted so far with their area, also those of an area that is no longer shown:
+  // choosing another area must not drop what was typed in the first one.
+  const [seen, setSeen] = useState<Readonly<Record<string, SeenLot>>>({});
   const [found, setFound] = useState<readonly FoundEntry[]>([]);
   const [note, setNote] = useState('');
   const [addingFound, setAddingFound] = useState(false);
@@ -139,10 +148,26 @@ export function CountPage() {
   );
 
   const lots = sheet?.areas.flatMap((group) => group.lots) ?? [];
-  const lines = lots.flatMap((lot) => {
-    const value = counted[lot.lotId];
-    return value === undefined || value === null ? [] : [{ lot, counted: value }];
+  const lines = Object.entries(counted).flatMap(([lotId, value]) => {
+    const known = seen[lotId];
+    if (value === null || known === undefined) {
+      return [];
+    }
+    // What the sheet shows now wins over what it showed when the lot was counted.
+    return [
+      {
+        lot: lots.find((lot) => lot.lotId === lotId) ?? known.lot,
+        areaId: known.areaId,
+        counted: value,
+      },
+    ];
   });
+  // Lots counted in an area that is not shown now still belong to the count.
+  const lotTotal =
+    lots.length + lines.filter((line) => !lots.some((lot) => lot.lotId === line.lot.lotId)).length;
+  const notCounted = lots.filter(
+    (lot) => !lines.some((line) => line.lot.lotId === lot.lotId),
+  ).length;
   const lineDeltas = lines.map(({ lot, counted: value }) =>
     countDelta(lot.expected, value, lot.pricePer1000),
   );
@@ -230,9 +255,13 @@ export function CountPage() {
     setBusy(true);
     setError(null);
     try {
+      // The record names the area only if that was the only one counted.
+      const countedAreas = new Set(lines.map((line) => line.areaId));
+      const recordArea =
+        areaId !== null && [...countedAreas].every((each) => each === areaId) ? areaId : null;
       const booked = await run('stock.count', {
         countedOn,
-        ...(areaId === null ? {} : { areaId }),
+        ...(recordArea === null ? {} : { areaId: recordArea }),
         ...(note.trim() === '' ? {} : { note: note.trim() }),
         lines: lines.map(({ lot, counted: value }) => ({ lotId: lot.lotId, counted: value })),
         found: found.map((entry) => ({
@@ -246,6 +275,7 @@ export function CountPage() {
       toast({ text, tone: 'ok' });
       setDone(text);
       setCounted({});
+      setSeen({});
       setFound([]);
       setNote('');
       setRound((current) => current + 1);
@@ -321,6 +351,10 @@ export function CountPage() {
                       counted={counted[lot.lotId] ?? null}
                       onCount={(value) => {
                         setCounted((current) => ({ ...current, [lot.lotId]: value }));
+                        setSeen((current) => ({
+                          ...current,
+                          [lot.lotId]: { lot, areaId: group.area.id },
+                        }));
                         setError(null);
                       }}
                     />
@@ -393,8 +427,8 @@ export function CountPage() {
             primaryBusy={busy}
             summary={
               found.length === 0
-                ? t.summary(lines.length, lots.length, amount(totalDelta))
-                : t.summaryFound(lines.length, lots.length, found.length, amount(totalDelta))
+                ? t.summary(lines.length, lotTotal, amount(totalDelta))
+                : t.summaryFound(lines.length, lotTotal, found.length, amount(totalDelta))
             }
             error={error}
           />
@@ -457,7 +491,7 @@ export function CountPage() {
         }
       >
         <div className="space-y-3">
-          <p>{t.confirm.counted(lines.length + found.length, lots.length - lines.length)}</p>
+          <p>{t.confirm.counted(lines.length + found.length, notCounted)}</p>
           {differences.length === 0 ? (
             <p className="text-ink-muted">{t.confirm.none}</p>
           ) : (

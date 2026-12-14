@@ -123,6 +123,29 @@ describe('CountPage', () => {
     });
   });
 
+  it('keeps a count typed in one area when another area is chosen before finishing', async () => {
+    const { user, t, kitchen } = await renderApp(<CountPage />, { route: '/stock/count' });
+    await user.type(await counted(/^Gezählt, Eier/), '54');
+    await user.click(await screen.findByRole('radio', { name: 'Trockenlager' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'Kühlzelle' })).toBeNull();
+    });
+    await user.type(await counted(/^Gezählt, Weissmehl/), '3.5');
+    // Both counts stand in the summary, the one of the other area too.
+    expect(await screen.findByText('2 von 5 gezählt, Differenz CHF -1.90')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Inventur abschliessen' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Inventur abschliessen?' });
+    expect(within(dialog).getByText('Eier: -6 Stk., CHF -2.70')).toBeTruthy();
+    expect(within(dialog).getByText('Weissmehl: 500 g, CHF 0.80')).toBeTruthy();
+    await user.click(within(dialog).getByRole('button', { name: 'Abschliessen' }));
+    expect(await screen.findByText('Inventur abgeschlossen, Differenz CHF -1.90')).toBeTruthy();
+    expect((await t.storage.lots.get(kitchen.lots.eggs.id))?.quantity).toBe(54);
+    expect((await t.storage.lots.get(kitchen.lots.flour.id))?.quantity).toBe(3500);
+    // Two areas were counted: the record names none.
+    const [record] = await t.storage.counts.ofBusiness(t.businessId);
+    expect(record).not.toHaveProperty('areaId');
+  });
+
   it('asks before finishing, can be called off, and does not finish with nothing counted', async () => {
     const { user, t } = await renderApp(<CountPage />, { route: '/stock/count' });
     const eggs = await counted(/^Gezählt, Eier/);
