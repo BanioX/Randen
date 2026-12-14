@@ -220,7 +220,7 @@ describe('cockpit.today, the day', () => {
     });
   });
 
-  it('counts «Unter Mindestbestand» like the order proposal: open orders count, an expired lot does not', async () => {
+  it('counts «Unter Mindestbestand» like the order proposal: open orders count', async () => {
     const { t, run, businessId, kitchen } = await setup();
     const proposalIds = async () =>
       (await run['purchasing.suggestions']({ businessId })).groups

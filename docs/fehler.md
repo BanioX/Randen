@@ -6,7 +6,7 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 
 **Risiko:** hoch = falsche Angaben zu Allergenen oder Selbstkontrolle, Datenverlust oder ein Hauptablauf, der nicht aufgeht · mittel = falsche Zahl oder irreführende Anzeige auf einem Nebenweg · tief = Schönheitsfehler.
 
-## Bestätigt (21)
+## Bestätigt (15)
 
 | Nr. | Bereich | Fehler | Risiko | Ort |
 | --- | --- | --- | --- | --- |
@@ -18,19 +18,13 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 | F-13 | Rezepte | Marge und Wareneinsatz erscheinen als sichere Zahl, obwohl ein Preis fehlt (gegen ADR-0008) | mittel | `packages/core/src/domain/costing.ts:220` |
 | F-14 | Rezepte | Der Preisvorschlag verfehlt nach dem Runden das Ziel knapp; das Gericht bleibt gelb und bekommt denselben Vorschlag wieder | tief | `packages/core/src/domain/costing.ts:170` |
 | F-15 | Rezepte | Eine Komponente in Stück trägt die Überschrift «Kosten pro 1000 Stück», zeigt aber den Preis eines Stücks | tief | `apps/web/src/features/recipes/RecipeDetailPage.tsx:60` |
-| F-18 | Produktion | «Woche füllen» setzt im Notfall jedes Gericht in jede Mahlzeit, auch einen Hauptgang zum Frühstück | mittel | `packages/core/src/modules/production/suggest.ts:359` |
-| F-19 | Produktion | Code auf dem Etikett und rückverfolgter Code weichen ab, sobald die Charge einer Produktion verschoben wird | mittel | `packages/core/src/modules/production/production-runs.ts:464` |
 | F-20 | Einkauf | Der Bestell-Entwurf rundet eine Menge, die keine ganzen Packungen ergibt, und zeigt eine andere Bestellung als die gespeicherte und verschickte | mittel | `apps/web/src/features/purchasing/OrderPage.tsx:161` |
 | F-21 | Einkauf | Die Preisbeobachtung zählt einen verschobenen Teil einer Aktionscharge als normalen Einkauf | mittel | `packages/core/src/modules/purchasing/rules.ts:353` |
 | F-22 | Einkauf | Einkauf im Markt: Jede Temperatur beim Abholen gilt als «in Ordnung», ohne dass jemand sie beurteilt | mittel | `packages/core/src/modules/purchasing/use-cases.ts:1094` |
 | F-23 | Einkauf | Eine Zeile der Einkaufsliste für einen gelöschten Markt lässt sich weder sehen noch abhaken noch entfernen | mittel | `packages/core/src/modules/purchasing/use-cases.ts:735` |
 | F-24 | Einkauf | Die Einkaufsliste zeigt Bestand 0 für eine Zeile, deren Artikel nicht im Vorschlag steht | tief | `packages/core/src/modules/purchasing/use-cases.ts:705` |
-| F-26 | Cockpit | Die Zeile «Unter Mindestbestand» rechnet anders als der Bestellvorschlag, auf den sie verweist | mittel | `packages/core/src/modules/cockpit/use-cases.ts:207` |
-| F-27 | Rahmen | «Heute» wechselt um Mitternacht nicht, solange die App offen und sichtbar bleibt | mittel | `apps/web/src/app/AppData.tsx:116` |
-| F-28 | Cockpit | Das leere Cockpit eines neuen Betriebs blendet die Zeilen der Selbstkontrolle aus | tief | `apps/web/src/features/cockpit/CockpitPage.tsx:53` |
 | F-30 | Zahlen | Die Verweise auf das Modul Verkauf führen auf «Nicht gefunden – Diesen Eintrag gibt es nicht mehr»: «Verkäufe erfassen» und «Margen» in den Zahlen (mit «Erweitert» auch «Menu-Engineering»), «Verkäufe» oder «Umsatz» unter «＋ Erfassen» und «Alle» bei den Gerichten im Cockpit. Für `/numbers/sales`, `/numbers/margins` und `/numbers/menu-engineering` gibt es keine Route, seit die Zahlen den Platzhalter `numbers/*` ersetzt haben. Betrifft jeden Betrieb mit der Funktion Zahlen oder Verkäufe und den Demo-Betrieb | mittel | `apps/web/src/features/numbers/routes.tsx:9` |
 | F-31 | Demo | Die Packungen der Demo tragen ihre Grösse schon im Namen, die App hängt sie noch einmal an: «2 Sack à 10 kg à 10 kg» in Bestellung, Druck und PDF | tief | `packages/core/src/modules/demo/catalogue.ts:770`, `apps/web/src/features/purchasing/shared.tsx:52` |
-| F-32 | Produktion | Nach einem Wechsel zu einer anderen Produktion bleibt der Hinweis «Tippe auf …» mit dem zweiten Knopf «Etikett drucken» stehen, weil die Seite montiert bleibt | tief | `apps/web/src/features/production/ProductionRunPage.tsx:81` |
 
 ## Behoben auf dem Weg zu 1.0
 
@@ -55,6 +49,12 @@ Aus dem Auftrag vom 14.12.2026 ([`release-1.0.md`](release-1.0.md)). Jede Korrek
 | F-03 | Eine Inventur mit früherem Datum setzte den heutigen Bestand auf den alten Zählwert und machte spätere Entnahmen rückgängig | `e893a7e`, `059541c`: Erwartet ist der Bestand am Zähltag (heute minus die späteren Bewegungen); die Differenz wirkt auf heute. Wurde danach mehr entnommen als gezählt, steht die Charge auf 0 und die App sagt es |
 | F-04 | Wareneingang «als Betrag»: Gebucht wurde ein gerundeter Betrag, nicht der Betrag des Lieferscheins | `d16d18a`, `059541c`: Lieferschein, Zugang im Ledger und Einkäufe in Zahlen, Cockpit und Budget tragen genau den eingegebenen Betrag; die Rundung des Preises pro 1000 Einheiten landet in der letzten Entnahme einer Charge, eine leere Charge geht auf 0 auf |
 | F-05 | Verschieben eines Teils einer Charge, die eine Inventur erhöht hatte, scheiterte | `3494364`: Die Restcharge behält eine gültige Ausgangsmenge |
+| F-18 | «Woche füllen» setzte im Notfall jedes Gericht in jede Mahlzeit, auch einen Hauptgang zum Frühstück | `92522b9`: Auch im Notfall passt der Gang zur Mahlzeit; sonst bleibt die Mahlzeit leer und die App sagt es |
+| F-19 | Code auf dem Etikett und rückverfolgter Code wichen ab, sobald die Charge einer Produktion verschoben wurde | `78a913b`: Beide nennen den Code der Charge, die die Produktion gebucht hat |
+| F-26 | Die Zeile «Unter Mindestbestand» rechnete anders als der Bestellvorschlag | `79a5ff9`: Beide nutzen dieselbe Regel (verwendbarer Bestand plus offene Bestellungen, `isBelowMinimum`) |
+| F-27 | «Heute» wechselte um Mitternacht nicht, solange die App offen und sichtbar blieb | `0dba2f2` und Folge-Commit: Ein Wecker auf die nächste Mitternacht in Zürich, auch an den Tagen der Zeitumstellung genau |
+| F-28 | Das leere Cockpit eines neuen Betriebs blendete die Zeilen der Selbstkontrolle aus | `29cb4dc`: Die fälligen Zeilen stehen über den ersten Schritten |
+| F-32 | Nach einem Wechsel zu einer anderen Produktion blieb der Hinweis «Tippe auf …» stehen | `9233a9e`: Hinweis und Druck gehören zur Produktion, die gerade offen ist |
 
 ## Gefunden, Gegenprüfung offen (4)
 
