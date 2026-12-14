@@ -1,42 +1,39 @@
-import { useRegisterSW } from 'virtual:pwa-register/react';
+import { useEffect, useState } from 'react';
 import { UpdateHint } from './UpdateHint';
-
-/** The app asks for a new version at most this often when it comes back to the foreground. */
-const CHECK_EVERY_MS = 60 * 60 * 1000;
+import { watchForUpdate, type UpdateWatch } from './service-worker-update';
 
 /**
- * Registers the service worker (`registerType: 'prompt'`) and shows the hint once a new version
- * is waiting. An app that stays open for days, especially on the Home Screen, would never
- * notice a release, so coming back to the foreground asks the own server for a newer worker
- * file, at most once an hour. The file is the app's own; no data goes with it.
+ * Registers the service worker (`registerType: 'prompt'`, ADR-0041) and shows the hint once a
+ * new version is waiting. Registering by hand keeps `workbox-window` out of the app: the
+ * browser's own API is all it takes.
  */
 export function UpdateHintHost() {
-  const {
-    needRefresh: [needRefresh, setNeedRefresh],
-    updateServiceWorker,
-  } = useRegisterSW({
-    onRegisteredSW(_url, registration) {
-      if (registration === undefined) {
-        return;
-      }
-      let last = Date.now();
-      const check = () => {
-        if (document.visibilityState === 'visible' && Date.now() - last > CHECK_EVERY_MS) {
-          last = Date.now();
-          registration.update().catch(() => undefined);
-        }
-      };
-      document.addEventListener('visibilitychange', check);
-    },
-  });
+  const [ready, setReady] = useState(false);
+  const [watch, setWatch] = useState<UpdateWatch | null>(null);
+
+  useEffect(() => {
+    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) {
+      return;
+    }
+    return watchForUpdate(navigator.serviceWorker, {
+      onReady: () => {
+        setReady(true);
+      },
+      onWatch: setWatch,
+      reload: () => {
+        window.location.reload();
+      },
+    });
+  }, []);
+
   return (
     <UpdateHint
-      ready={needRefresh}
+      ready={ready}
       onReload={() => {
-        void updateServiceWorker(true);
+        watch?.activate();
       }}
       onDismiss={() => {
-        setNeedRefresh(false);
+        setReady(false);
       }}
     />
   );

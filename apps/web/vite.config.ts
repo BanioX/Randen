@@ -45,7 +45,8 @@ export default defineConfig({
     VitePWA({
       // A calm hint instead of a silent swap under the hands of the person (ADR-0041).
       registerType: 'prompt',
-      injectRegister: 'auto',
+      // The app registers the worker itself (`app/service-worker-update.ts`, ADR-0041).
+      injectRegister: false,
       workbox: {
         // Everything the app needs is precached, so it works in a cellar without reception.
         globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2,webmanifest}'],
