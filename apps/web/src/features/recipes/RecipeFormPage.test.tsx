@@ -184,6 +184,29 @@ describe('RecipeEditPage', () => {
     expect(screen.getByRole<HTMLInputElement>('radio', { name: t.kinds.dish }).disabled).toBe(true);
   });
 
+  it('keeps an allergen typed by hand while an ingredient brings it too (F-11)', async () => {
+    const view = await renderApp(<RecipeEditPage />, {
+      route: '/',
+      path: '/recipes/:recipeId/edit',
+      routes: [{ path: '/', element: <p>Start</p> }, detailRoute],
+    });
+    const { user, t: context, kitchen } = view;
+    // Milk is typed by hand and the cream brings it as well: the chip is not offered twice.
+    await context.storage.recipes.put({
+      ...kitchen.recipes.entrecoteDish,
+      extraAllergens: ['milk'],
+    });
+    await view.router.navigate(paths.recipeEdit(kitchen.recipes.entrecoteDish.id));
+    await screen.findByLabelText(t.name);
+    // The first «Nüsse» is the chip of «Enthält»; the second belongs to the traces.
+    const chips = await screen.findAllByRole('checkbox', { name: 'Nüsse' });
+    await user.click(chips.slice(0, 1)[0] ?? screen.getByText('missing'));
+    await user.click(screen.getByRole('button', { name: t.save }));
+    await screen.findByRole('heading', { level: 1, name: /Entrecôte/ });
+    const stored = await context.storage.recipes.get(kitchen.recipes.entrecoteDish.id);
+    expect(stored?.extraAllergens).toEqual(['milk', 'nuts']);
+  });
+
   it('says when the recipe does not exist', async () => {
     await renderApp(<RecipeEditPage />, {
       route: paths.recipeEdit('01900000-0000-7000-8000-00000000abcd'),

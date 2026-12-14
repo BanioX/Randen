@@ -11,6 +11,7 @@ import {
   formatUnitPrice,
   IdSchema,
   milliToRappen,
+  sortAllergens,
   VAT_RATES_CH,
   type AllergenId,
   type ArticleRef,
@@ -913,7 +914,13 @@ function RecipeForm({ editor, recipe }: RecipeFormProps) {
               hint={t.extraAllergensHint}
               unavailable={derivedIds}
               value={draft.extraAllergens.filter((id) => !derivedIds.includes(id))}
-              onChange={(extraAllergens) => {
+              onChange={(chosen) => {
+                // Hand-set extras that an ingredient brings too are not offered as chips; they
+                // stay, independent of what the ingredients bring (F-11).
+                const extraAllergens = sortAllergens([
+                  ...draft.extraAllergens.filter((id) => derivedIds.includes(id)),
+                  ...chosen,
+                ]);
                 change({
                   extraAllergens,
                   extraTraces: draft.extraTraces.filter((id) => !extraAllergens.includes(id)),
