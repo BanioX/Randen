@@ -6,7 +6,7 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 
 **Risiko:** hoch = falsche Angaben zu Allergenen oder Selbstkontrolle, Datenverlust oder ein Hauptablauf, der nicht aufgeht · mittel = falsche Zahl oder irreführende Anzeige auf einem Nebenweg · tief = Schönheitsfehler.
 
-## Bestätigt (29)
+## Bestätigt (28)
 
 | Nr. | Bereich | Fehler | Risiko | Ort |
 | --- | --- | --- | --- | --- |
@@ -15,7 +15,6 @@ Stand 17.11.2026. Fehler, die gefunden, aber noch nicht behoben sind. Bewusste A
 | F-03 | Lager | Eine Inventur mit früherem Datum setzt den heutigen Bestand auf den alten Zählwert zurück und macht spätere Entnahmen rückgängig | mittel | `packages/core/src/modules/stock/use-cases.ts:821` |
 | F-04 | Lager | Wareneingang «als Betrag»: Gebucht wird ein gerundeter Betrag, nicht der Betrag des Lieferscheins (drei Zeilen: CHF 1.35 Abweichung); ein Test hält CHF 9.99 statt CHF 10.00 fest | mittel | `packages/core/src/modules/stock/use-cases.ts:472` |
 | F-05 | Lager | Verschieben eines Teils einer Charge, die eine Inventur erhöht hat, scheitert mit «Das hat nicht geklappt» | mittel | `packages/core/src/application/stock-ledger.ts:377` |
-| F-06 | Stammdaten | **Import «Mehrere auf einmal» legt Artikel als allergenfrei an.** Ein Gericht aus Crevetten und Rahm erscheint auf der Speisekarte ohne Allergene und als vegetarisch | hoch | `packages/core/src/modules/articles/use-cases.ts:849` |
 | F-08 | Stammdaten | Die Einheit eines Artikels lässt sich ändern, während offene Bestellungen und die Einkaufsliste noch die alte Einheit tragen | mittel | `packages/core/src/modules/articles/use-cases.ts:680` |
 | F-09 | Stammdaten | Ein gelöschter Lagerbereich fällt mit seinen Temperaturen aus dem Bericht der Selbstkontrolle | mittel | `packages/core/src/modules/areas/use-cases.ts:588` |
 | F-10 | Stammdaten | Der Preisverlauf zählt jeden verschobenen Teil einer Charge als eigenen Einkauf | mittel | `packages/core/src/modules/articles/use-cases.ts:380` |
@@ -55,6 +54,7 @@ Aus dem Auftrag vom 14.12.2026 ([`release-1.0.md`](release-1.0.md)). Jede Korrek
 | F-17 | «Woche füllen» plante ablaufende Ware ein, die schon geplante Einträge brauchen | `6ae231e`, `f33c66f`: Vorschläge nutzen nur, was nach den offenen Einträgen der Woche übrig bleibt |
 | F-33 | Eine ältere App holte die Sicherung einer neueren App zurück und verlor still jedes unbekannte Feld | `acf51a4`, `0f199e6`: Jede Sicherung trägt `schemaRevision`; eine neuere wird als Ganzes abgewiesen («Diese Sicherung stammt aus einer neueren Version. Aktualisiere zuerst die App.»), unbekannte Felder und Tabellen werden gemeldet statt abgestreift. Ein Test bindet die Schemas an die Revision; eine Sicherung vom 14.12.2026 muss sich in jeder späteren Version zurückholen lassen (ADR-0017, Nachtrag) |
 | U-05 | Eine passwortgeschützte Sicherung einer neueren Version hiess «beschädigt» | `acf51a4`: heisst «zu neu», vor der Frage nach dem Passwort |
+| F-06 | Der Import «Mehrere auf einmal» legte Artikel als allergenfrei an; ein Gericht aus Crevetten und Rahm hiess «vegetarisch» und ohne Allergene | `62d9f81`, `abd3e5c`: Importierte Artikel tragen `allergensUnchecked`; erst «Allergene geprüft» im Formular des Artikels hebt die Marke auf, eine Änderung des Preises nicht. Ein Gericht mit einem ungeprüften Artikel, ohne Zutaten oder mit einer leeren Komponente ist «unvollständig», nennt keine Diät, und der Filter für Gäste blendet es aus, sobald ein Allergen ausgeschlossen ist. Die Artikelseite zeigt «Nicht geprüft». Revision der Sicherung 2 |
 
 ## Gefunden, Gegenprüfung offen (4)
 

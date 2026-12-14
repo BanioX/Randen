@@ -215,7 +215,7 @@ export const articlesMessages = {
     contains: 'Enthält',
     checkedLabel: 'Allergene geprüft',
     checkedHint:
-      'Ich habe Allergene, Spuren und Diät mit der Verpackung oder dem Lieferanten verglichen.',
+      'Hake an, wenn du Allergene, Spuren und Diät mit der Verpackung oder dem Lieferanten verglichen hast.',
     notChecked: 'Nicht geprüft',
     containsHint: 'Was auf der Zutatenliste des Lieferanten hervorgehoben ist.',
     traces: 'Kann Spuren enthalten',
