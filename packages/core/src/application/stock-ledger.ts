@@ -40,6 +40,8 @@ export interface ReceiveInput {
   supplierId?: Id | undefined;
   deliveryId?: Id | undefined;
   productionId?: Id | undefined;
+  /** The count that found these goods: its movement is then a count difference. */
+  countId?: Id | undefined;
   origin: LotOrigin;
   /** Remember this price on the article (default: yes for purchases and productions). */
   updateArticlePrice?: boolean | undefined;
@@ -201,6 +203,7 @@ export function createStockLedger(ctx: AppContext) {
         actor,
         ...(input.deliveryId === undefined ? {} : { deliveryId: input.deliveryId }),
         ...(input.productionId === undefined ? {} : { productionId: input.productionId }),
+        ...(input.countId === undefined ? {} : { countId: input.countId }),
       }),
     );
     const remember =

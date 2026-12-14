@@ -852,6 +852,7 @@ export function createStockUseCases(ctx: AppContext) {
           pricePer1000: article.pricePer1000,
           receivedOn: input.countedOn,
           expiresOn: found.expiresOn,
+          countId,
           origin: 'count',
         });
         adjusted += 1;
