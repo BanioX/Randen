@@ -256,7 +256,7 @@ describe('renderGuestHtml', () => {
     expect(html).not.toContain('class="footer"');
   });
 
-  it('is set in the colours of ONESTRAND: black, silver and blue text on light, no wine', () => {
+  it('is set in the wine palette: Traube cover, Kork kicker and Rotwein headings', () => {
     const html = renderGuestHtml({
       businessName: 'Bistro',
       currency: DEFAULT_CURRENCY,
@@ -269,8 +269,9 @@ describe('renderGuestHtml', () => {
       },
       sections: [],
     });
-    expect(html).toContain('--accent:#0647B8');
-    expect(html).toContain('--black:#000');
-    expect(html).not.toMatch(/6D1F2F|3F0F1C|E8D9C0/i);
+    expect(html).toContain('--accent:#6D1F2F');
+    expect(html).toContain('--black:#3F0F1C');
+    expect(html).toContain('--silver:#E8D9C0');
+    expect(html).not.toMatch(/0647B8|0A6CFF|#000;/i);
   });
 });

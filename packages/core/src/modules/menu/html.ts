@@ -22,14 +22,14 @@ export const GUEST_NOTICE =
 export const INCOMPLETE_NOTICE = 'Angaben unvollständig, bitte beim Personal nachfragen';
 
 const STYLE = `
-:root{color-scheme:light;--accent:#0647B8;--black:#000;--silver:#D5D9E0;--ink:#0B0D10;--muted:#4A4F57;--line:#DCDFE4;--ground:#F6F7F9;--danger:#A32A00}
+:root{color-scheme:light;--accent:#6D1F2F;--black:#3F0F1C;--silver:#E8D9C0;--ink:#14161A;--muted:#605A50;--line:#E3DACC;--ground:#F9F5F0;--danger:#A32A00}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ground);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.45}
 .cover{background:var(--black);color:#fff;padding:40px 24px 32px}
 .cover .kicker{margin:0;color:var(--silver);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 .cover h1{margin:6px 0 0;font-size:34px;line-height:1.1;font-weight:700}
 .cover .card-name{margin:6px 0 0;color:var(--silver);font-size:18px}
-.cover .intro{margin:14px 0 0;color:#E6E9EE;max-width:36rem;white-space:pre-line}
+.cover .intro{margin:14px 0 0;color:#EDE3D6;max-width:36rem;white-space:pre-line}
 main,footer{max-width:40rem;margin:0 auto;padding-left:24px;padding-right:24px}
 main{padding-top:8px;padding-bottom:16px}
 .group{padding-top:20px}

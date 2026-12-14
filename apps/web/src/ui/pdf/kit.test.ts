@@ -193,7 +193,7 @@ describe('the file', () => {
   });
 });
 
-describe('PDF colours (ADR-0039)', () => {
+describe('PDF colours (wine palette, ADR-0039)', () => {
   const luminance = ([r, g, b]: readonly number[]): number => {
     const [lr = 0, lg = 0, lb = 0] = [r, g, b].map((v) => {
       const c = (v ?? 0) / 255;
@@ -220,10 +220,10 @@ describe('PDF colours (ADR-0039)', () => {
     }
   });
 
-  it('has blue #0647b8 as the accent and no wine red', () => {
-    expect(PDF_COLOR.accent).toEqual([6, 71, 184]);
+  it('has Rotwein #6d1f2f as the accent and Traube as the title colour', () => {
+    expect(PDF_COLOR.accent).toEqual([109, 31, 47]);
+    expect(PDF_COLOR.black).toEqual([63, 15, 28]);
     const hex = `#${PDF_COLOR.accent.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
-    expect(hex).toBe(BRAND_COLORS.blueOnLight.toLowerCase());
-    expect(PDF_COLOR).not.toHaveProperty('wine');
+    expect(hex).toBe(BRAND_COLORS.accent);
   });
 });

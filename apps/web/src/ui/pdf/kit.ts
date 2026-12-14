@@ -4,7 +4,7 @@ import { fileMessages } from '../messages.files';
 
 /**
  * A small drawing kit for PDFs made on the device (ADR-0019), ported from Rettich
- * (`features/reports/pdf-kit.ts`, Rettich ADR-0030) and set in the colours of ONESTRAND (ADR-0039).
+ * (`features/reports/pdf-kit.ts`, Rettich ADR-0030) and set in the wine palette (ADR-0039, docs/design.md).
  * A4 portrait, millimetres, the standard font Helvetica (umlauts, «», – and … included). Vector
  * only. A PDF is for paper: it stays light also when the device is dark (Rettich ADR-0081).
  *
@@ -13,37 +13,37 @@ import { fileMessages } from '../messages.files';
  */
 export type Rgb = readonly [number, number, number];
 
-/** The light colours of ONESTRAND (ADR-0039): black and silver carry the page, blue is for print. */
+/** The light colours of docs/design.md; no dark surfaces on paper. */
 export const PDF_COLOR = {
-  /** Blue #0647b8: headings in small capitals, rules, accents (text on white, 8.1:1). */
-  accent: [6, 71, 184],
-  /** Black #000000: the large title. */
-  black: [0, 0, 0],
-  /** Silver #D5D9E0: a quiet band. */
-  silver: [213, 217, 224],
-  /** Onyx #0B0D10: text. */
-  ink: [11, 13, 16],
-  /** #4A4F57: secondary text (8.0:1 on white). */
-  muted: [74, 79, 87],
-  /** #DCDFE4: hairlines. */
-  line: [220, 223, 228],
-  /** #8A9099: lines that must be seen. */
-  lineStrong: [138, 144, 153],
-  /** #EDEFF2: quiet surfaces, the track of a bar. */
-  surfaceMuted: [237, 239, 242],
-  /** #F6F7F9: the ground of the page, a breath of silver. */
-  ground: [246, 247, 249],
-  /** Zinnober #C33701: what is wrong or missing (status only). */
+  /** Rotwein #6D1F2F: headings in small capitals, rules (text on white, 11.1:1). */
+  accent: [109, 31, 47],
+  /** Traube #3F0F1C: the large title (the key keeps its ONESTRAND name). */
+  black: [63, 15, 28],
+  /** Kork #E8D9C0: a quiet band. */
+  silver: [232, 217, 192],
+  /** Onyx #14161A: text. */
+  ink: [20, 22, 26],
+  /** #605A50: secondary text. */
+  muted: [96, 90, 80],
+  /** #E3DACC: hairlines. */
+  line: [227, 218, 204],
+  /** #877F72: lines that must be seen. */
+  lineStrong: [135, 127, 114],
+  /** #F0EADF: quiet surfaces, the track of a bar. */
+  surfaceMuted: [240, 234, 223],
+  /** #F9F5F0: the ground of the app, a breath of cork. */
+  ground: [249, 245, 240],
+  /** Zinnober #C33701: what is wrong or missing. */
   danger: [195, 55, 1],
   white: [255, 255, 255],
 } as const satisfies Record<string, Rgb>;
 
-/** Colours for series (light): blue first, then silver-grey, teal and amber. */
+/** Colours for series, from `--color-chart-*` (light). */
 export const PDF_SERIES: readonly Rgb[] = [
-  [6, 71, 184],
-  [96, 104, 116],
+  [149, 52, 71],
   [3, 118, 158],
   [148, 109, 3],
+  [77, 63, 152],
 ];
 
 /** A4 in millimetres and the margin of every page. */
@@ -274,7 +274,7 @@ export function rule(
 
 /**
  * The head of the first page: a small heading in capitals (the business, or the kind of
- * paper), the title in black, an optional line below, and a rule in blue.
+ * paper), the title in Traube, an optional line below, and a rule in Rotwein.
  */
 export function titleBlock(
   flow: Flow,
@@ -296,7 +296,7 @@ export function titleBlock(
   flow.y += 7;
 }
 
-/** A small heading in capitals and blue, kept together with what follows (`keep` mm). */
+/** A small heading in capitals and Rotwein, kept together with what follows (`keep` mm). */
 export function heading(flow: Flow, value: string, keep = 12): void {
   const style: TextStyle = { size: 9.5, color: PDF_COLOR.accent, bold: true, spacing: 0.45 };
   room(flow, lineHeight(style) + keep);

@@ -125,13 +125,13 @@ try {
 
   // The contact sheet: routes as rows, the devices side by side at a compact size.
   const scale = 0.4;
-  const html = `<!doctype html><html lang="de-CH"><body style="margin:0;padding:28px;background:${dark ? '#000000' : '#e3e6eb'};font-family:system-ui,sans-serif">${rows
+  const html = `<!doctype html><html lang="de-CH"><body style="margin:0;padding:28px;background:${dark ? '#1a1012' : '#ece5da'};font-family:system-ui,sans-serif">${rows
     .map(
       (row) =>
-        `<div style="font:600 15px system-ui;color:${dark ? '#c4c9d1' : '#0b0d10'};margin:6px 0 10px 2px">${row.route}</div><div style="display:flex;gap:24px;align-items:flex-start;margin-bottom:30px">${row.shots
+        `<div style="font:600 15px system-ui;color:${dark ? '#e8d9c0' : '#3f0f1c'};margin:6px 0 10px 2px">${row.route}</div><div style="display:flex;gap:24px;align-items:flex-start;margin-bottom:30px">${row.shots
           .map(
             ({ device, png }) =>
-              `<div><div style="font:500 12px system-ui;color:${dark ? '#a9b0ba' : '#4a4f57'};margin:0 0 6px 2px">${device.label} · ${String(device.width)} × ${String(device.height)}</div><img src="data:image/png;base64,${png.toString('base64')}" style="display:block;width:${String(device.width * scale)}px;height:${String((png.readUInt32BE(20) / 2) * scale)}px;border-radius:12px;box-shadow:0 10px 26px rgb(11 13 16 / .2)"></div>`,
+              `<div><div style="font:500 12px system-ui;color:${dark ? '#c1b6a2' : '#605a50'};margin:0 0 6px 2px">${device.label} · ${String(device.width)} × ${String(device.height)}</div><img src="data:image/png;base64,${png.toString('base64')}" style="display:block;width:${String(device.width * scale)}px;height:${String((png.readUInt32BE(20) / 2) * scale)}px;border-radius:12px;box-shadow:0 10px 26px rgb(63 15 28 / .2)"></div>`,
           )
           .join('')}</div>`,
     )

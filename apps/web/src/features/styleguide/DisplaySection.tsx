@@ -67,7 +67,7 @@ import type { Tone } from '../../ui/tones';
 const DEMO_PHOTO =
   'data:image/svg+xml,' +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><rect width="160" height="120" fill="#c4c9d1"/><circle cx="80" cy="60" r="46" fill="#fff"/><circle cx="80" cy="60" r="33" fill="#eceef2"/><circle cx="80" cy="60" r="25" fill="#0a6cff"/><circle cx="72" cy="54" r="5" fill="#5aa2ff"/><circle cx="89" cy="66" r="4" fill="#5aa2ff"/><path d="M76 70q8-10 14-2" stroke="#5aa173" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><rect width="160" height="120" fill="#e8d9c0"/><circle cx="80" cy="60" r="46" fill="#fff"/><circle cx="80" cy="60" r="33" fill="#f0eadf"/><circle cx="80" cy="60" r="25" fill="#953447"/><circle cx="72" cy="54" r="5" fill="#bd5566"/><circle cx="89" cy="66" r="4" fill="#bd5566"/><path d="M76 70q8-10 14-2" stroke="#5aa173" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
   );
 
 interface Lot {

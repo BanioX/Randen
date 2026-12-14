@@ -556,7 +556,7 @@ function chest(random: Random) {
     const y = 74 + Math.floor(index / 3) * 64;
     tubs +=
       rect(x, y, 60, 54, '#F3EEE2', 8) +
-      rect(x + 6, y + 6, 48, 10, index % 2 === 0 ? '#C4C9D1' : '#5AA2FF', 3);
+      rect(x + 6, y + 6, 48, 10, index % 2 === 0 ? '#E8D9C0' : '#D67784', 3);
   }
   return (
     rect(0, 0, W, H, '#C9D3DA') +
@@ -569,7 +569,7 @@ function chest(random: Random) {
 
 function wine(random: Random, colour: 'red' | 'white') {
   const glass =
-    colour === 'red' ? ['#0B1A2E', '#17406F', '#23272D'] : ['#C9B37A', '#8FA26A', '#B8A866'];
+    colour === 'red' ? ['#3F0F1C', '#5B2333', '#2E2A2B'] : ['#C9B37A', '#8FA26A', '#B8A866'];
   // The lattice of the rack: two sets of diagonals, one path each.
   let down = '';
   let up = '';

@@ -12,13 +12,15 @@ describe('brand', () => {
     expect(BRAND.house).toBe('ONESTRAND');
   });
 
-  it('holds the colours of ONESTRAND as six-digit hex values', () => {
+  it('holds the wine palette as six-digit hex values', () => {
     for (const value of Object.values(BRAND_COLORS)) {
       expect(value).toMatch(/^#[0-9a-f]{6}$/);
     }
-    expect(BRAND_COLORS.blueAction).toBe('#0a6cff');
-    expect(BRAND_COLORS.blueOnDark).toBe('#5aa2ff');
-    expect(BRAND_COLORS.blueOnLight).toBe('#0647b8');
+    expect(BRAND_COLORS.night).toBe('#3f0f1c');
+    expect(BRAND_COLORS.silver).toBe('#e8d9c0');
+    expect(BRAND_COLORS.accent).toBe('#6d1f2f');
+    expect(BRAND_COLORS.accentOnDark).toBe('#e79ea6');
+    expect(BRAND_COLORS.accentOnLight).toBe('#571825');
   });
 
   it('keeps the theme colour and the ground tokens on the brand grounds', () => {

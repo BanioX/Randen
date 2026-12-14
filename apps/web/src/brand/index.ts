@@ -17,22 +17,25 @@ export const BRAND = {
   house: 'ONESTRAND',
 } as const;
 
-/** The colours of the mark (ADR-0039, point 5): black and silver carry, blue is what you tap. */
+/**
+ * The colours of the mark (ADR-0039, point 5, restored 14.12.2026): Traube carries, Kork is the
+ * warm companion, Rotwein is what you tap. The key names stay those of the ONESTRAND tokens.
+ */
 export const BRAND_COLORS = {
-  black: '#000000',
-  silverLight: '#f5f7fa',
-  silverMid: '#c4c9d1',
-  silverShade: '#5c6169',
-  /** What you tap. */
-  blueAction: '#0a6cff',
-  /** Blue text on dark. */
-  blueOnDark: '#5aa2ff',
-  /** Blue text on light. */
-  blueOnLight: '#0647b8',
+  /** Traube: the tile of the icon, the sidebar and the dark card. */
+  night: '#3f0f1c',
+  /** Kork: the warm companion on Traube. */
+  silver: '#e8d9c0',
+  /** Rotwein: what you tap. */
+  accent: '#6d1f2f',
+  /** Wine text on dark. */
+  accentOnDark: '#e79ea6',
+  /** Wine text on light. */
+  accentOnLight: '#571825',
   /** The ground of the app in light mode (`--color-ground`): the theme colour and the splash. */
-  groundLight: '#f5f6f8',
+  groundLight: '#f9f5f0',
   /** The ground of the app in dark mode. */
-  groundDark: '#08090b',
+  groundDark: '#110a0b',
 } as const;
 
 /** The name of a new file: `onestrand-kitchen-<kind>-<tag>.<extension>`, lower case. */
