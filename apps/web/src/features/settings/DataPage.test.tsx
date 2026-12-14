@@ -377,7 +377,9 @@ describe('Daten und Sicherung (ADR-0006)', () => {
     Object.defineProperty(file, 'size', { value: 100 * 1024 * 1024 + 1 });
     await user.upload(await screen.findByLabelText('Sicherungsdatei wählen'), file);
     expect(
-      await screen.findByText('Die Datei ist grösser als 100 MB und keine Sicherung von Onestrand Kitchen.'),
+      await screen.findByText(
+        'Die Datei ist grösser als 100 MB und keine Sicherung von Onestrand Kitchen.',
+      ),
     ).toBeTruthy();
   });
 
