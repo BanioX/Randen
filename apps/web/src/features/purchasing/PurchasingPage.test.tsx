@@ -5,7 +5,7 @@ import { renderApp } from '../../app/test-helpers';
 import { OrderPage } from './OrderPage';
 import { purchasingMessages } from './messages';
 import { PurchasingPage } from './PurchasingPage';
-import { buy, daysFrom, flourInSacks, planDish } from './testdata';
+import { addMarket, buy, daysFrom, flourInSacks, planDish } from './testdata';
 
 const t = purchasingMessages;
 const wholesaler = 'Grosshandel Beispiel';
@@ -63,6 +63,21 @@ describe('PurchasingPage', () => {
       .orders;
     expect(order?.status).toBe('draft');
     expect(order?.lineCount).toBe(1);
+  });
+
+  it('offers «Markt erfassen» on the shopping list until a market exists', async () => {
+    const view = await openPage();
+    await view.t.useCases['business.update']({
+      commandId: view.t.cmd(),
+      businessId: view.t.businessId,
+      modules: ['market'],
+    });
+    const link = await screen.findByRole('link', { name: t.shopping.createMarket });
+    expect(link.getAttribute('href')).toBe(paths.marketNew());
+    await addMarket(view.t);
+    await waitFor(() => {
+      expect(screen.queryByRole('link', { name: t.shopping.createMarket })).toBeNull();
+    });
   });
 
   it('shows the shopping list only, when the business has the market and no ordering', async () => {

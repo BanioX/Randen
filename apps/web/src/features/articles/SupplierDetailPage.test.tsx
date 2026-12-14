@@ -82,6 +82,47 @@ describe('SupplierDetailPage', () => {
     expect(screen.getByText(d.noContact)).toBeTruthy();
   });
 
+  it('turns a supplier into a market: days and minimum order are cleared', async () => {
+    const {
+      user,
+      t: context,
+      supplierId,
+    } = await renderDetail(async ({ t: ctx }) => {
+      const created = await ctx.useCases['suppliers.create']({
+        commandId: ctx.cmd(),
+        businessId: ctx.businessId,
+        name: 'Cash Mitte',
+        orderDays: ['mon'],
+        deliveryDays: ['tue'],
+        minOrderRappen: 5_000,
+      });
+      return created.supplierId;
+    });
+    await user.click(await screen.findByRole('button', { name: d.edit }));
+    const sheet = await screen.findByRole('dialog', { name: t.form.editTitle });
+    await user.click(within(sheet).getByRole('radio', { name: t.form.kinds.market }));
+    await user.click(within(sheet).getByRole('button', { name: t.form.save }));
+    expect(await screen.findByText(d.marketSubtitle)).toBeTruthy();
+    const stored = await context.storage.suppliers.get(supplierId);
+    expect(stored).toMatchObject({ kind: 'market', orderDays: [], deliveryDays: [] });
+    expect(stored?.minOrderRappen).toBeUndefined();
+    // A market shows no order and delivery days and no minimum order.
+    expect(screen.queryByText(d.nextOrder)).toBeNull();
+    expect(screen.queryByText(d.minOrder)).toBeNull();
+    expect(screen.queryByText(d.orderDays)).toBeNull();
+  });
+
+  it('says at «Art» why a supplier with articles cannot become a market', async () => {
+    const { user } = await renderDetail((view) => view.kitchen.suppliers.wholesaler.id);
+    await user.click(await screen.findByRole('button', { name: d.edit }));
+    const sheet = await screen.findByRole('dialog', { name: t.form.editTitle });
+    await user.click(within(sheet).getByRole('radio', { name: t.form.kinds.market }));
+    await user.click(within(sheet).getByRole('button', { name: t.form.save }));
+    expect(await within(sheet).findByText(t.form.kindLocked.market)).toBeTruthy();
+    // The generic error is not repeated below.
+    expect(within(sheet).getByRole('alert').textContent).toBe('');
+  });
+
   it('edits the supplier in a sheet', async () => {
     const {
       user,

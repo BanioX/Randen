@@ -65,7 +65,7 @@ interface SupplierFormProps {
   onCancel: () => void;
 }
 
-/** The fields of a supplier, for «Lieferant erfassen» and for editing in a sheet. */
+/** The fields of a supplier or market, for «Lieferant oder Markt erfassen» and for editing in a sheet. */
 export function SupplierForm({
   supplier,
   initialKind,
@@ -101,7 +101,12 @@ export function SupplierForm({
   const emailError =
     email !== '' && !SupplierSchema.shape.email.safeParse(email).success ? t.emailInvalid : null;
   const duplicate = failure instanceof CommandError && failure.code === 'duplicate_name';
-  const kindLocked = failure instanceof CommandError && failure.code === 'in_use';
+  // The kind of an existing supplier is refused while orders, articles or list lines depend on it.
+  const kindLocked =
+    failure instanceof CommandError &&
+    failure.code === 'in_use' &&
+    supplier !== undefined &&
+    draft.kind !== (supplier.kind ?? 'supplier');
   const market = draft.kind === 'market';
 
   async function save(): Promise<Id> {
@@ -304,7 +309,7 @@ export function SupplierForm({
         primaryBusy={saving}
         secondaryLabel={t.cancel}
         onSecondary={onCancel}
-        error={failure === null ? null : errorText(failure)}
+        error={failure === null || kindLocked ? null : errorText(failure)}
       />
     </form>
   );

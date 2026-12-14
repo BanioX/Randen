@@ -122,10 +122,13 @@ function SupplierDetail({ detail, onLeaving }: SupplierDetailProps) {
     supplier.email !== undefined ||
     supplier.customerNumber !== undefined;
 
+  const market = supplier.kind === 'market';
+
   return (
     <>
       <PageHeader
         title={supplier.name}
+        subtitle={market ? d.marketSubtitle : undefined}
         back={{ to: paths.suppliers(), label: t.back }}
         actions={
           <Button
@@ -142,32 +145,40 @@ function SupplierDetail({ detail, onLeaving }: SupplierDetailProps) {
 
       <div className="space-y-6">
         <KpiGrid>
-          <StatTile
-            label={d.nextOrder}
-            value={
-              supplier.nextOrder === undefined ? articlesMessages.none : dayText(supplier.nextOrder)
-            }
-            hint={supplier.nextOrder === undefined ? t.noDay : undefined}
-          />
-          <StatTile
-            label={d.nextDelivery}
-            value={
-              supplier.nextDelivery === undefined
-                ? articlesMessages.none
-                : dayText(supplier.nextDelivery)
-            }
-            hint={supplier.nextDelivery === undefined ? t.noDay : undefined}
-          />
+          {market ? null : (
+            <>
+              <StatTile
+                label={d.nextOrder}
+                value={
+                  supplier.nextOrder === undefined
+                    ? articlesMessages.none
+                    : dayText(supplier.nextOrder)
+                }
+                hint={supplier.nextOrder === undefined ? t.noDay : undefined}
+              />
+              <StatTile
+                label={d.nextDelivery}
+                value={
+                  supplier.nextDelivery === undefined
+                    ? articlesMessages.none
+                    : dayText(supplier.nextDelivery)
+                }
+                hint={supplier.nextDelivery === undefined ? t.noDay : undefined}
+              />
+            </>
+          )}
           <StatTile label={d.articles} value={String(articles.length)} />
-          <StatTile
-            label={d.minOrder}
-            {...(supplier.minOrderRappen === undefined ? {} : { unit: money.symbol })}
-            value={
-              supplier.minOrderRappen === undefined
-                ? d.noMinOrder
-                : money.format(supplier.minOrderRappen, { currency: false })
-            }
-          />
+          {market ? null : (
+            <StatTile
+              label={d.minOrder}
+              {...(supplier.minOrderRappen === undefined ? {} : { unit: money.symbol })}
+              value={
+                supplier.minOrderRappen === undefined
+                  ? d.noMinOrder
+                  : money.format(supplier.minOrderRappen, { currency: false })
+              }
+            />
+          )}
         </KpiGrid>
 
         <div className="flex flex-col gap-6 lg:grid lg:grid-cols-3 lg:items-start">
@@ -264,28 +275,36 @@ function SupplierDetail({ detail, onLeaving }: SupplierDetailProps) {
               </Card>
             </Section>
 
-            <Section title={d.days}>
-              <Card className="space-y-4">
-                <div>
-                  <p className="mb-2 text-[0.8125rem] font-semibold text-ink-muted">
-                    {d.orderDays}
-                  </p>
-                  <WeekdayMarks label={d.orderDays} days={supplier.orderDays} />
-                </div>
-                <div>
-                  <p className="mb-2 text-[0.8125rem] font-semibold text-ink-muted">
-                    {d.deliveryDays}
-                  </p>
-                  <WeekdayMarks label={d.deliveryDays} days={supplier.deliveryDays} />
-                </div>
-                {supplier.note === undefined ? null : (
-                  <p className="border-t border-line pt-3 text-[0.9375rem] whitespace-pre-line">
-                    <span className="block text-ink-muted">{d.note}</span>
-                    {supplier.note}
-                  </p>
-                )}
-              </Card>
-            </Section>
+            {market && supplier.note === undefined ? null : (
+              <Section title={market ? d.note : d.days}>
+                <Card className="space-y-4">
+                  {market ? null : (
+                    <>
+                      <div>
+                        <p className="mb-2 text-[0.8125rem] font-semibold text-ink-muted">
+                          {d.orderDays}
+                        </p>
+                        <WeekdayMarks label={d.orderDays} days={supplier.orderDays} />
+                      </div>
+                      <div>
+                        <p className="mb-2 text-[0.8125rem] font-semibold text-ink-muted">
+                          {d.deliveryDays}
+                        </p>
+                        <WeekdayMarks label={d.deliveryDays} days={supplier.deliveryDays} />
+                      </div>
+                    </>
+                  )}
+                  {supplier.note === undefined ? null : (
+                    <p
+                      className={`text-[0.9375rem] whitespace-pre-line ${market ? '' : 'border-t border-line pt-3'}`}
+                    >
+                      {market ? null : <span className="block text-ink-muted">{d.note}</span>}
+                      {supplier.note}
+                    </p>
+                  )}
+                </Card>
+              </Section>
+            )}
           </div>
         </div>
 

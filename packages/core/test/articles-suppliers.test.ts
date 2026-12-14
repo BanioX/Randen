@@ -553,4 +553,33 @@ describe('suppliers: markets by hand (F-07)', () => {
       }),
     ).rejects.toMatchObject({ code: 'in_use' });
   });
+
+  it('refuses to turn a supplier that articles name into a market', async () => {
+    const { t, kitchen, run } = await setup();
+    await expect(
+      run['suppliers.update']({
+        commandId: t.cmd(),
+        businessId: t.businessId,
+        supplierId: kitchen.suppliers.wholesaler.id,
+        kind: 'market',
+      }),
+    ).rejects.toMatchObject({ code: 'in_use' });
+  });
+
+  it('reports no change when a market is set to «market» again', async () => {
+    const { t, run } = await setup();
+    const { supplierId } = await run['suppliers.create']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      name: 'Markt West',
+      kind: 'market',
+    });
+    const again = await run['suppliers.update']({
+      commandId: t.cmd(),
+      businessId: t.businessId,
+      supplierId,
+      kind: 'market',
+    });
+    expect(again.changed).toEqual([]);
+  });
 });

@@ -228,7 +228,6 @@ const articleOptionalFields = {
 };
 
 const supplierOptionalFields = {
-  categoryOrder: SupplierSchema.shape.categoryOrder.unwrap(),
   customerNumber: SupplierSchema.shape.customerNumber.unwrap(),
   phone: SupplierSchema.shape.phone.unwrap(),
   email: SupplierSchema.shape.email.unwrap(),

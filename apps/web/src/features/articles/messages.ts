@@ -315,7 +315,7 @@ export const articlesMessages = {
     title: 'Lieferanten',
     back: 'Lieferanten',
     toArticles: 'Artikel',
-    create: 'Lieferant erfassen',
+    create: 'Lieferant oder Markt erfassen',
     search: 'Lieferanten suchen',
     searchPlaceholder: 'Name oder Kundennummer',
     caption: 'Lieferanten',
@@ -371,6 +371,7 @@ export const articlesMessages = {
       orderDays: 'Bestelltage',
       deliveryDays: 'Liefertage',
       noDays: 'keine festen Tage',
+      marketSubtitle: 'Markt: Du holst die Ware selbst.',
       note: 'Notiz',
       articlesCaption: 'Artikel dieses Lieferanten',
       columns: { article: 'Artikel', stock: 'Bestand', price: 'Preis' },
@@ -411,7 +412,7 @@ export const articlesMessages = {
         supplier:
           'Die Einkaufsliste nennt diesen Markt noch. Hake die Zeilen ab oder entferne sie, dann kannst du die Art ändern.',
         market:
-          'Eine offene Bestellung nennt diesen Lieferanten noch. Schliesse sie ab, dann kannst du die Art ändern.',
+          'Ein Artikel oder eine offene Bestellung nennt diesen Lieferanten noch. Löse das, dann kannst du die Art ändern.',
       },
       name: 'Name',
       duplicate: 'Diesen Lieferanten gibt es schon. Wähle einen anderen Namen.',

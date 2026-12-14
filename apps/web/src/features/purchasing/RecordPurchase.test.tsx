@@ -25,6 +25,16 @@ describe('Einkauf erfassen', { timeout: 20_000 }, () => {
     expect(await screen.findByText(t.needLine)).toBeTruthy();
   });
 
+  it('offers «Markt erfassen» until a market exists', async () => {
+    const view = await openRecord();
+    const link = await screen.findByRole('link', { name: t.head.createMarket });
+    expect(link.getAttribute('href')).toBe(paths.marketNew());
+    await addMarket(view.t);
+    await waitFor(() => {
+      expect(screen.queryByRole('link', { name: t.head.createMarket })).toBeNull();
+    });
+  });
+
   it('books goods bought at a market into stock, with the market as supplier', async () => {
     const view = await openRecord();
     await addMarket(view.t);

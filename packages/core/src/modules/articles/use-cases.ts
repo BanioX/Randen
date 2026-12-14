@@ -969,7 +969,6 @@ export function createArticlesUseCases(ctx: AppContext) {
         deliveryDays: sortWeekdays(input.deliveryDays),
         ...defined({
           kind: input.kind === 'market' ? ('market' as const) : undefined,
-          categoryOrder: input.categoryOrder,
           customerNumber: input.customerNumber,
           phone: input.phone,
           email: input.email,
@@ -992,6 +991,11 @@ export function createArticlesUseCases(ctx: AppContext) {
         const orders = alive(await storage.orders.ofBusiness(businessId));
         if (orders.some((order) => order.supplierId === row.id && isOpenOrder(order))) {
           throw new CommandError('in_use', 'An open order still names the supplier');
+        }
+        // Same rule as suppliers.delete: articles name only a delivering supplier.
+        const articles = alive(await storage.articles.ofBusiness(businessId));
+        if (articles.some((article) => article.supplierId === row.id)) {
+          throw new CommandError('in_use', 'Articles still name the supplier');
         }
       }
       if (input.kind === 'supplier' && row.kind === 'market') {

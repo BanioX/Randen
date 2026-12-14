@@ -7,7 +7,7 @@ import { SupplierForm } from './SupplierForm';
 
 const t = articlesMessages.suppliers;
 
-/** «Lieferant erfassen»: a name is enough, the rest can follow. */
+/** «Lieferant oder Markt erfassen»: a name is enough, the rest can follow. */
 export function SupplierNewPage() {
   const navigate = useNavigate();
   const toast = useToast();
