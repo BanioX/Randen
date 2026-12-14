@@ -43,7 +43,8 @@ export default defineConfig({
     },
     staticHeaders(new URL('public/_headers', import.meta.url)),
     VitePWA({
-      registerType: 'autoUpdate',
+      // A calm hint instead of a silent swap under the hands of the person (ADR-0040).
+      registerType: 'prompt',
       injectRegister: 'auto',
       workbox: {
         // Everything the app needs is precached, so it works in a cellar without reception.

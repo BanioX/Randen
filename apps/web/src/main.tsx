@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 import { AppDataProvider } from './app/AppData';
 import { createAppRouter } from './app/routes';
+import { UpdateHintHost } from './app/UpdateHintHost';
 import './index.css';
 
 const container = document.getElementById('root');
@@ -16,5 +17,6 @@ createRoot(container).render(
     <AppDataProvider>
       <RouterProvider router={createAppRouter()} />
     </AppDataProvider>
+    <UpdateHintHost />
   </StrictMode>,
 );

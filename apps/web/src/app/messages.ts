@@ -9,6 +9,11 @@ export const messages = {
   appName: BRAND.name,
   loading: 'Wird geladen …',
   navLabel: 'Hauptnavigation',
+  update: {
+    text: 'Eine neue Version ist bereit.',
+    action: 'Neu laden',
+    dismiss: 'Später',
+  },
   skipToContent: 'Zum Inhalt springen',
   nav: {
     today: 'Heute',
