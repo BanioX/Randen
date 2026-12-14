@@ -260,6 +260,7 @@ export function ProductionNewPage() {
             ) : null}
             <DataTable
               caption={t.newPage.previewCaption}
+              hideCaption
               columns={columns}
               rows={preview.ingredients}
               getRowKey={(row) => row.articleId}

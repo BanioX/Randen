@@ -222,6 +222,7 @@ export function ProductionRunPage() {
           ) : (
             <DataTable
               caption={t.runPage.insTitle}
+              hideCaption
               columns={shownColumns}
               rows={ins}
               getRowKey={(row) => row.lotId}
