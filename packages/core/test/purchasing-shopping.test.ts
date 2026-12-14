@@ -146,6 +146,23 @@ describe('shopping.list after a market is deleted (F-23)', () => {
   });
 });
 
+describe('shopping.list stock (F-24)', () => {
+  it('shows the real stock of a line whose article is not in the suggestion', async () => {
+    const s = await setup({ ordering: false });
+    await addMarket(s);
+    const { entrecote } = s.kitchen.articles;
+    // Plenty of entrecote in stock, so it is not proposed; a person still puts it on the list.
+    await s.run['shopping.add']({
+      commandId: s.t.cmd(),
+      businessId: s.businessId,
+      articleId: entrecote.id,
+      quantity: 1000,
+    });
+    const line = items(await list(s)).find((item) => item.articleId === entrecote.id);
+    expect(line?.stock).toBe(4000);
+  });
+});
+
 describe('shopping.list', () => {
   it('lists what fell under «Nachkaufen ab», in the walk through the market', async () => {
     const s = await setup({ ordering: false });

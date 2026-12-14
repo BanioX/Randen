@@ -115,12 +115,17 @@ export function createPurchasingUseCases(ctx: AppContext) {
       ],
     );
     const articles = alive(articleRows);
+    const activeLots = alive(lotRows).filter((lot) => lot.status === 'active');
+    const stocks = new Map<Id, number>();
+    for (const lot of activeLots) {
+      stocks.set(lot.articleId, (stocks.get(lot.articleId) ?? 0) + lot.quantity);
+    }
     const lines = proposal({
       today,
       horizonDays,
       articles,
       recipes: new Map(alive(recipeRows).map((row) => [row.id, row])),
-      lots: alive(lotRows).filter((lot) => lot.status === 'active'),
+      lots: activeLots,
       orders: alive(orderRows),
       planEntries: alive(planRows),
     });
@@ -128,6 +133,8 @@ export function createPurchasingUseCases(ctx: AppContext) {
       today,
       lines,
       articles,
+      /** The stock of every article with active lots, also those the proposal leaves out. */
+      stocks,
       suppliers: new Map(alive(supplierRows).map((row) => [row.id, row])),
     };
   }
@@ -637,6 +644,7 @@ export function createPurchasingUseCases(ctx: AppContext) {
     const {
       lines: proposed,
       articles,
+      stocks,
       suppliers,
     } = await computeProposal(input.businessId, input.horizonDays);
     const market = chosenMarket(book.markets, input.marketId);
@@ -711,7 +719,7 @@ export function createPurchasingUseCases(ctx: AppContext) {
           ? { name: line.text ?? '', lastPrices: [] }
           : {
               ...articleFacts(article),
-              stock: from?.stock ?? 0,
+              stock: from?.stock ?? roundQuantity(stocks.get(article.id) ?? 0),
             }),
         ...(quantity === undefined ? {} : { quantity }),
         ...(packs === undefined ? {} : { packs }),
