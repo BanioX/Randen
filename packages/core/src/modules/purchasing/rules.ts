@@ -6,7 +6,7 @@ import {
   type CostArticle,
   type CostBook,
 } from '../../domain/costing';
-import { allocateFefo, usableQuantity, type FefoLot } from '../../domain/fefo';
+import { allocateFefo, isBelowMinimum, usableQuantity, type FefoLot } from '../../domain/fefo';
 import { recipeRequirements } from '../../domain/requirements';
 import { formatQuantity, roundQuantity } from '../../domain/units';
 import type { Id } from '../../ids';
@@ -315,7 +315,7 @@ export function proposal(input: ProposalInput): ProposalLine[] {
     if (wanted <= 0) {
       continue;
     }
-    const belowMin = min > 0 && usable + ordered < min;
+    const belowMin = isBelowMinimum(article.minStock, usable, ordered);
     const rounded = roundUpToPacks(wanted, article.packSize, article.packLabel);
     lines.push({
       article,

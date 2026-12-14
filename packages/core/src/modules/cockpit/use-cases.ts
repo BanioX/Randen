@@ -4,6 +4,7 @@ import { addDays, addMonths, daysBetween, localDate, toLocalDate } from '../../d
 import { dishFigures, foodCostBps, netOfVat, recipeCost } from '../../domain/costing';
 import { costOfGoods, costPerMeal, mealGoods, mealTotal } from '../../domain/meals';
 import { expiryInfo } from '../../domain/expiry';
+import { isBelowMinimum, usableQuantity } from '../../domain/fefo';
 import { lineValue, roundQuantity } from '../../domain/units';
 import type { Id } from '../../ids';
 import { rappen, type Rappen } from '../../money';
@@ -198,13 +199,32 @@ export function createCockpitUseCases(ctx: AppContext) {
         (info.status === 'today' || info.status === 'soon') &&
         (info.daysLeft ?? Number.MAX_SAFE_INTEGER) <= USE_UP_DAYS,
     );
+    // The rule of the order proposal (`isBelowMinimum`): what may be used plus what is on order.
+    const onOrder = new Map<Id, number>();
+    for (const order of alive(orderRows)) {
+      if (order.status === 'draft' || order.status === 'sent') {
+        for (const line of order.lines) {
+          onOrder.set(
+            line.articleId,
+            roundQuantity((onOrder.get(line.articleId) ?? 0) + line.quantity),
+          );
+        }
+      }
+    }
+    const lotsOf = new Map<Id, StockLot[]>();
+    for (const lot of lots) {
+      lotsOf.set(lot.articleId, [...(lotsOf.get(lot.articleId) ?? []), lot]);
+    }
     const belowMin = articles
       .filter(
         (article) =>
           article.active &&
-          article.minStock !== undefined &&
-          article.minStock > 0 &&
-          (stockOf.get(article.id) ?? 0) < article.minStock,
+          article.kind === 'purchased' &&
+          isBelowMinimum(
+            article.minStock,
+            usableQuantity(lotsOf.get(article.id) ?? [], day),
+            onOrder.get(article.id) ?? 0,
+          ),
       )
       .sort(byName);
 

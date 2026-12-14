@@ -63,3 +63,16 @@ export function usableQuantity(lots: readonly FefoLot[], today: LocalDate): numb
       .reduce((sum, lot) => sum + lot.quantity, 0),
   );
 }
+
+/**
+ * The minimum-stock rule, one for the order proposal and the cockpit: an article is under its
+ * minimum when what may still be used, plus what open orders bring, lies below it. Without a
+ * minimum (or 0) it never is.
+ */
+export function isBelowMinimum(
+  minStock: number | undefined,
+  usable: number,
+  onOrder: number,
+): boolean {
+  return minStock !== undefined && minStock > 0 && usable + onOrder < minStock;
+}

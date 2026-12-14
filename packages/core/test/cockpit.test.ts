@@ -220,6 +220,32 @@ describe('cockpit.today, the day', () => {
     });
   });
 
+  it('counts «Unter Mindestbestand» like the order proposal: open orders count, an expired lot does not', async () => {
+    const { t, run, businessId, kitchen } = await setup();
+    const proposalIds = async () =>
+      (await run['purchasing.suggestions']({ businessId })).groups
+        .flatMap((group) => group.lines)
+        .filter((line) => line.reason !== 'plan')
+        .map((line) => line.articleId);
+    const belowMin = async () =>
+      (await run['cockpit.today']({ businessId })).todo.find((row) => row.kind === 'below_min');
+    expect(await proposalIds()).toContain(kitchen.articles.flour.id);
+    expect(await belowMin()).toMatchObject({ names: ['Weissmehl'] });
+    // 10 kg of flour are on order: the proposal drops it, so does the cockpit.
+    await t.storage.orders.add(
+      PurchaseOrderSchema.parse({
+        ...base(t),
+        supplierId: kitchen.suppliers.wholesaler.id,
+        status: 'draft',
+        lines: [{ articleId: kitchen.articles.flour.id, quantity: 10_000, pricePer1000: 160 }],
+        orderedOn: t.clock.today(),
+        expectedOn: addDays(t.clock.today(), 2),
+      }),
+    );
+    expect(await proposalIds()).not.toContain(kitchen.articles.flour.id);
+    expect(await belowMin()).toBeUndefined();
+  });
+
   it('lists sent orders expected today or overdue, with their value', async () => {
     const { t, run, businessId, kitchen } = await setup();
     const today = t.clock.today();
