@@ -92,6 +92,27 @@ describe('OrderPage', { timeout: 20_000 }, () => {
     ).toBeTruthy();
   });
 
+  it('shows a quantity that is not whole packs as it is stored, not rounded to packs (F-20)', async () => {
+    const { orderId, ...view } = await openOrder(async (inner) => {
+      await flourInSacks(inner.t, inner.kitchen);
+      const created = await inner.t.useCases['orders.create']({
+        commandId: inner.t.cmd(),
+        businessId: inner.t.businessId,
+        supplierId: inner.kitchen.suppliers.wholesaler.id,
+        lines: [{ articleId: inner.kitchen.articles.flour.id, quantity: 15_000 }],
+      });
+      return created.orderId;
+    });
+    const field = await screen.findByLabelText<HTMLInputElement>(p.quantityOf('Weissmehl'));
+    expect(field.value).toBe('15');
+    expect(screen.queryByRole('button', { name: p.moreOf('Weissmehl') })).toBeNull();
+    const stored = await view.t.useCases['orders.get']({
+      businessId: view.t.businessId,
+      orderId,
+    });
+    expect(stored.lines[0]?.quantity).toBe(15_000);
+  });
+
   it('marks a sent order as sent once, twice is harmless, and offers the receipt', async () => {
     const { orderId, ...view } = await openOrder(draftOrder);
 

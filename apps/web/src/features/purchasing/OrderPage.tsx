@@ -127,6 +127,16 @@ interface DraftRowProps {
   onRemove: () => void;
 }
 
+/**
+ * True when the quantity is a whole number of packs (or still empty). Only then does the pack
+ * stepper show what is stored; any other quantity is shown and edited as it is (F-20).
+ */
+function wholePacks(quantity: number | null, packSize: number): boolean {
+  return (
+    quantity === null || Math.abs(Math.round(quantity / packSize) * packSize - quantity) < 0.0005
+  );
+}
+
 /** One line of a draft: what, how much (a pack stepper where the article has packs), the value. */
 function DraftRow({ line, onQuantity, onRemove }: DraftRowProps) {
   const money = useMoney();
@@ -145,7 +155,7 @@ function DraftRow({ line, onQuantity, onRemove }: DraftRowProps) {
         </p>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 md:mt-0 md:shrink-0">
-        {line.packSize === undefined ? (
+        {line.packSize === undefined || !wholePacks(line.quantity, line.packSize) ? (
           <QuantityField
             label={purchasingMessages.proposal.quantityOf(line.name)}
             hideLabel
