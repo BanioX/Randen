@@ -27,7 +27,13 @@ describe('Mehr (ADR-0036)', () => {
     for (const target of defaultTargets) {
       expect(screen.queryByRole('link', { name: target.label })).toBeNull();
     }
-    for (const setting of [/^Betrieb/, /^Funktionen/, /^Daten/, /^Demo-Betrieb/, /^Über Randen/]) {
+    for (const setting of [
+      /^Betrieb/,
+      /^Funktionen/,
+      /^Daten/,
+      /^Demo-Betrieb/,
+      /^Über Onestrand Kitchen/,
+    ]) {
       expect(screen.queryByRole('link', { name: setting })).toBeNull();
     }
   });

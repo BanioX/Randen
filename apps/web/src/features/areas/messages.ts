@@ -61,7 +61,7 @@ export const areasMessages = {
     proposalHint: (kind: string, range: string) =>
       `Richtwert für ${kind}: ${range}. Passe ihn an dein Selbstkontrollkonzept an.`,
     noProposalHint:
-      'Für diese Art schlägt Randen keinen Bereich vor. Trag einen ein, wenn du die Temperatur kontrollierst.',
+      'Für diese Art schlägt die App keinen Bereich vor. Trag einen ein, wenn du die Temperatur kontrollierst.',
     upsideDown: 'Die tiefste Temperatur liegt über der höchsten.',
     photo: 'Foto des Bereichs',
     photoHint: 'Ein Foto der Tür oder des Raums hilft beim ersten Rundgang.',

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { BRAND, brandHtml } from './brand';
 import { parseHeadersFile } from '../scripts/static-headers.ts';
 
 /**
@@ -10,7 +11,7 @@ import { parseHeadersFile } from '../scripts/static-headers.ts';
  */
 const webRoot = resolve(import.meta.dirname, '..');
 const headersFile = readFileSync(resolve(webRoot, 'public', '_headers'), 'utf8');
-const html = readFileSync(resolve(webRoot, 'index.html'), 'utf8');
+const html = brandHtml(readFileSync(resolve(webRoot, 'index.html'), 'utf8'));
 const rules = parseHeadersFile(headersFile);
 
 /** The headers a path gets, names in lower case; later rules win as on the host. */
@@ -187,8 +188,11 @@ describe('index.html', () => {
     expect(page.querySelectorAll('meta[http-equiv="refresh" i]')).toHaveLength(0);
   });
 
-  it('is called «Randen» and speaks Swiss German', () => {
-    expect(page.title).toBe('Randen');
+  it('is called «Onestrand Kitchen» and speaks Swiss German', () => {
+    expect(page.title).toBe(BRAND.name);
+    expect(
+      page.querySelector('meta[name="apple-mobile-web-app-title"]')?.getAttribute('content'),
+    ).toBe(BRAND.shortName);
     expect(page.documentElement.lang).toBe('de-CH');
   });
 });

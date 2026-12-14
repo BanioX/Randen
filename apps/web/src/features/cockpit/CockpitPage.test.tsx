@@ -106,7 +106,7 @@ describe('CockpitPage', () => {
     );
 
     // Not set up yet: the offer to set Randen up stands on top (ADR-0015).
-    expect(screen.getByText('Randen einrichten')).toBeTruthy();
+    expect(screen.getByText('Onestrand Kitchen einrichten')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Einrichten' }).getAttribute('href')).toBe('/setup');
 
     // «Heute»: the temperatures of both cold areas, and the flour to buy. The test kitchen has
@@ -339,7 +339,7 @@ describe('CockpitPage, a kebab shop alone', () => {
     await useUp();
     expect(screen.getByText('Samstag, 14. November 2026')).toBeTruthy();
     // Set up already, so no offer to do it; the purchase at the market is the main action.
-    expect(screen.queryByText('Randen einrichten')).toBeNull();
+    expect(screen.queryByText('Onestrand Kitchen einrichten')).toBeNull();
     expect(screen.getByRole('link', { name: 'Einkauf erfassen' }).getAttribute('href')).toBe(
       '/stock/receive',
     );

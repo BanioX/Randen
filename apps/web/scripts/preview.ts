@@ -1,5 +1,5 @@
 /**
- * Renders previews of app routes on the devices Randen is made for (ADR-0013), so every visible
+ * Renders previews of app routes on the devices the app is made for (ADR-0013), so every visible
  * change can be looked at before it ships.
  *
  * Usage:  pnpm preview:shots [route ...] [--dark] [--full] [--only=iphone,ipad,ipad-quer,web]

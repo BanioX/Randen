@@ -35,10 +35,10 @@ describe('Betrieb (H3)', () => {
     expect(screen.getByRole<HTMLSelectElement>('combobox', { name: /Mehrwertsteuer/ }).value).toBe(
       'standard',
     );
-    expect(screen.getByText('CHF. Beträge rechnet Randen in ganzen Rappen.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Randen einrichten/ }).getAttribute('href')).toBe(
-      '/setup',
-    );
+    expect(screen.getByText('CHF. Beträge rechnet die App in ganzen Rappen.')).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: /Onestrand Kitchen einrichten/ }).getAttribute('href'),
+    ).toBe('/setup');
   });
 
   it('saves the changed target and kind, and goes back to Mehr', async () => {

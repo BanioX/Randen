@@ -1,3 +1,4 @@
+import { BRAND } from '../../brand';
 /** Texts of «Speisekarte» (de-CH, «ss», «du»). One catalogue for every page of the feature. */
 export const menuMessages = {
   title: 'Speisekarte',
@@ -16,7 +17,7 @@ export const menuMessages = {
     caption: 'Speisekarten',
     emptyTitle: 'Noch keine Speisekarte',
     emptyText:
-      'Mit der ersten Karte zeigt Randen den Gästen die Gerichte, ihre Allergene und die Herkunft.',
+      'Mit der ersten Karte zeigt die App den Gästen die Gerichte, ihre Allergene und die Herkunft.',
     guestsTitle: 'Gästeansicht',
     guestsHint: 'Die veröffentlichten Karten, wie Gäste sie sehen.',
     guestsEmpty: 'Noch keine veröffentlichte Karte. Veröffentlichte Karten erscheinen hier.',
@@ -162,7 +163,7 @@ export const menuMessages = {
     incomplete: 'Angaben unvollständig, bitte beim Personal nachfragen',
     notice:
       'Über Zutaten, die Allergien oder Unverträglichkeiten auslösen können, gibt das Personal gern Auskunft.',
-    back: 'Zurück zu Randen',
+    back: `Zurück zu ${BRAND.name}`,
     print: 'Drucken',
     previewNotice:
       'Vorschau: Die Karte ist noch nicht veröffentlicht. Gäste sehen sie erst danach.',

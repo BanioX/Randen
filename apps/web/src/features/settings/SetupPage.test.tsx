@@ -8,7 +8,7 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-describe('Randen einrichten (ADR-0015)', () => {
+describe('Onestrand Kitchen einrichten (ADR-0015)', () => {
   it('sets up a kebab shop that buys at the cash & carry, one question per screen', async () => {
     const { user, t } = await renderApp(<SetupPage />, {
       route: '/setup',
@@ -37,7 +37,7 @@ describe('Randen einrichten (ADR-0015)', () => {
     await user.type(name, 'Imbiss am Bach');
     await user.click(screen.getByRole('button', { name: 'Weiter' }));
 
-    expect(screen.getByRole('heading', { name: 'Das richtet Randen für dich ein' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Das richtet die App für dich ein' })).toBeTruthy();
     expect(screen.getByRole('switch', { name: /Einkauf im Markt/ })).toBeTruthy();
     expect(screen.queryByRole('switch', { name: /Bestellen bei Lieferanten/ })).toBeTruthy();
     expect(

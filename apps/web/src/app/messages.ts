@@ -1,10 +1,12 @@
+import { BRAND } from '../brand';
+
 /**
  * Texts shared by the whole app, in German (Switzerland): «ss» instead of «ß», one person
  * addressed with «du». Each feature keeps its own texts in `features/<name>/messages.ts`;
  * `messages.test.ts` checks all of them.
  */
 export const messages = {
-  appName: 'Randen',
+  appName: BRAND.name,
   loading: 'Wird geladen …',
   navLabel: 'Hauptnavigation',
   skipToContent: 'Zum Inhalt springen',
@@ -65,9 +67,9 @@ export const messages = {
     reload: 'Neu laden',
     home: 'Heute öffnen',
     updating: 'Neue Version',
-    updatingText: 'Randen wird aktualisiert …',
+    updatingText: 'Die App wird aktualisiert …',
     storage:
-      'Der Speicher des Geräts ist nicht erreichbar. Öffne Randen in einem normalen Fenster, nicht im privaten Modus.',
+      'Der Speicher des Geräts ist nicht erreichbar. Öffne die App in einem normalen Fenster, nicht im privaten Modus.',
     notFoundTitle: 'Nicht gefunden',
     notFoundText: 'Diesen Eintrag gibt es nicht mehr.',
     codes: {

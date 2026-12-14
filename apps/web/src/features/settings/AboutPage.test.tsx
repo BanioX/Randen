@@ -3,15 +3,17 @@ import { describe, expect, it } from 'vitest';
 import { renderApp } from '../../app/test-helpers';
 import { AboutPage } from './AboutPage';
 
-describe('Über Randen', () => {
-  it('shows the figures of this device, that the data stays here, and that Randen is a help', async () => {
+describe('Über Onestrand Kitchen', () => {
+  it('shows the figures of this device, that the data stays here, and that the app is a help', async () => {
     await renderApp(<AboutPage />, { route: '/settings/about', path: '/settings/about' });
-    expect(await screen.findByRole('heading', { level: 1, name: 'Über Randen' })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Über Onestrand Kitchen' }),
+    ).toBeTruthy();
     expect(await screen.findByText('Artikel')).toBeTruthy();
     expect(screen.getByText('Lagerbewegungen vom 13.11.2026 bis zum 13.11.2026.')).toBeTruthy();
     expect(screen.getByText('Noch keine Fotos.')).toBeTruthy();
     expect(screen.getByText(/Die Daten bleiben auf diesem Gerät/)).toBeTruthy();
-    expect(screen.getByText(/Randen ist ein Hilfsmittel/)).toBeTruthy();
+    expect(screen.getByText(/Die App ist ein Hilfsmittel/)).toBeTruthy();
     expect(screen.getByText('Lizenz: proprietär, alle Rechte bei Alban Hyseni.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Styleguide ansehen' }).getAttribute('href')).toBe(
       '/styleguide',

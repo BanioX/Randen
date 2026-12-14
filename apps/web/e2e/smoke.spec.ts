@@ -8,7 +8,7 @@ test.describe('in the browser on a desk (1280 px)', () => {
   test('opens on an empty device and shows «Heute»', async ({ page, errors }) => {
     const response = await page.goto('/');
     expect(response?.status()).toBe(200);
-    await expect(page).toHaveTitle('Randen');
+    await expect(page).toHaveTitle('Onestrand Kitchen');
     await expect(page.getByRole('heading', title)).toBeVisible();
 
     // An empty device gets a business of its own, without an account or a server.
@@ -159,9 +159,11 @@ test('home screen icons for iPhone, iPad and Android are there', async ({ page, 
   const manifestUrl = await page.locator('link[rel="manifest"]').getAttribute('href');
   const manifest = (await (await request.get(manifestUrl ?? '')).json()) as {
     name: string;
+    short_name: string;
     icons: { src: string; sizes: string; purpose: string }[];
   };
-  expect(manifest.name).toBe('Randen');
+  expect(manifest.name).toBe('Onestrand Kitchen');
+  expect(manifest.short_name).toBe('Kitchen');
   expect(manifest.icons.map((icon) => `${icon.sizes} ${icon.purpose}`)).toEqual(
     expect.arrayContaining(['192x192 any', '512x512 any', '512x512 maskable']),
   );

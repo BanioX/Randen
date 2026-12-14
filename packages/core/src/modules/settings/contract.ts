@@ -206,7 +206,7 @@ export const settingsContract = {
   'settings.about': query({
     name: 'settings.about',
     summary: {
-      de: 'Zeilen je Tabelle, Zeitraum der Bewegungen und Fotos für «Über Randen».',
+      de: 'Zeilen je Tabelle, Zeitraum der Bewegungen und Fotos für die Seite «Über».',
       en: 'Rows per table, the span of movements and the photos, for «About».',
     },
     scopes: ['business:read'],

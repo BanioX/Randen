@@ -85,7 +85,7 @@ export const numbersMessages = {
   },
   empty: {
     title: 'Noch keine Zahlen',
-    text: 'Mit dem ersten Wareneingang und dem ersten Verkauf zeigt Randen Einkauf und Wareneinsatz.',
+    text: 'Mit dem ersten Wareneingang und dem ersten Verkauf zeigt die App Einkauf und Wareneinsatz.',
     action: 'Wareneingang buchen',
   },
   /** The page of the budget of one month. */
@@ -139,7 +139,7 @@ export const numbersMessages = {
       `Ab ${breakEven} Umsatz im Monat verdient die Küche Geld. Es fehlen noch ${rest}.`,
     answerDone: (breakEven: string) => `Ab ${breakEven} Umsatz im Monat verdient die Küche Geld.`,
     answerNone: 'Noch kein Break-even. Trag unten die Fixkosten des Monats ein.',
-    answerNoRevenue: 'Noch kein Umsatz im Monat. Ab dann rechnet Randen den Break-even.',
+    answerNoRevenue: 'Noch kein Umsatz im Monat. Ab dann rechnet die App den Break-even.',
     answerNoContribution:
       'Die Ware kostet bisher mehr als der Umsatz. Ohne Deckungsbeitrag gibt es keinen Break-even.',
     bar: {
@@ -170,7 +170,7 @@ export const numbersMessages = {
       no_portions: 'Noch kein Gericht mit vollständigen Kosten verkauft',
     },
     explain: {
-      title: 'So rechnet Randen',
+      title: 'So rechnet die App',
       text: (contribution: string, fixed: string, breakEven: string) =>
         `Vom Umsatz bleibt nach dem Wareneinsatz der Deckungsbeitrag von ${contribution}. Der Break-even ist der Umsatz, bei dem dieser Anteil die Fixkosten von ${fixed} deckt: ${breakEven}. Gerechnet wird mit dem Stand von heute und dem Anteil, den die Ware bis jetzt hat.`,
     },
@@ -185,7 +185,7 @@ export const numbersMessages = {
     },
     empty: {
       title: 'Noch keine Fixkosten',
-      text: 'Trag die Fixkosten des Monats ein: Miete, Löhne, Energie. Dann rechnet Randen aus, ab wann die Küche Geld verdient.',
+      text: 'Trag die Fixkosten des Monats ein: Miete, Löhne, Energie. Dann rechnet die App aus, ab wann die Küche Geld verdient.',
     },
   },
   /** The write-offs of a period. */

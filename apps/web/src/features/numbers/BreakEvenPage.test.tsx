@@ -124,7 +124,7 @@ describe('Break-even of the month', () => {
       fixedCostsRappen: 3_500_000,
     });
     expect(
-      await screen.findByText('Noch kein Umsatz im Monat. Ab dann rechnet Randen den Break-even.'),
+      await screen.findByText('Noch kein Umsatz im Monat. Ab dann rechnet die App den Break-even.'),
     ).toBeTruthy();
   });
 
@@ -139,7 +139,7 @@ describe('Break-even of the month', () => {
       fixedCostsRappen: 3_500_000,
     });
     expect(
-      await screen.findByText('Noch kein Umsatz im Monat. Ab dann rechnet Randen den Break-even.'),
+      await screen.findByText('Noch kein Umsatz im Monat. Ab dann rechnet die App den Break-even.'),
     ).toBeTruthy();
   });
 });

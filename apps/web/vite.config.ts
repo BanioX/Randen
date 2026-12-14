@@ -4,8 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { staticHeaders } from './scripts/static-headers.ts';
+import { BRAND, brandHtml } from './src/brand/index.ts';
 
-/** Optional parts of jsPDF that Randen never calls (ADR-0019): an empty module instead. */
+/** Optional parts of jsPDF that the app never calls (ADR-0019): an empty module instead. */
 const unusedPdfPart = fileURLToPath(new URL('src/ui/pdf/unused-part.ts', import.meta.url));
 
 export default defineConfig({
@@ -35,6 +36,11 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    {
+      // The name in `<title>` and the Home Screen title comes from `src/brand` (ADR-0038).
+      name: 'brand-html',
+      transformIndexHtml: brandHtml,
+    },
     staticHeaders(new URL('public/_headers', import.meta.url)),
     VitePWA({
       registerType: 'autoUpdate',
@@ -44,8 +50,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2,webmanifest}'],
       },
       manifest: {
-        name: 'Randen',
-        short_name: 'Randen',
+        name: BRAND.name,
+        short_name: BRAND.shortName,
         description: 'Lager, Rezepte, Speisekarte und Zahlen der Küche an einem Ort.',
         lang: 'de-CH',
         display: 'standalone',

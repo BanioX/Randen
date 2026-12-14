@@ -94,7 +94,7 @@ export function RestoreSection() {
     try {
       json = JSON.parse(text) as unknown;
     } catch {
-      setError(t.notRandenFile);
+      setError(t.notBackupFile);
       return;
     }
     const envelope = readEnvelope(json);

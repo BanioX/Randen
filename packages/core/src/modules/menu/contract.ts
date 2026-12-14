@@ -201,8 +201,8 @@ export const menuContract = {
   'menu.export': query({
     name: 'menu.export',
     summary: {
-      de: 'Die Gästeansicht als eine HTML-Datei, die ohne Randen geöffnet werden kann.',
-      en: 'The guest view as one HTML file that opens without Randen.',
+      de: 'Die Gästeansicht als eine HTML-Datei, die ohne die App geöffnet werden kann.',
+      en: 'The guest view as one HTML file that opens without the app.',
     },
     scopes: ['menu:read'],
     input: z.object({ ...queryBase, cardId: IdSchema }),

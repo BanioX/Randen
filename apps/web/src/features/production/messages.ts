@@ -48,7 +48,7 @@ export const productionMessages = {
     back: 'Produktion',
     recipe: 'Rezept',
     recipeHint:
-      'Ein Gericht oder eine Komponente. Die Zutaten rechnet Randen auf die Portionen um.',
+      'Ein Gericht oder eine Komponente. Die Zutaten rechnet die App auf die Portionen um.',
     portions: 'Portionen',
     portionsLess: (label: string) => `${label} verringern`,
     portionsMore: (label: string) => `${label} erhöhen`,
@@ -283,7 +283,7 @@ export const productionMessages = {
 
   lines: {
     title: 'Menülinien',
-    text: 'Menülinien sind feste Listen wie «Menü 1» oder «Vegi». Das Versprechen einer Linie prüft Randen gegen die Allergene der Gerichte.',
+    text: 'Menülinien sind feste Listen wie «Menü 1» oder «Vegi». Das Versprechen einer Linie prüft die App gegen die Allergene der Gerichte.',
     add: 'Linie hinzufügen',
     name: 'Name',
     slot: 'Mahlzeit',
@@ -311,7 +311,7 @@ export const productionMessages = {
     sheetTitle: (day: string, slot: string) => `${day}, ${slot}`,
     save: 'Sichern',
     empty:
-      'Mit dem Plan erwartet Randen die Mahlzeiten. Trag ausgegebene Mahlzeiten nach der Ausgabe ein.',
+      'Mit dem Plan erwartet die App die Mahlzeiten. Trag ausgegebene Mahlzeiten nach der Ausgabe ein.',
     saved: 'Mahlzeiten gesichert',
     perDay: (count: number) => `${String(count)} Mahlzeiten`,
   },

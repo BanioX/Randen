@@ -76,7 +76,7 @@ describe('Daten und Sicherung (ADR-0006)', () => {
     await waitFor(() => {
       expect(saved).toHaveLength(1);
     });
-    expect(firstSaved().name).toBe('randen-sicherung-2026-11-14.json');
+    expect(firstSaved().name).toBe('onestrand-kitchen-sicherung-2026-11-14.json');
     const document = JSON.parse(await text(firstSaved().blob)) as {
       format: string;
       business: { name: string; id: string };
@@ -132,7 +132,7 @@ describe('Daten und Sicherung (ADR-0006)', () => {
         expect(share).toHaveBeenCalledTimes(1);
       });
       const shared = share.mock.calls[0]?.[0].files?.[0];
-      expect(shared?.name).toBe('randen-sicherung-2026-11-14.json');
+      expect(shared?.name).toBe('onestrand-kitchen-sicherung-2026-11-14.json');
       expect(JSON.parse((await shared?.text()) ?? '{}')).toMatchObject({ format: 'randen-backup' });
       expect(await screen.findByText('Letzte Sicherung heute.')).toBeTruthy();
       expect(screen.getByText('Die Sicherung ist weitergegeben.')).toBeTruthy();
@@ -182,7 +182,7 @@ describe('Daten und Sicherung (ADR-0006)', () => {
       await user.click(await screen.findByRole('button', { name: 'Sicherung teilen' }));
       await user.click(await screen.findByRole('button', { name: 'Als gesichert vermerken' }));
       expect(
-        await screen.findByText('Vermerkt. Randen erinnert dich in 14 Tagen wieder.'),
+        await screen.findByText('Vermerkt. Die App erinnert dich in 14 Tagen wieder.'),
       ).toBeTruthy();
       expect(screen.getByText('Letzte Sicherung heute.')).toBeTruthy();
       expect(window.localStorage.getItem('randen:last-backup')).not.toBeNull();
@@ -362,11 +362,13 @@ describe('Daten und Sicherung (ADR-0006)', () => {
     expect(screen.queryByRole('button', { name: 'Sicherung zurückholen' })).toBeNull();
   });
 
-  it('says what a file that is no backup of Randen is', async () => {
+  it('says what a file that is no backup of the app is', async () => {
     const { user } = await renderData();
     const file = new File(['Einkaufsliste'], 'liste.json', { type: 'application/json' });
     await user.upload(await screen.findByLabelText('Sicherungsdatei wählen'), file);
-    expect(await screen.findByText('Diese Datei ist keine Sicherung von Randen.')).toBeTruthy();
+    expect(
+      await screen.findByText('Diese Datei ist keine Sicherung von Onestrand Kitchen.'),
+    ).toBeTruthy();
   });
 
   it('refuses a file larger than any backup before reading it', async () => {

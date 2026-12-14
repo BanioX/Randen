@@ -66,7 +66,7 @@ export const purchasingMessages = {
     empty:
       'Es ist nichts nachzukaufen. Alles liegt über dem Mindestbestand, und der Menüplan ist gedeckt.',
     emptyHint:
-      'Setz bei einem Artikel einen Mindestbestand, dann schlägt Randen vor, wann und wie viel du bestellst.',
+      'Setz bei einem Artikel einen Mindestbestand, dann schlägt die App vor, wann und wie viel du bestellst.',
     toArticles: 'Zu den Artikeln',
     withoutSupplier: 'Ohne Lieferant',
     withoutSupplierHint:

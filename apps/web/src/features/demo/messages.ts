@@ -101,7 +101,7 @@ export const demoMessages = {
   goodToKnowTitle: 'Gut zu wissen',
   goodToKnow: [
     'Der Demo-Betrieb lädt nur in einen Betrieb ohne eigene Daten, damit sich nichts mit deinen Daten vermischt.',
-    'Alles bleibt auf diesem Gerät, wie jeder Betrieb in Randen.',
+    'Alles bleibt auf diesem Gerät, wie jeder Betrieb in der App.',
     'Beim Entfernen verschwinden nur die Beispieldaten. Was du selbst erfasst hast, bleibt.',
   ],
 

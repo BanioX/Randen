@@ -16,6 +16,7 @@ import {
 import { Switch } from '../../ui/Switch';
 import { useToast } from '../../ui/Toast';
 import { MIN_PASSWORD_LENGTH, encryptBackup } from './backup-crypto';
+import { brandFileName } from '../../brand';
 import { readLastBackup, writeLastBackup } from './last-backup';
 import { PasswordField } from './PasswordField';
 import { settingsMessages } from './messages';
@@ -272,7 +273,9 @@ function BackupRun({
       try {
         const text = JSON.stringify(result.data, null, 2);
         const body = password === null ? text : await encryptBackup(text, password);
-        onReady(new File([body], `randen-sicherung-${today}.json`, { type: 'application/json' }));
+        onReady(
+          new File([body], brandFileName('sicherung', today, 'json'), { type: 'application/json' }),
+        );
       } catch {
         onFail();
       }

@@ -1,4 +1,5 @@
 import type { jsPDF } from 'jspdf';
+import { BRAND } from '../../brand';
 import { pdfText } from './kit';
 
 /**
@@ -28,7 +29,7 @@ export async function createPdf(meta: { title: string; format?: PdfFormat }): Pr
           orientation: size[0] > size[1] ? 'landscape' : 'portrait',
           compress: true,
         });
-  doc.setProperties({ title: pdfText(meta.title), creator: 'Randen' });
+  doc.setProperties({ title: pdfText(meta.title), creator: BRAND.name });
   doc.setLanguage('de-CH');
   return doc;
 }

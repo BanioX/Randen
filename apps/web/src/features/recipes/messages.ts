@@ -34,7 +34,7 @@ export const recipesMessages = {
     caption: 'Rezepte',
     emptyTitle: 'Noch keine Rezepte',
     emptyText:
-      'Mit dem ersten Rezept rechnet Randen Wareneinsatz, Marge und Allergene aus den Zutaten.',
+      'Mit dem ersten Rezept rechnet die App Wareneinsatz, Marge und Allergene aus den Zutaten.',
     noMatch: 'Kein Rezept passt zu dieser Suche.',
     noneInView: {
       all: 'Hier steht noch kein Rezept.',
@@ -212,7 +212,7 @@ export const recipesMessages = {
     removeRow: (what: string) => `${what} entfernen`,
     addIngredient: 'Zutat hinzufügen',
     ingredientsHint:
-      'Netto: was in die Pfanne kommt. Brutto rechnet Randen mit der Ausbeute des Artikels.',
+      'Netto: was in die Pfanne kommt. Brutto rechnet die App mit der Ausbeute des Artikels.',
     gross: (quantity: string, yieldShare: string) =>
       `brutto ${quantity} bei ${yieldShare} Ausbeute`,
     lineCost: (amount: string) => `Kosten ${amount}`,
@@ -265,7 +265,7 @@ export const recipesMessages = {
     article: 'Artikel',
     percent: 'Preisänderung',
     percentHint: 'Positiv für teurer, negativ für günstiger.',
-    ask: 'Wähle einen Artikel und eine Preisänderung. Dann rechnet Randen die Gerichte durch.',
+    ask: 'Wähle einen Artikel und eine Preisänderung. Dann rechnet die App die Gerichte durch.',
     newPrice: (price: string) => `Neuer Preis: ${price}`,
     todayPrice: (price: string) => `Heute: ${price}`,
     using: (count: number) =>

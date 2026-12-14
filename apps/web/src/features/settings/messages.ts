@@ -1,3 +1,4 @@
+import { BRAND } from '../../brand';
 /** Texts of «Einstellungen» and its pages (de-CH, «ss», «du»). */
 /** One text for a backup of a newer version, plain or protected (F-33, U-05). */
 const BACKUP_TOO_NEW =
@@ -23,7 +24,7 @@ export const settingsMessages = {
     teamCount: (count: number) => (count === 1 ? '1 Person' : `${String(count)} Personen`),
     data: 'Daten und Sicherung',
     dataDetail: 'Sichern, zurückholen, löschen',
-    about: 'Über Randen',
+    about: `Über ${BRAND.name}`,
     aboutDetail: 'Zahlen auf diesem Gerät und Hinweise',
     actingAs: (name: string) => `Du arbeitest als ${name}`,
     actingAsDetail: 'Team und Person wechseln',
@@ -93,10 +94,10 @@ export const settingsMessages = {
     other: 'Alle Funktionen, du wählst selbst',
   },
   setup: {
-    title: 'Randen einrichten',
+    title: `${BRAND.name} einrichten`,
     step: (index: number, count: number) => `Schritt ${String(index)} von ${String(count)}`,
     intro:
-      'Ein paar Fragen, dann zeigt Randen nur, was dein Betrieb braucht. Du kannst alles später unter «Einstellungen › Funktionen» ändern.',
+      'Ein paar Fragen, dann zeigt die App nur, was dein Betrieb braucht. Du kannst alles später unter «Einstellungen › Funktionen» ändern.',
     start: 'Einrichten',
     demo: 'Erst das Demo-Bistro ansehen',
     next: 'Weiter',
@@ -111,7 +112,7 @@ export const settingsMessages = {
     goodsMissing: 'Wähle mindestens eine Antwort.',
     orders: 'Bestellst du bei deinen Lieferanten im Voraus?',
     ordersYes: 'Ja, ich bestelle',
-    ordersYesDetail: 'Randen schlägt vor, was du bestellen solltest',
+    ordersYesDetail: 'Die App schlägt vor, was du bestellen solltest',
     ordersNo: 'Nein, sie bringen, was es braucht',
     ordersNoDetail: 'Die Lieferung erfasst du beim Wareneingang',
     team: 'Wie viele Personen arbeiten in deiner Küche?',
@@ -128,15 +129,15 @@ export const settingsMessages = {
     eatingHint: 'Den Satz kannst du bei jedem Gericht ändern.',
     name: 'Wie heisst dein Betrieb?',
     nameLabel: 'Name des Betriebs',
-    functions: 'Das richtet Randen für dich ein',
+    functions: 'Das richtet die App für dich ein',
     always:
       'Immer dabei: Lager mit Wareneingang und Ablauf, Artikel, Rezepte mit Kalkulation und Selbstkontrolle.',
     chosen: 'Deine Funktionen',
     more: 'Weitere Funktionen',
     none: 'Keine weiteren Funktionen. Lager, Artikel, Rezepte und Selbstkontrolle reichen dir.',
     done: 'Fertig',
-    saved: 'Randen ist eingerichtet.',
-    prompt: 'Sag Randen, was für einen Betrieb du führst. Dann siehst du nur, was du brauchst.',
+    saved: 'Die App ist eingerichtet.',
+    prompt: 'Sag der App, was für einen Betrieb du führst. Dann siehst du nur, was du brauchst.',
   },
   features: {
     title: 'Funktionen',
@@ -163,8 +164,8 @@ export const settingsMessages = {
     kind: 'Betriebsart',
     kindHint:
       'Die Betriebsart beschreibt den Betrieb. Welche Funktionen laufen, stellst du unter «Funktionen» ein.',
-    setupHint: 'Randen fragt Betriebsart, Ware und Team noch einmal und schlägt Funktionen vor.',
-    setupLink: 'Randen einrichten',
+    setupHint: 'Die App fragt Betriebsart, Ware und Team noch einmal und schlägt Funktionen vor.',
+    setupLink: `${BRAND.name} einrichten`,
     target: 'Ziel Wareneinsatz',
     targetHint:
       'Steuert den Status jedes Gerichts: im Ziel, knapp darüber oder darüber. Ein Richtwert, den du setzt.',
@@ -173,7 +174,7 @@ export const settingsMessages = {
     vatOther: 'Anderer Satz',
     vatOtherField: 'Anderer MWST-Satz',
     currency: 'Währung',
-    currencyText: (code: string) => `${code}. Beträge rechnet Randen in ganzen Rappen.`,
+    currencyText: (code: string) => `${code}. Beträge rechnet die App in ganzen Rappen.`,
     sectionBasics: 'Angaben',
     sectionNumbers: 'Zahlen',
     sectionCurrency: 'Währung',
@@ -183,9 +184,9 @@ export const settingsMessages = {
   team: {
     title: 'Team',
     intro:
-      'Namen speichert Randen nur auf diesem Gerät. Die Namen stehen neben den Buchungen, damit man nachfragen kann. Nicht, um Leute zu bewerten.',
+      'Namen speichert die App nur auf diesem Gerät. Die Namen stehen neben den Buchungen, damit man nachfragen kann. Nicht, um Leute zu bewerten.',
     add: 'Person erfassen',
-    empty: 'Noch niemand im Team. Erfasse die erste Person, dann weiss Randen, wer bucht.',
+    empty: 'Noch niemand im Team. Erfasse die erste Person, dann weiss die App, wer bucht.',
     roles: {
       owner: 'Inhaber:in',
       chef: 'Küchenchef:in',
@@ -252,14 +253,14 @@ export const settingsMessages = {
       'Die Sicherung hat sich nur als Vorschau geöffnet und ist noch nicht gesichert. Tippe in der Vorschau auf das Teilen-Symbol und wähle «In Dateien sichern». Ist die Vorschau schon zu, tippe hier noch einmal auf «Sicherung teilen». Hast du sie aus der Vorschau gesichert, vermerke es hier.',
     /** The person saved the file from the preview and says so: the day is remembered. */
     markSaved: 'Als gesichert vermerken',
-    markedSaved: 'Vermerkt. Randen erinnert dich in 14 Tagen wieder.',
+    markedSaved: 'Vermerkt. Die App erinnert dich in 14 Tagen wieder.',
     restoreTitle: 'Sicherung zurückholen',
-    restoreIntro: 'Wähle eine Sicherungsdatei von Randen. Vorher siehst du, was drin ist.',
+    restoreIntro: `Wähle eine Sicherungsdatei von ${BRAND.name}. Vorher siehst du, was drin ist.`,
     chooseFile: 'Sicherungsdatei wählen',
     chooseFileHint: 'Eine Datei mit der Endung .json.',
     readFailed: 'Die Datei lässt sich nicht lesen. Wähle eine andere Datei.',
-    tooLarge: 'Die Datei ist grösser als 100 MB und keine Sicherung von Randen.',
-    notRandenFile: 'Diese Datei ist keine Sicherung von Randen.',
+    tooLarge: `Die Datei ist grösser als 100 MB und keine Sicherung von ${BRAND.name}.`,
+    notBackupFile: `Diese Datei ist keine Sicherung von ${BRAND.name}.`,
     damaged: 'Die Datei ist beschädigt und lässt sich nicht öffnen.',
     tooNew: BACKUP_TOO_NEW,
     encrypted: 'Diese Sicherung ist mit einem Passwort geschützt.',
@@ -271,12 +272,12 @@ export const settingsMessages = {
     previewOk: 'Die Sicherung ist vollständig.',
     previewProblems: 'Diese Sicherung lässt sich nicht zurückholen. Es wurde nichts geändert.',
     problem: {
-      format: 'Die Datei ist keine Sicherung von Randen.',
+      format: `Die Datei ist keine Sicherung von ${BRAND.name}.`,
       newer: BACKUP_TOO_NEW,
       version: (version?: string) =>
         version === undefined
           ? 'Die Version dieser Sicherung ist unbekannt.'
-          : `Diese Sicherung hat die Version ${version}. Randen kann nur Version 1.`,
+          : `Diese Sicherung hat die Version ${version}. Die App kann nur Version 1.`,
       business: 'Die Angaben des Betriebs sind unvollständig.',
       table: (table?: string) =>
         table === undefined ? 'Die Tabellen fehlen.' : `Die Tabelle «${table}» fehlt.`,
@@ -298,7 +299,7 @@ export const settingsMessages = {
       `Der Betrieb «${name}» wird mit allen Daten durch die Sicherung vom ${date} ersetzt (${String(rows)} Zeilen). Was jetzt drin ist, ist danach weg.`,
     restoreConfirm: 'Zurückholen',
     restoring: 'Die Sicherung wird zurückgeholt …',
-    restored: 'Sicherung zurückgeholt. Randen startet neu.',
+    restored: 'Sicherung zurückgeholt. Die App startet neu.',
     restoreFailed: 'Die Sicherung passt nicht. Es wurde nichts geändert.',
     deleteTitle: 'Alles löschen',
     deleteIntro:
@@ -306,12 +307,12 @@ export const settingsMessages = {
     deleteAction: 'Alles löschen …',
     deleteDialogTitle: 'Alles löschen?',
     deleteDialogText:
-      'Artikel, Chargen, Rezepte, Zahlen und das Team sind danach weg. Randen startet mit einem leeren Betrieb.',
+      'Artikel, Chargen, Rezepte, Zahlen und das Team sind danach weg. Die App startet mit einem leeren Betrieb.',
     deleteField: 'Name des Betriebs',
     deleteHint: (name: string) => `Tippe «${name}», um das Löschen zu bestätigen.`,
     deleteConfirm: 'Alles löschen',
     deleteCancel: 'Abbrechen',
-    deleted: 'Alles gelöscht. Randen startet neu.',
+    deleted: 'Alles gelöscht. Die App startet neu.',
     deleteFailed: 'Es wurde nichts gelöscht. Versuche es noch einmal.',
     storageTitle: 'Speicher des Geräts',
     persisted: 'Der Browser behält die Daten dauerhaft.',
@@ -322,10 +323,9 @@ export const settingsMessages = {
     usedUnknown: 'Der belegte Speicher lässt sich hier nicht messen.',
   },
   about: {
-    title: 'Über Randen',
-    intro:
-      'Randen führt Lager, Rezepte, Kalkulation, Produktion, Speisekarte, Einkauf, Zahlen und Selbstkontrolle für eine Küche an einem Ort. Es läuft auf dem Gerät, offline und ohne Konto.',
-    help: 'Randen ist ein Hilfsmittel. Es ersetzt weder das Selbstkontrollkonzept noch die Auskunft einer fachkundigen Person.',
+    title: `Über ${BRAND.name}`,
+    intro: `${BRAND.name} führt Lager, Rezepte, Kalkulation, Produktion, Speisekarte, Einkauf, Zahlen und Selbstkontrolle für eine Küche an einem Ort. Es läuft auf dem Gerät, offline und ohne Konto.`,
+    help: 'Die App ist ein Hilfsmittel. Es ersetzt weder das Selbstkontrollkonzept noch die Auskunft einer fachkundigen Person.',
     data: 'Die Daten bleiben auf diesem Gerät. Nichts verlässt es, ausser du sicherst oder druckst selbst.',
     figures: 'Zahlen auf diesem Gerät',
     articles: 'Artikel',

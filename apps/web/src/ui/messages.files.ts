@@ -13,11 +13,11 @@ export const fileMessages = {
     sheetTitle: 'Drucken in der installierten App',
     /** The PDF could not be built from the page's data; «Noch einmal» builds it again. */
     buildFailed:
-      'Das PDF liess sich nicht vorbereiten. Tippe auf «Noch einmal», dann erstellt Randen es neu. Geht es wieder nicht, schliesse Randen ganz und öffne es neu.',
+      'Das PDF liess sich nicht vorbereiten. Tippe auf «Noch einmal», dann erstellt die App es neu. Geht es wieder nicht, schliesse die App ganz und öffne es neu.',
     retry: 'Noch einmal',
     /** The finished PDF could be neither shared nor downloaded. */
     failed:
-      'Das PDF liess sich weder weitergeben noch sichern. Schliesse Randen ganz, öffne es wieder und tippe noch einmal auf «Drucken».',
+      'Das PDF liess sich weder weitergeben noch sichern. Schliesse die App ganz, öffne es wieder und tippe noch einmal auf «Drucken».',
     close: 'Verstanden',
   },
   pdf: {

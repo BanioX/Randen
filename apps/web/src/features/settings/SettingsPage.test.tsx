@@ -19,7 +19,7 @@ describe('Einstellungen (ADR-0036)', () => {
     expect((await open('^Team')).getAttribute('href')).toBe('/settings/team');
     expect((await open('^Daten und Sicherung')).getAttribute('href')).toBe('/settings/data');
     expect((await open('^Demo-Betrieb')).getAttribute('href')).toBe('/settings/demo');
-    expect((await open('^Über Randen')).getAttribute('href')).toBe('/settings/about');
+    expect((await open('^Über Onestrand Kitchen')).getAttribute('href')).toBe('/settings/about');
     // Light and dark follow the device: a row to read, no link.
     expect(screen.getByText('Hell und dunkel').closest('a')).toBeNull();
     expect(screen.getByText('Folgt der Einstellung des Geräts')).toBeTruthy();

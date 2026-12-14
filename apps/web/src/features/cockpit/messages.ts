@@ -215,7 +215,7 @@ export const cockpitMessages = {
         ? '1 Gericht mit einer Zutat ohne Preis'
         : `${count} Gerichte mit Zutaten ohne Preis`,
     incomplete: 'Rezepte ergänzen',
-    none: 'Noch kein Gericht mit Preis. Mit dem ersten Rezept rechnet Randen Wareneinsatz und Marge.',
+    none: 'Noch kein Gericht mit Preis. Mit dem ersten Rezept rechnet die App Wareneinsatz und Marge.',
     newRecipe: 'Rezept erfassen',
   },
 
@@ -244,7 +244,7 @@ export const cockpitMessages = {
       },
       recipe: {
         title: 'Erstes Rezept mit Preis',
-        text: 'Randen rechnet Wareneinsatz, Deckungsbeitrag und Allergene.',
+        text: 'Die App rechnet Wareneinsatz, Deckungsbeitrag und Allergene.',
       },
       menu: {
         title: 'Speisekarte anlegen',
@@ -260,7 +260,7 @@ export const cockpitMessages = {
   demo: {
     eyebrow: 'Zum Ausprobieren',
     title: 'Demo-Betrieb laden',
-    text: 'Randen füllt sich mit einer eingerichteten Beispielküche, mit Lager, Rezepten, Speisekarte und Zahlen, damit du alles ausprobieren kannst, bevor du deine eigenen Daten erfasst.',
+    text: 'Die App füllt sich mit einer eingerichteten Beispielküche, mit Lager, Rezepten, Speisekarte und Zahlen, damit du alles ausprobieren kannst, bevor du deine eigenen Daten erfasst.',
     action: 'Demo-Betrieb laden',
   },
 

@@ -18,7 +18,9 @@ test.describe('a new business', () => {
     // «Heute» offers the setup; it never blocks.
     await page.goto('/');
     await page.getByRole('link', { name: 'Einrichten' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Randen einrichten' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Onestrand Kitchen einrichten' }),
+    ).toBeVisible();
     await page.getByRole('button', { name: 'Einrichten' }).click();
     await page.getByText('Imbiss und Take-away').click();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -34,7 +36,7 @@ test.describe('a new business', () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.getByRole('button', { name: 'Fertig' }).click();
 
-    await expect(page.getByText('Randen ist eingerichtet.')).toBeVisible();
+    await expect(page.getByText('Die App ist eingerichtet.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Einrichten' })).toHaveCount(0);
     const side = page.locator(`nav[aria-label="${NAV_LABEL}"]`).first();
     // At the market without ordering, the shopping list is a target, the recipes move to «Mehr».

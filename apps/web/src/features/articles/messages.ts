@@ -48,7 +48,7 @@ export const articlesMessages = {
     },
     emptyTitle: 'Noch keine Artikel',
     emptyText:
-      'Ein Artikel ist, was an Lager liegt. Mit dem ersten kennt Randen Preis, Allergene und Lagerort.',
+      'Ein Artikel ist, was an Lager liegt. Mit dem ersten kennt die App Preis, Allergene und Lagerort.',
     noMatch: 'Kein Artikel passt. Ändere die Suche oder die Warengruppe.',
     noneInView: {
       all: 'Kein aktiver Artikel. Inaktive stehen unter «Inaktiv».',
@@ -79,7 +79,7 @@ export const articlesMessages = {
     },
     open: 'Noch offen',
     openTexts: {
-      price: 'Preis fehlt: Ohne Preis rechnet Randen keinen Wareneinsatz.',
+      price: 'Preis fehlt: Ohne Preis rechnet die App keinen Wareneinsatz.',
       pricePrepared: 'Preis fehlt: Im Rezept hat eine Zutat noch keinen Preis.',
       origin: 'Herkunft fehlt: Bei Fleisch und Fisch steht das Land auf der Speisekarte.',
       supplier: 'Lieferant fehlt: Ohne Lieferant steht der Artikel in keinem Bestellvorschlag.',
@@ -344,7 +344,7 @@ export const articlesMessages = {
     day: (weekday: string, relative: string) => `${weekday}, ${relative}`,
     emptyTitle: 'Noch keine Lieferanten',
     emptyText:
-      'Mit Lieferanten ordnet Randen den Bestellvorschlag und kennt Bestell- und Liefertage.',
+      'Mit Lieferanten ordnet die App den Bestellvorschlag und kennt Bestell- und Liefertage.',
     noMatch: 'Kein Lieferant passt zu dieser Suche.',
     weekdays: {
       mon: 'Mo',
