@@ -147,7 +147,7 @@ function BudgetForm({
       onSubmit={(event) => {
         void save(event);
       }}
-      className="max-w-2xl space-y-6"
+      className="@container max-w-2xl space-y-6"
     >
       {data.budget === undefined && data.proposal !== undefined ? (
         <Notice tone="info">
@@ -155,7 +155,7 @@ function BudgetForm({
         </Notice>
       ) : null}
       <Section title={t.budgetPage.form.legend} titleStyle="group">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 @lg:grid-cols-2">
           <MoneyField
             label={t.budgetPage.form.budget}
             hint={t.budgetPage.form.budgetHint}
@@ -226,27 +226,29 @@ function Purchases({ figures }: { figures: OperationOutput<'numbers.budget'> }) 
     amount: row.purchasesRappen,
   }));
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <Section title={t.budgetPage.suppliers.title} titleStyle="group">
-        <DataTable
-          caption={t.budgetPage.suppliers.caption}
-          hideCaption
-          columns={columns(t.budgetPage.suppliers.supplier)}
-          rows={suppliers}
-          getRowKey={(row) => row.key}
-          empty={<p className="p-4 text-ink-muted">{t.budgetPage.suppliers.empty}</p>}
-        />
-      </Section>
-      <Section title={t.budgetPage.categories.title} titleStyle="group">
-        <DataTable
-          caption={t.budgetPage.categories.caption}
-          hideCaption
-          columns={columns(t.budgetPage.categories.category)}
-          rows={categories}
-          getRowKey={(row) => row.key}
-          empty={<p className="p-4 text-ink-muted">{t.budgetPage.suppliers.empty}</p>}
-        />
-      </Section>
+    <div className="@container">
+      <div className="grid gap-8 @3xl:grid-cols-2">
+        <Section title={t.budgetPage.suppliers.title} titleStyle="group">
+          <DataTable
+            caption={t.budgetPage.suppliers.caption}
+            hideCaption
+            columns={columns(t.budgetPage.suppliers.supplier)}
+            rows={suppliers}
+            getRowKey={(row) => row.key}
+            empty={<p className="p-4 text-ink-muted">{t.budgetPage.suppliers.empty}</p>}
+          />
+        </Section>
+        <Section title={t.budgetPage.categories.title} titleStyle="group">
+          <DataTable
+            caption={t.budgetPage.categories.caption}
+            hideCaption
+            columns={columns(t.budgetPage.categories.category)}
+            rows={categories}
+            getRowKey={(row) => row.key}
+            empty={<p className="p-4 text-ink-muted">{t.budgetPage.suppliers.empty}</p>}
+          />
+        </Section>
+      </div>
     </div>
   );
 }

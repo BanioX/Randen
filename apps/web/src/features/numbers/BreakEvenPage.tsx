@@ -222,10 +222,10 @@ function FixedCostsForm({
       onSubmit={(event) => {
         void save(event);
       }}
-      className="max-w-2xl"
+      className="@container max-w-2xl"
     >
       <Section title={t.breakEvenPage.form.legend} titleStyle="group">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 @lg:grid-cols-2">
           <MoneyField
             label={t.breakEvenPage.form.fixed}
             hint={t.breakEvenPage.form.fixedHint}
